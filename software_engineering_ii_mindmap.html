@@ -1,0 +1,421 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>Mindmap Atlas · Software Engineering II · v3</title>
+  <style>:root{
+  --cherry:#5D0703;--orange:#FC703C;--peach:#FFA175;--cream:#F4F3E6;
+  --white:#fffdf6;--ink:#5D0703;--subink:#895c50;
+  --serif:Georgia,"Book Antiqua","Baskerville","Times New Roman",serif;
+  --hand:"Segoe Print","Bradley Hand","Comic Sans MS",cursive;
+  --sans:"Segoe UI","Trebuchet MS",Arial,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{font-family:var(--sans);color:var(--cherry);background:var(--cream);overflow:hidden}
+button,input{font:inherit}
+button{cursor:pointer}
+button:focus-visible,input:focus-visible{outline:2px solid var(--orange);outline-offset:3px}
+.top{height:83px;background:var(--cherry);color:var(--cream);display:flex;align-items:center;justify-content:space-between;padding:12px 25px;border-bottom:5px solid var(--orange);gap:10px}
+.brand{display:flex;align-items:center;gap:12px}
+.mark{width:45px;height:45px;border:1.5px solid var(--peach);border-radius:50%;display:grid;place-items:center;position:relative;font-size:26px;font-family:var(--hand);color:var(--peach);transform:rotate(-8deg)}
+.mark:after{content:'';position:absolute;inset:5px;border:1px dashed #ffa17570;border-radius:50%}
+.brand-name{font-family:var(--serif);font-size:25px;line-height:1.05;font-weight:700;letter-spacing:-.7px}
+.brand-sub{font-size:10px;letter-spacing:2px;text-transform:uppercase;color:#ffd2bc;margin-top:6px}
+.shell{height:calc(100dvh - 83px);display:flex;gap:0;min-height:0}
+.sidebar{width:264px;flex-shrink:0;display:flex;flex-direction:column;background:#fff9ed;border-right:1px solid #e8c1ac;min-height:0;overflow:hidden}
+.sidebar-top{padding:22px 18px 12px}
+.eyebrow{letter-spacing:2px;font-size:10px;color:#a35b46;font-weight:800;text-transform:uppercase}
+.sidebar h1{font-family:var(--serif);font-size:33px;line-height:.96;letter-spacing:-1px;margin:10px 0 7px;font-weight:700}
+.sidebar p{font-size:12px;color:var(--subink);line-height:1.56;margin:0}
+.searchbox{margin:14px 0 2px;display:flex;gap:8px;align-items:center;background:var(--cream);border:1px solid #e9b5a2;border-radius:12px;padding:8px 10px}
+.searchbox svg{width:14px;height:14px;opacity:.65;flex:none}
+.searchbox input{width:100%;min-width:0;background:none;border:none;color:var(--cherry);outline:none;font-size:12px}
+.searchbox input::placeholder{color:#97746e}
+.side-main{overflow-y:auto;min-height:0;padding:13px 10px 12px 15px;scrollbar-color:#e4b7a4 transparent;scrollbar-width:thin}
+.side-heading{margin:9px 5px 10px;font-size:10px;font-weight:800;letter-spacing:1.5px;color:#a45a43;text-transform:uppercase}
+.unit-item{width:100%;border:1px solid transparent;display:flex;align-items:center;gap:12px;padding:12px 9px;border-radius:12px;background:none;text-align:left;color:var(--cherry);margin-bottom:5px;line-height:1.2}
+.unit-item:hover,.unit-item.selected{background:#ffdfcd;border-color:#ffc1a1}
+.unit-n{font-family:var(--serif);font-size:22px;font-weight:bold;width:32px;height:35px;border-radius:9px;background:#ffe8d9;color:var(--cherry);display:grid;place-items:center;flex:none}
+.unit-item.selected .unit-n{background:var(--cherry);color:var(--cream)}
+.unit-t{font-size:12.5px;font-weight:700;line-height:1.33}
+.unit-meta{font-size:10px;color:#a45e50;margin-top:3px}
+.side-section{padding:10px 10px 11px;background:transparent;border:none;border-bottom:1px dashed #ddb29d;display:flex;text-align:left;gap:9px;align-items:flex-start;color:var(--cherry);width:100%;border-radius:8px}
+.side-section:hover,.side-section.selected{background:#ffdfcd}
+.side-section-number{font-family:var(--serif);font-size:19px;color:var(--orange);font-weight:bold;flex:none;min-width:25px;line-height:1}
+.side-section-title{font-size:12px;line-height:1.45;font-weight:700}
+.side-section-meta{font-size:10px;margin-top:3px;color:#9e7366}
+.search-result{display:block;width:100%;text-align:left;border:0;border-bottom:1px dashed #e2b9a7;background:transparent;padding:10px 7px;color:var(--cherry)}
+.search-result:hover{background:#ffe5d4;border-radius:8px}
+.search-result strong{display:block;font-size:12px;margin-bottom:3px}.search-result span{font-size:10px;color:#946d5f}
+.sidebar-foot b{color:var(--cherry)}
+.canvas-wrap{position:relative;flex:1;min-width:0;overflow:hidden;background:
+ linear-gradient(to right,#c55f3511 1px,transparent 1px),
+ linear-gradient(to bottom,#c55f3511 1px,transparent 1px),
+ radial-gradient(ellipse at 60% 41%,#fffdf5 0%,var(--cream) 70%,#ffe4d5 130%);
+ background-size:28px 28px,28px 28px,100% 100%}
+.canvas-wrap:before{content:'';position:absolute;left:45px;top:0;bottom:0;border-left:1.5px solid #fc703c34;z-index:0;pointer-events:none}
+.canvas-wrap:after{content:'✦';position:absolute;right:26px;bottom:45px;color:#fc703c22;font-size:90px;font-family:var(--serif);pointer-events:none;z-index:0}
+#stage{position:absolute;inset:0;overflow:hidden;touch-action:none;cursor:grab;z-index:1}
+#stage.dragging{cursor:grabbing}
+#world{position:absolute;top:0;left:0;transform-origin:0 0;width:0;height:0;will-change:transform;}
+#world.animate{transition:transform .65s cubic-bezier(.16,1,.3,1)}
+#lines{position:absolute;left:0;top:0;width:1px;height:1px;overflow:visible;pointer-events:none}
+.node{position:absolute;transform:translate(-50%,-50%);border:0;color:var(--cherry);text-align:left;user-select:none;-webkit-user-select:none;transition:box-shadow .16s ease,filter .16s ease;line-height:1.25}
+.node:focus-visible{outline-offset:5px}
+.node:hover{z-index:4;filter:brightness(.987)}
+#world .muted{opacity:.035!important;pointer-events:none!important;transition:opacity .25s ease}
+.root{width:342px;min-height:175px;padding:26px 26px 23px;border:2px solid var(--cherry);border-radius:28px 21px 26px 22px;background:var(--cherry);color:var(--cream);text-align:center;box-shadow:8px 10px 0 #fc703c44,0 20px 30px #5d07031b;cursor:pointer}
+.root::before{content:'';display:block;width:70px;margin:0 auto 12px;border-top:4px solid var(--peach);border-radius:50%}
+.root-kicker{font-size:10px;font-weight:800;letter-spacing:2px;color:var(--peach);text-transform:uppercase}
+.root-title{font-family:var(--serif);font-size:29px;line-height:1.08;letter-spacing:-1px;font-weight:bold;margin:5px 0 8px}
+.root-desc{color:#ffe0cc;line-height:1.5;font-size:12px}
+.root-spark{font-family:var(--hand);font-size:17px;color:var(--peach);margin-top:8px;display:block}
+.branch{width:305px;min-height:108px;padding:16px 19px 14px;border:1.8px solid #b46b52;border-radius:23px 15px 22px 15px;background:#fffaf0;box-shadow:5px 6px 0 #5d070314,0 12px 22px #5d07030d;cursor:pointer}
+.branch::before{content:'';position:absolute;top:-5px;left:27px;width:62px;border-top:5px solid var(--orange);border-radius:15px;transform:rotate(-2deg)}
+.branch-number{font-size:10px;color:#9b5743;font-weight:800;letter-spacing:1.3px;text-transform:uppercase;margin-bottom:6px}
+.branch-title{font-family:var(--hand);font-size:16px;line-height:1.28;font-weight:700;letter-spacing:-.4px;color:var(--cherry)}
+.branch-sub{font-size:11px;color:#88584c;line-height:1.42;margin-top:6px}
+.branch-action{font-size:10px;color:#a84c34;font-weight:800;margin-top:8px;letter-spacing:.3px}
+.branch.active{background:#ffd9c0;border-color:var(--orange);box-shadow:5px 6px 0 #fc703c28,0 12px 22px #5d070317}
+.branch.side-right{border-radius:15px 24px 16px 24px}
+.branch.side-right::before{left:auto;right:29px}
+.leaf{width:293px;height:93px;padding:13px 16px 10px;background:#fff9ee;border:1.6px solid #e4ad98;border-left:5px solid var(--peach);border-radius:16px 24px 15px 19px;box-shadow:3px 4px 0 #5d07030d;text-align:left;cursor:pointer}
+.leaf:nth-of-type(even){border-radius:23px 14px 22px 15px}
+.leaf:hover{border-left-color:var(--orange);background:#ffeddc;box-shadow:4px 5px 0 #fc703c28}
+.leaf-title{font-family:var(--sans);font-weight:750;font-size:13px;line-height:1.3;letter-spacing:-.15px}
+.leaf-desc{font-size:10.3px;color:#875b50;line-height:1.42;margin-top:5px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.leaf-page{position:absolute;right:12px;top:8px;color:#ba715b;font-size:9px;font-weight:750;opacity:.7}
+.leaf .leaf-title{padding-right:35px}
+.global-branch{width:336px;min-height:166px;padding:18px 20px 15px;background:#fff9ed;border:2px solid #e0ad95;border-radius:25px 17px 26px 16px;box-shadow:6px 7px 0 #5d070316,0 15px 28px #5d07030c;cursor:pointer}
+.global-branch .big-num{font-family:var(--serif);font-size:30px;display:inline-block;color:var(--orange);line-height:1;vertical-align:middle;margin-right:8px;font-weight:700}
+.global-branch .global-kicker{font-size:9px;letter-spacing:1.9px;text-transform:uppercase;font-weight:800;color:#a9573f;vertical-align:middle}
+.global-title{font-family:var(--hand);font-size:17px;font-weight:700;line-height:1.25;margin-top:8px}
+.global-sub{font-size:11px;color:#845549;line-height:1.5;margin-top:6px}
+.global-count{display:inline-block;margin-top:10px;border:1px solid #ddaf9c;padding:5px 8px;border-radius:20px;font-size:10px;color:#884d3f}
+.global-branch:nth-of-type(4n){background:#ffddca}
+#surface-top{position:absolute;left:25px;right:25px;top:20px;z-index:7;display:flex;align-items:flex-start;justify-content:space-between;gap:10px;pointer-events:none}
+.breadcrumbs{display:flex;align-items:center;gap:6px;max-width:60%;flex-wrap:wrap;background:#fff9eff2;padding:9px 12px;border:1px solid #eec7b3;box-shadow:0 4px 12px #5d07030b;border-radius:12px;font-size:11px;color:#9c6150;pointer-events:auto}
+.breadcrumbs button{border:0;padding:2px 3px;background:none;color:var(--cherry);font-size:11px;font-weight:750}
+.breadcrumbs b{color:var(--cherry)}
+.controls{display:flex;gap:6px;align-items:center;pointer-events:auto;flex-wrap:wrap;justify-content:flex-end}
+.control-group{background:#fffaf0ed;border:1px solid #e8bba6;box-shadow:0 4px 12px #5d07030b;border-radius:12px;padding:4px;display:flex;align-items:center;gap:2px}
+.ctrl{background:none;border:0;border-radius:8px;padding:8px 10px;min-width:34px;min-height:35px;color:var(--cherry);font-size:12px;font-weight:800;white-space:nowrap}
+.ctrl:hover{background:#ffe1ce}.ctrl.primary{background:var(--cherry);color:var(--cream)}
+.ctrl.primary:hover{background:#892515}
+.zoom-val{color:#9e6d5e;font-size:11px;min-width:40px;text-align:center;font-variant-numeric:tabular-nums}
+.note-panel{position:absolute;right:17px;top:85px;bottom:21px;width:min(357px,calc(100% - 35px));background:var(--white);border:2px solid var(--cherry);border-radius:24px 17px 24px 18px;box-shadow:9px 10px 0 #5d070323,0 20px 34px #5d070327;z-index:12;padding:25px 25px 22px;transform:translateX(calc(100% + 50px));transition:transform .32s ease;overflow-y:auto}
+.note-panel.open{transform:translateX(0)}
+.close-note{float:right;border:0;background:#ffe0ce;border-radius:50%;width:32px;height:32px;color:var(--cherry);font-size:22px}
+.note-kicker{color:#ac5d43;font-size:10px;letter-spacing:1.8px;font-weight:850;margin:10px 0 14px;text-transform:uppercase;max-width:250px;line-height:1.5}
+.note-panel h2{font-family:var(--serif);font-size:30px;line-height:1.1;letter-spacing:-.7px;margin:0 0 17px}
+.note-panel p{font-size:14px;line-height:1.74;color:#704b40;margin:0}
+.note-underline{width:78px;border-top:5px solid var(--orange);transform:rotate(-2deg);margin:18px 0 14px;border-radius:12px}
+.keywords-block{margin-top:24px;padding-top:18px;border-top:1px dashed #e8b6a0}
+.keywords-title{font-size:10px;font-weight:850;letter-spacing:1.75px;text-transform:uppercase;color:#ac5d43;margin:0 0 12px}
+.keyword-tags{display:flex;flex-direction:column;flex-wrap:nowrap;gap:8px;align-items:flex-start}
+.keyword-tag{display:inline-flex;align-items:center;max-width:100%;padding:7px 10px;border:1px solid #efb397;border-radius:999px;background:#ffe8d9;color:var(--cherry);font-size:12px;font-weight:650;line-height:1.25;overflow-wrap:anywhere}
+.keyword-tag:nth-child(3n){background:#ffdeca;border-color:#eaaa86}
+.keyword-tag:nth-child(4n){background:#f4f3e6;border-color:#e2c7af}
+.source{background:#ffdfc8;border-left:4px solid var(--orange);border-radius:8px;padding:11px 12px;margin-top:24px;font-size:12px;color:#743927;line-height:1.6}
+.note-footer{font-size:11px;color:#a37567;margin-top:12px;line-height:1.5}
+.empty{color:#a76c56;padding:12px;font-size:12px}
+@media (max-width:780px){
+ .top{height:70px;padding:10px 13px}.brand-name{font-size:19px}.brand-sub{font-size:8px;letter-spacing:1px}.mark{width:35px;height:35px;font-size:19px}
+ .shell{height:calc(100dvh - 70px)}.sidebar{width:176px}.sidebar-top{padding:16px 10px 10px}.sidebar h1{font-size:25px}.sidebar p{font-size:10px}.side-main{padding:6px 5px}.unit-t{font-size:11px}.unit-n{width:25px;font-size:17px}.unit-item{gap:7px}.side-section{padding:9px 4px}.side-section-title{font-size:10px}
+ #surface-top{top:10px;left:10px;right:10px}.breadcrumbs{max-width:54%}.control-group{padding:2px}.ctrl{padding:6px;min-width:26px;min-height:29px;font-size:11px}.zoom-val{min-width:31px;font-size:10px}
+ .note-panel{top:70px;bottom:11px;right:9px;width:calc(100% - 18px)}
+}
+@media(max-width:520px){.sidebar{width:130px}.sidebar h1{font-size:21px}.unit-meta,.sidebar p,.unit-n{display:none}.side-section-number{min-width:15px;font-size:15px}.side-section-title{font-size:9px}.sidebar-top{padding:11px 7px}.side-heading{font-size:8px}.searchbox{padding:5px}.searchbox input{font-size:10px}.searchbox svg{display:none}.ctrl.hide-small{display:none}}
+@media(prefers-reduced-motion:reduce){#world.animate,.note-panel{transition:none!important}}
+</style>
+</head>
+<body>
+  <header class="top">
+    <div class="brand"><div class="mark" aria-hidden="true">✳</div><div><div class="brand-name">Mindmap Atlas</div><div class="brand-sub">Software Engineering II · Study Edition</div></div></div>
+    
+  </header>
+  <div class="shell">
+    <aside class="sidebar" aria-label="Unit and subsection navigation">
+      <div class="sidebar-top">
+        
+        <h1>Software<br>Engineering II</h1>
+        <p id="total-count"></p>
+        <label class="searchbox">
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m16.5 16.5 5 5"/></svg>
+          <input id="search" type="search" placeholder="Find a concept…" aria-label="Search course concepts" autocomplete="off">
+        </label>
+      </div>
+      <nav class="side-main" id="side-list" aria-label="Unit and subsection index"></nav>
+      
+    </aside>
+    <main class="canvas-wrap" aria-label="Interactive mind map">
+      <div id="stage" aria-label="Drag to move the mind map, scroll to zoom"><div id="world"></div></div>
+      <div id="surface-top">
+        <nav class="breadcrumbs" id="breadcrumbs" aria-label="Breadcrumb"></nav>
+        <div class="controls">
+          <div class="control-group"><button class="ctrl hide-small" id="to-home" title="Global map">⌂ Global</button><button class="ctrl" id="expand-all" title="Show or hide all concepts">Expand all</button></div>
+          <div class="control-group"><button class="ctrl" id="zoom-out" aria-label="Zoom out" title="Zoom out">−</button><span class="zoom-val" id="zoom-label">100%</span><button class="ctrl" id="zoom-in" aria-label="Zoom in" title="Zoom in">＋</button><button class="ctrl primary" id="fit" title="Fit mind map to screen">Fit</button></div>
+        </div>
+      </div>
+      
+      
+      <aside class="note-panel" id="note-panel" aria-hidden="true" aria-label="Concept explanation"><button id="note-close" class="close-note" aria-label="Close concept">×</button><div id="note-body"></div></aside>
+    </main>
+  </div>
+  <script>const COURSE_DATA=[{"id":"u1","number":1,"title":"Software Configuration Management","summary":"Identify, control, record and verify changes to Configuration Items.","sections":[{"title":"1.1 Introduction","pages":"3–5","subtitle":"Why Configuration Management is necessary","concepts":[{"title":"Configuration","note":"Functional and physical characteristics of hardware or software, documented or achieved in a product.","page":"3","keywords":["Functional characteristics","Physical characteristics","Hardware / Software"]},{"title":"Why CM is necessary","note":"Software products have multiple component versions; projects change; teams can be distributed.","page":"4","keywords":["Multiple versions","Continuing change","Distributed teams"]},{"title":"Quality Assurance","note":"Configuration Management is an activity of Quality Assurance from inception to maintenance.","page":"5","keywords":["Quality Assurance","Inception","Maintenance"]}]},{"title":"1.2 GCS: Basic Concepts","pages":"6–10","subtitle":"The objects and references under control","concepts":[{"title":"Configuration Item (CI)","note":"An item of hardware, software or both, designated for CM and treated as a single entity. Specifications, source code and test documentation are examples.","page":"6","keywords":["Configuration Item","Hardware / Software","Single entity","Specifications"]},{"title":"Configuration Baseline","note":"A specification or product formally reviewed and agreed upon, changed only through formal Change Control procedures.","page":"7–8","keywords":["Formal review","Agreed upon","Change Control","Baseline"]},{"title":"Project Repository","note":"Records Configuration Items and dependencies, Change Requests, and accounting and auditing information.","page":"9","keywords":["Configuration Items","Dependencies","Change Requests","Status / Audits"]}]},{"title":"1.3 CM Process: Identification","pages":"11–14","subtitle":"Choose, label and describe Configuration Items","concepts":[{"title":"Selection","note":"Determine which Configuration Items will be controlled and the relationships between them.","page":"12–13","keywords":["CI Selection","Selection criteria","Dependencies"]},{"title":"Atomic CI / Composed CI","note":"An Atomic CI may be a code file; a Composed CI is a collection of basic or composed items.","page":"13","keywords":["Atomic CI","Composed CI","Hierarchy"]},{"title":"Labelling Scheme","note":"Assign unique names or numbers to identify Configuration Items and their versions.","page":"14","keywords":["Unique identification","Naming conventions","Version number"]},{"title":"Description","note":"Document each Configuration Item’s characteristics and attributes.","page":"12–14","keywords":["Name","Attributes","Relations"]}]},{"title":"1.3 CM Process: Version Control","pages":"15–23","subtitle":"Manage versions and build reproducible products","concepts":[{"title":"Version Control","note":"Procedures and tools for managing different versions of Configuration Items.","page":"15","keywords":["CI versions","Repository","Baselines"]},{"title":"Deltas","note":"Differences between a new and the previous version can be stored to reduce repository space.","page":"16","keywords":["Version difference","Forward Delta","Reverse Delta","Storage"]},{"title":"Access / Synchronization Control","note":"Control access and concurrent updates; conflicts may be resolved or items locked.","page":"17–19","keywords":["Access Control","Synchronization Control","Resolving conflicts","Locking"]},{"title":"Version / Release","note":"A version is an identifiable instance; a Release is a version made formally available to users.","page":"20","keywords":["Identifiable version","Formally available","Release"]},{"title":"Branching and Merging","note":"Branches support parallel development and alternative versions; changes may be merged.","page":"22","keywords":["Branches","Parallel development","Merging"]},{"title":"System Building","note":"Combine the right versions of Configuration Items into a build; the process must be replicable and reproducible.","page":"23","keywords":["CI versions","Build","Replicable","Reproducible"]}]},{"title":"1.3 CM Process: Change Control","pages":"24–27","subtitle":"Approve and implement modifications","concepts":[{"title":"Change Request (CR)","note":"A submitted request for a change, such as a bug fix, design improvement or changed functionality.","page":"24","keywords":["Change Request","Bug found","Functionality change"]},{"title":"Change Control Board (CCB)","note":"Stakeholders responsible for reviewing, evaluating, approving, delaying or rejecting changes.","page":"26","keywords":["CCB","Review","Evaluation","Approval / Rejection"]},{"title":"Levels of Change Control","note":"Informal, Project and Formal Change Control depend on whether a baseline or Release exists.","page":"26","keywords":["Informal","Project","Formal","Baseline / Release"]},{"title":"Change Control Process","note":"Initiation → Classification → Evaluation → Disposition → Implementation → Verification → Baseline Change Control.","page":"27","keywords":["Initiation","Classification","Evaluation","Disposition","Verification"]}]},{"title":"1.3 CM Process: Status Accounting","pages":"28–32","subtitle":"Record and communicate configuration status","concepts":[{"title":"Status Accounting","note":"Record and report approved configuration documentation, open Change Requests, implementation and build status.","page":"28","keywords":["Record","Report","Change Requests","Build status"]},{"title":"Status Accounting Report (SAR)","note":"Reports support problem identification and evaluation of project progress.","page":"28","keywords":["Problem identification","Project progress","Status Report"]},{"title":"Reporting Frequency","note":"Reports can be generated daily, weekly, monthly, per sprint or at the end of the project.","page":"29–32","keywords":["Daily / Weekly","Per sprint","End of project"]}]},{"title":"1.3 CM Process: Auditing","pages":"33–35","subtitle":"Verify compliance with the baseline","concepts":[{"title":"Configuration Auditing","note":"Independent examination of work products against specifications, standards or other criteria.","page":"33","keywords":["Independent examination","Compliance","Specifications / Standards"]},{"title":"Functional / Physical Audits","note":"Functional Audits verify baseline requirements; Physical Audits determine whether the build baseline can be deployed from the repository.","page":"34","keywords":["Functional Audit","Baseline requirements","Physical Audit","Deployment"]},{"title":"Audit Timing / Result","note":"Audits take place after integration and testing and before baselining; they produce a Configuration Audit Findings Report.","page":"34","keywords":["After integration / testing","Before baselining","Findings Report"]},{"title":"Test Readiness Reviews (TRR)","note":"Verify that procedures and preliminary results are ready for formal testing.","page":"35","keywords":["Test Readiness Review","Test Procedures","Preliminary results"]}]},{"title":"1.5 CASE for SCM","pages":"36","subtitle":"Tools that support SCM activities","concepts":[{"title":"Version / Change Management","note":"A SCM tool should manage product versions and automate Change Control workflows.","page":"36","keywords":["Version management","Change management","Workflows"]},{"title":"Problem Tracking / Promotion","note":"Track problems and capture information so changes or previous items can be reconstructed.","page":"36","keywords":["Problem tracking","Promotion management","Traceability"]},{"title":"Other SCM Tool Features","note":"System Building, Status Accounting, Audits, Access and Security, Customization and Web enabling.","page":"36","keywords":["System Building","Status Accounting","Audits","Access / Security"]}]},{"title":"1.6 Conclusions","pages":"37","subtitle":"Benefits of Configuration Management","concepts":[{"title":"Controlled Development","note":"Avoid unauthorized changes, duplicated effort and unresolved defects.","page":"37","keywords":["Controlled changes","Productivity","Defect reduction"]},{"title":"Correct Product","note":"Build the appropriate system using the correct versions of Configuration Items.","page":"37","keywords":["Correct CI versions","Product build","Specifications"]}]}]},{"id":"u2","number":2,"title":"Software Testing: Techniques & Strategies","summary":"Select effective Test Cases to detect failures without exhaustive testing.","sections":[{"title":"1. Introduction","pages":"3–5","subtitle":"What Software Testing checks","concepts":[{"title":"Software Testing","note":"Dynamic verification of program behaviour using a finite, suitably selected set of Test Cases.","page":"5","keywords":["Dynamic verification","Program behaviour","Finite Test Cases"]},{"title":"Verification & Validation","note":"Determine whether requirements are complete and correct and whether development products meet their requirements.","page":"5","keywords":["Requirements","Verification","Validation"]},{"title":"Non-exhaustive Testing","note":"Testing the complete execution domain is not feasible; Test Cases must be selected.","page":"3","keywords":["Infinite execution domain","Representative Test Cases","Test selection"]}]},{"title":"2. Basic Concepts","pages":"6–8","subtitle":"Core testing vocabulary","concepts":[{"title":"Fault / Failure","note":"A Fault is a defect that may cause incorrect behaviour; a Failure is an observed event where a required function is not performed.","page":"6","keywords":["Fault = cause","Failure = observed effect","Defect"]},{"title":"Test Case","note":"Test inputs, execution conditions and expected results developed for a particular objective.","page":"7","keywords":["Test inputs","Execution conditions","Expected results"]},{"title":"Test Approach / Test Design","note":"The Test Approach chooses input values; Test Design documents the approach and associated tests.","page":"8","keywords":["Test Approach","Test Design","Input values"]},{"title":"Test Bed / SUT","note":"Test Bed is the supporting test environment; SUT means System Under Test.","page":"8","keywords":["Test Bed","System Under Test (SUT)","Environment"]}]},{"title":"3. Testing Techniques: Black Box Testing","pages":"9–20","subtitle":"Design cases from input / output behaviour","concepts":[{"title":"Black Box Testing","note":"Test the SUT using input/output behaviour and specifications without requiring knowledge of its implementation.","page":"10–11","keywords":["Input / Output","Specification","No internal implementation"]},{"title":"Equivalence Classes","note":"Partition the input domain into classes whose values are expected to behave similarly.","page":"13–15","keywords":["Input domain","Partitioning","Representative values"]},{"title":"Valid / Invalid Classes","note":"Cover valid classes, and exercise invalid classes individually to prevent one invalid input from masking another.","page":"15","keywords":["Valid classes","Invalid classes","Individually tested"]},{"title":"Boundary Value Analysis","note":"Use the edges of a range and values immediately above and below them.","page":"18–19","keywords":["Lower boundary","Upper boundary","Just inside / outside"]},{"title":"Random Testing","note":"Random Testing is listed as a Black Box technique.","page":"12","keywords":["Random Testing","Black Box Testing"]},{"title":"Error Guessing","note":"Consider common failures such as zero values, omitted inputs and misunderstood specifications.","page":"20","keywords":["Zero values","Missing input","Likely mistakes"]}]},{"title":"3. Testing Techniques: White Box Testing","pages":"21–34","subtitle":"Design cases from internal code structure","concepts":[{"title":"White Box Testing","note":"Testing that takes account of the internal mechanism or implementation of the SUT.","page":"21","keywords":["Internal mechanism","Code structure","SUT"]},{"title":"Statement Adequacy","note":"Exercise every statement at least once.","page":"24","keywords":["Statement coverage","Executed at least once"]},{"title":"Decision / Condition Adequacy","note":"Exercise each decision outcome or each condition’s possible values at least once.","page":"24","keywords":["Decision outcomes","Individual conditions","Coverage"]},{"title":"Path Coverage","note":"Create a flow graph, calculate Cyclomatic Complexity, derive independent paths and prepare Test Cases.","page":"25–31","keywords":["Flow graph","Cyclomatic Complexity","Independent paths"]},{"title":"McCabe Cyclomatic Complexity","note":"V(G) = E − N + 2; also V(G) = P + 1 for a corresponding flow graph.","page":"28–29","keywords":["V(G) = E − N + 2","V(G) = P + 1","Independent paths"]},{"title":"Loop Testing","note":"Consider zero, one, two, typical and boundary iteration counts; also nested and concatenated loops.","page":"32–34","keywords":["Iterations","Boundaries","Nested loops","Concatenated loops"]}]}]},{"id":"u3","number":3,"title":"Unit Testing","summary":"Test individual routines and modules and detect failures early.","sections":[{"title":"1. Introduction","pages":"4","subtitle":"Testing throughout development","concepts":[{"title":"Testing Across the Life Cycle","note":"Software testing should take place throughout development and maintenance, not only after coding.","page":"4","keywords":["Development life cycle","Maintenance","Software Quality"]},{"title":"Early Test Planning","note":"Planning begins with requirements; plans and procedures are refined as development proceeds.","page":"4","keywords":["Requirements","Test planning","Continuous refinement"]},{"title":"Prevention","note":"Tests can highlight weaknesses, omissions and ambiguities in design or documentation.","page":"4","keywords":["Prevention","Omissions","Ambiguities"]}]},{"title":"2. Test Levels","pages":"5–6","subtitle":"Target, objective and V-Model","concepts":[{"title":"Test Target","note":"The target may be a module, a group of modules or the entire system.","page":"5","keywords":["Test target","Module","Group of modules","Entire system"]},{"title":"Test Objective","note":"Test Cases may check functional requirements or non-functional properties such as performance, reliability or usability.","page":"5","keywords":["Functional requirements","Non-functional properties","Test objective"]},{"title":"V-Model","note":"Relates Unit, Integration, System and Acceptance Testing to development stages.","page":"6","keywords":["Unit","Integration","System","Acceptance"]}]},{"title":"3. Unit Testing","pages":"7–9","subtitle":"Smallest testable software components","concepts":[{"title":"Unit","note":"Smallest testable software component: a function, method, class or component.","page":"7","keywords":["Smallest testable component","Function","Method / Class"]},{"title":"Cohesion / Coupling","note":"Units with high cohesion and low coupling are easier to test.","page":"7","keywords":["High cohesion","Low coupling","Testability"]},{"title":"Test Harness","note":"Additional support used to execute Test Cases and collect results.","page":"8","keywords":["Test Harness","Test Cases","Results"]},{"title":"Driver Code / Mock Code","note":"Driver Code invokes the unit; Mock Code substitutes for dependencies in a test.","page":"8","keywords":["Driver Code","Mock Code","Dependencies"]},{"title":"Test Case Focus","note":"Interface, local data structures, boundary conditions, independent paths and exception/error management paths.","page":"8","keywords":["Interface","Boundary Conditions","Independent Paths","Exceptions"]},{"title":"Object-Oriented Systems","note":"Focus on getters and setters, methods and state transitions.","page":"9","keywords":["Getters / Setters","Methods","States / Transitions"]},{"title":"Automation","note":"Tools mentioned include XUnit, NUnit, JUnit and SimpleTest.","page":"7","keywords":["XUnit","NUnit","JUnit","SimpleTest"]}]}]},{"id":"u4","number":4,"title":"DevOps","summary":"Combine Development and Operations for frequent, reliable software delivery.","sections":[{"title":"4.1 Introduction","pages":"2–5","subtitle":"The Dev and Ops goals","concepts":[{"title":"Development (Dev)","note":"Development teams seek to respond to changes and deploy features quickly.","page":"3","keywords":["Development","Frequent changes","Fast delivery"]},{"title":"Operations (Ops)","note":"Operations teams seek stable, reliable and secure IT services.","page":"3","keywords":["Operations","Stability","Reliability","Security"]},{"title":"DevOps","note":"Tools, processes and practices combining Development and Operations across the life cycle.","page":"5","keywords":["Development + Operations","Processes","Practices"]},{"title":"Automated Delivery Cycle","note":"Planning, development, testing, release, deployment and monitoring with team collaboration.","page":"5","keywords":["Plan","Build","Test","Release","Deploy / Monitor"]},{"title":"Monitoring","note":"Use health and status information to observe the service and its performance.","page":"5","keywords":["Health","Status","Performance metrics"]}]},{"title":"4.2 Continuous Integration (CI)","pages":"6–9","subtitle":"Integrate and test changes frequently","concepts":[{"title":"Continuous Integration","note":"Integrate new code frequently into a mainline branch with automated tests to detect problems early.","page":"6","keywords":["Frequent integration","Mainline","Automated tests"]},{"title":"Version Control","note":"Store source, tests, database scripts, build scripts and deployment scripts in a repository.","page":"7","keywords":["Repository","Source code","Test / Build / Deployment scripts"]},{"title":"Automated Build","note":"Build automatically and treat build scripts like the code base.","page":"7","keywords":["Automated Build","Build scripts","Auditable build"]},{"title":"Team Agreement","note":"Commit small changes frequently and prioritize fixing changes that break the application.","page":"7","keywords":["Small changes","Frequent commits","Fix broken builds"]},{"title":"Automated Test Suite","note":"Include automated Unit, Integration and Acceptance Testing; keep the build and test process short.","page":"8","keywords":["Unit / Integration / Acceptance","Automated Tests","Fast feedback"]}]},{"title":"4.3 Continuous Delivery","pages":"10–14","subtitle":"Validate Release Candidates","concepts":[{"title":"Release Candidate","note":"Every committed change is expected to pass its tests, produce working code and be releasable.","page":"10","keywords":["Commit","Working build","Tests","Releasable"]},{"title":"Continuous Delivery","note":"A process that makes changes ready to deploy to production on request.","page":"11","keywords":["On request","Production-ready","Risk reduction"]},{"title":"Deployment Pipeline","note":"Automates the build, deploy, test and release process.","page":"11–13","keywords":["Build","Deploy","Test","Release"]},{"title":"Visibility and Feedback","note":"Pipelines make the process visible and identify problems early.","page":"13","keywords":["Visibility","Fast feedback","Early problem detection"]},{"title":"Delivery Principles","note":"Repeatable process, automation, Version Control, built-in quality, shared responsibility and continuous improvement.","page":"14","keywords":["Repeatable","Automation","Version Control","Continuous improvement"]}]},{"title":"4.4 Continuous Deployment (CD)","pages":"15–17","subtitle":"Automatically release passing changes","concepts":[{"title":"Continuous Deployment","note":"Every change that passes all pipeline stages is released to customers without manual intervention.","page":"15","keywords":["Automatic release","Passing pipeline","No manual intervention"]},{"title":"CI vs Delivery vs Deployment","note":"CI automates integration and tests; Delivery allows release on request; Deployment automatically releases passing changes.","page":"15–16","keywords":["Continuous Integration","Continuous Delivery","Continuous Deployment"]},{"title":"Production Monitoring","note":"Application Insights collects health, performance and usage data in the Azure Web Apps example.","page":"17","keywords":["Application Insights","Health","Performance","Usage"]},{"title":"Feedback Loop","note":"Review service information and update backlog items as part of the CI/CD example.","page":"17","keywords":["Monitor","Feedback","Backlog update"]}]}]},{"id":"u5","number":5,"title":"Software Testing: Processes and Documentation","summary":"Govern, manage, implement and document testing across test levels.","sections":[{"title":"1. Introduction","pages":"3–4","subtitle":"Testing, risk and the V-Model","concepts":[{"title":"Testing and Risk","note":"Testing is a key approach to risk mitigation in software development.","page":"3","keywords":["Risk mitigation","Software development","Testing"]},{"title":"Risk-based Testing","note":"Prioritize testing around important features and quality attributes.","page":"3","keywords":["Risk-based Testing","Prioritization","Quality attributes"]},{"title":"V-Model","note":"Relates Requirements, Design and Code to Acceptance, System, Integration and Unit Testing.","page":"4","keywords":["Requirements","Design / Code","Unit / Integration / System / Acceptance"]}]},{"title":"2. Test Processes","pages":"5–6","subtitle":"Organizational, Management and Dynamic Processes","concepts":[{"title":"Organizational Test Processes","note":"Develop and manage test specifications for testing across the organization.","page":"5","keywords":["Organizational Test Policy","Test Strategy","Organization"]},{"title":"Test Management Processes","note":"Manage testing for a project, test phase or test type.","page":"5","keywords":["Project","Test phase","Test type","Management"]},{"title":"Dynamic Test Processes","note":"Perform dynamic testing at a test level or for a test type.","page":"5","keywords":["Dynamic Testing","Test phase","Test type"]},{"title":"Test Documentation","note":"Documents include Test Plan, Test Design, Test Case, Test Procedure, Test Execution Log, Incident Report and Test Status Report.","page":"6","keywords":["Test Plan","Test Case","Test Procedure","Test Execution Log","Incident Report"]}]},{"title":"3. Test Management Processes","pages":"7–10","subtitle":"Plan, monitor and complete testing","concepts":[{"title":"Test Planning Process","note":"Develop a Test Plan for a project, phase or specific type of testing.","page":"8","keywords":["Test Planning","Test Plan","Project / Phase / Type"]},{"title":"Test Monitoring & Control","note":"Check progress against the Test Plan and initiate action when there are significant departures.","page":"9","keywords":["Test Plan","Monitoring","Control","Corrective action"]},{"title":"Test Completion","note":"Archive test assets, clean up the environment, record lessons learned and report completion.","page":"10","keywords":["Test assets","Test environment","Lessons learned","Completion Report"]}]},{"title":"4. Dynamic Test Processes","pages":"11–15","subtitle":"Design and execute Test Cases","concepts":[{"title":"Test Design & Implementation","note":"Derive Test Cases and procedures using test design techniques and coverage criteria from the Test Plan.","page":"12","keywords":["Test Design","Test Cases","Test Procedures","Coverage"]},{"title":"Test Environment Set-Up & Maintenance","note":"Establish and maintain the environment in which tests are executed.","page":"13","keywords":["Test Environment","Set-Up","Maintenance"]},{"title":"Test Execution Process","note":"Execute Test Procedures, compare results and record execution; repeat after fixes where needed.","page":"14","keywords":["Test Execution","Expected / Actual Results","Execution Log","Retesting"]},{"title":"Test Incident Reporting","note":"Create or update Incident Reports when failures or unusual results are identified, including during retesting.","page":"15","keywords":["Incident Report","Failures","Unexpected results","Update status"]}]},{"title":"5. Integration Testing","pages":"16–22","subtitle":"Interactions between integrated components","concepts":[{"title":"Integration Testing","note":"Combine software or hardware components and test their interactions.","page":"17","keywords":["Combined components","Interaction","Integration Testing"]},{"title":"Incremental Testing","note":"Test units individually, then assemble them progressively using Top-down or Bottom-up strategies.","page":"18","keywords":["Incremental","Top-down","Bottom-up","Unit Testing"]},{"title":"Big-bang Testing","note":"Combine all elements at once; no stub/driver code is needed, but failures are harder to isolate.","page":"18","keywords":["All at once","No Stubs / Drivers","Hard to isolate faults"]},{"title":"Top-down Testing","note":"Integrate from upper-level modules; stub code replaces units not yet integrated.","page":"19–21","keywords":["Upper levels first","Stub code","Progressive integration"]},{"title":"Bottom-up Testing","note":"Integrate from lower-level modules; driver code invokes units that do not yet have higher-level callers.","page":"20–21","keywords":["Lower levels first","Driver code","Progressive integration"]},{"title":"Object-Oriented Systems","note":"Integrate related classes as clusters, beginning with classes that request few other services.","page":"22","keywords":["Clusters","Classes","Services / Dependencies"]}]},{"title":"6. System Testing","pages":"23–38","subtitle":"Complete integrated system against requirements","concepts":[{"title":"System Testing","note":"Test a complete, integrated system against specified requirements.","page":"24","keywords":["Complete system","Integrated","Specified requirements"]},{"title":"Functional Testing","note":"Evaluate compliance with functional requirements; typically uses Black Box Testing.","page":"28","keywords":["Functional requirements","Black Box","Valid / Invalid inputs"]},{"title":"Performance Testing","note":"Evaluate performance requirements using response time, throughput, workload and resource use.","page":"25–26","keywords":["Response time","Throughput","Workload","Resource use"]},{"title":"Load Testing","note":"Evaluate a system at the limits of its specified requirements.","page":"27","keywords":["Specified limits","Workload","Load Testing"]},{"title":"Stress Testing","note":"Continue beyond limits until acceptable behaviour fails or the application becomes unavailable.","page":"27","keywords":["Upper limits","System breaks","Unavailability"]},{"title":"Recovery / Security / Usability","note":"These are also listed as types of System Testing.","page":"24","keywords":["Recovery Testing","Security Testing","Usability Testing"]},{"title":"Use Cases → Scenarios → Test Cases","note":"Generate scenarios from Basic and Alternative Flows; derive at least one Test Case per scenario as appropriate.","page":"29–32","keywords":["Use Cases","Scenarios","Basic / Alternative Flows","Test Cases"]},{"title":"Testing Tools","note":"Tools listed include Selenium for web testing and JMeter for performance testing.","page":"38","keywords":["Selenium","JMeter","Automation"]}]},{"title":"7. Acceptance Testing","pages":"39–40","subtitle":"Determine whether the customer accepts the system","concepts":[{"title":"Acceptance Testing","note":"Determine whether a system satisfies acceptance criteria and can be accepted by the customer.","page":"40","keywords":["Acceptance criteria","Customer","Accept / Reject"]},{"title":"Users and Testers","note":"Acceptance Testing follows System Testing and uses the real environment and typical working conditions.","page":"40","keywords":["Users / Testers","Real environment","System Testing"]},{"title":"Alpha Testing","note":"Users are invited to test the software at the developers’ site.","page":"40","keywords":["Developers’ site","Users","Alpha Testing"]},{"title":"Beta Testing","note":"A selection of users install and use the software under real-world conditions.","page":"40","keywords":["Real-world conditions","Users","Beta Testing"]}]},{"title":"8. Regression Testing","pages":"41","subtitle":"Re-test after a modification","concepts":[{"title":"Regression Testing","note":"Verify that changes have not damaged functionality, reliability or performance or introduced new defects.","page":"41","keywords":["After modification","No new defects","Functionality / Reliability / Performance"]},{"title":"Modifications","note":"Re-execute appropriate tests after modifications to detect newly introduced faults.","page":"41","keywords":["Modification","Re-testing","New faults"]}]}]}];</script>
+  <script>'use strict';
+const units=COURSE_DATA;
+const byId=Object.fromEntries(units.map(u=>[u.id,u]));
+const state={unit:null,expanded:new Set(),search:'',tx:0,ty:0,scale:1,activeSection:-1};
+const stage=document.getElementById('stage');
+const world=document.getElementById('world');
+const note=document.getElementById('note-panel');
+const sideList=document.getElementById('side-list');
+const crumbs=document.getElementById('breadcrumbs');
+const countLabel=document.getElementById('total-count');
+const btnAll=document.getElementById('expand-all');
+let boxes=[], sectionBoxes=new Map(), drawing=null, drag=null;
+const NS='http://www.w3.org/2000/svg';
+const totalSections=units.reduce((n,u)=>n+u.sections.length,0);
+const totalConcepts=units.reduce((n,u)=>n+u.sections.reduce((t,s)=>t+s.concepts.length,0),0);
+countLabel.textContent=`${units.length} units · ${totalSections} subsections · ${totalConcepts} concepts`;
+
+function el(type,cls,text,parent){const n=document.createElement(type);if(cls)n.className=cls;if(text!==undefined&&text!==null)n.textContent=text;if(parent)parent.append(n);return n;}
+function addBounds(x,y,w,h,group){const b={left:x-w/2,right:x+w/2,top:y-h/2,bottom:y+h/2};boxes.push(b);if(group!==undefined){if(!sectionBoxes.has(group))sectionBoxes.set(group,[]);sectionBoxes.get(group).push(b)}return b;}
+function svgInit(){const svg=document.createElementNS(NS,'svg');svg.id='lines';svg.setAttribute('aria-hidden','true');world.append(svg);return svg;}
+function inkCurve(ax,ay,bx,by,color='#FC703C',thick=3,group=null,role='branch'){
+
+  const p=document.createElementNS(NS,'path');
+  const sign=bx>=ax?1:-1;
+  const dist=Math.abs(bx-ax),bow=Math.min(170,dist*.43);
+  p.setAttribute('d',`M ${ax} ${ay} C ${ax+sign*bow} ${ay}, ${bx-sign*bow} ${by}, ${bx} ${by}`);
+  if(group!==null){p.dataset.edgeSection=String(group);p.dataset.edgeRole=role;}
+  p.setAttribute('stroke',color);p.setAttribute('stroke-width',String(thick));p.setAttribute('stroke-linecap','round');p.setAttribute('fill','none');drawing.append(p);
+  const dot=document.createElementNS(NS,'circle');dot.setAttribute('cx',bx);dot.setAttribute('cy',by);dot.setAttribute('r',Math.max(3,thick));dot.setAttribute('fill',color);if(group!==null){dot.dataset.edgeSection=String(group);dot.dataset.edgeRole=role;}drawing.append(dot);
+}
+function buildRoot(title,subtitle,kicker,hand){
+  const b=el('button','node root');b.type='button';b.style.left='0px';b.style.top='0px';b.setAttribute('aria-label','Fit entire mind map');
+  el('div','root-kicker',kicker,b);el('div','root-title',title,b);el('div','root-desc',subtitle,b);if(hand)el('span','root-spark',hand,b);
+  b.addEventListener('click',()=>fitAll(true));world.append(b);addBounds(0,0,342,195);return b;
+}
+function buildGlobal(){
+  drawing=svgInit();
+  buildRoot('Software Engineering II','Software Configuration Management · Software Testing · DevOps','THE BIG PICTURE',null);
+  const left=[units[0],units[2],units[4]],right=[units[1],units[3]];
+  for(const [side,arr] of [[-1,left],[1,right]]){
+    const ys=arr.length===3?[-248,0,248]:[-138,138];
+    arr.forEach((u,i)=>{
+      const x=side*500,y=ys[i];
+      inkCurve(side*174,Math.sign(y)*23,x-side*167,y,i%2===0?'#FC703C':'#5D0703',4);
+      const b=el('button','node global-branch');b.style.left=x+'px';b.style.top=y+'px';b.type='button';
+      const k=el('div','',null,b);el('span','big-num',String(u.number).padStart(2,'0'),k);el('span','global-kicker','UNIT '+u.number,k);
+      el('div','global-title',u.title,b);el('div','global-sub',u.summary,b);
+      el('div','global-count',`${u.sections.length} subsections  ·  ${u.sections.reduce((n,s)=>n+s.concepts.length,0)} concepts   ↗`,b);
+      b.addEventListener('click',()=>goUnit(u.id));world.append(b);addBounds(x,y,336,185);
+    });
+  }
+}
+function groupHeight(s,expanded){return expanded?Math.max(146,s.concepts.length*105+24):154;}
+function buildUnit(u){
+  drawing=svgInit();sectionBoxes=new Map();
+  buildRoot(u.title,u.summary,'UNIT '+u.number,null);
+  for(const side of [-1,1]){
+    const indices=u.sections.map((_,i)=>i).filter(i=>i%2===(side===-1?0:1));
+    const gap=40;
+    const heights=indices.map(i=>groupHeight(u.sections[i],state.expanded.has(i)));
+    const total=heights.reduce((a,b)=>a+b,0)+gap*Math.max(0,indices.length-1);
+    let cursor=-total/2;
+    indices.forEach((i,j)=>{
+      const s=u.sections[i],expanded=state.expanded.has(i),h=heights[j];
+      const y=cursor+h/2;cursor+=h+gap;
+      const branchX=side*492,leafX=side*912;
+      inkCurve(side*175,Math.sign(y)*18,branchX-side*155,y,expanded?'#FC703C':'#FFA175',expanded?4:3,i,'rootlink');
+      const b=el('button','node branch'+(expanded?' active':'')+(side===1?' side-right':''));
+      b.style.left=branchX+'px';b.style.top=y+'px';b.type='button';b.dataset.section=String(i);b.setAttribute('aria-expanded',expanded?'true':'false');
+      el('div','branch-number',`SUBSECTION ${i+1}  ·  P. ${s.pages}`,b);
+      el('div','branch-title',s.title,b);
+      el('div','branch-sub',s.subtitle,b);
+      el('div','branch-action',`${s.concepts.length} concepts`,b);
+      b.addEventListener('click',()=>toggleSection(i));world.append(b);addBounds(branchX,y,305,130,i);
+      if(expanded){
+        const step=105;
+        let ly=y-(s.concepts.length-1)*step/2;
+        s.concepts.forEach((c,ci)=>{
+          inkCurve(branchX+side*154,y,leafX-side*146,ly,(ci%3===0?'#FC703C':'#E3A28A'),2.6,i,'leaflink');
+          const leaf=el('button','node leaf');leaf.type='button';leaf.dataset.section=String(i);leaf.style.left=leafX+'px';leaf.style.top=ly+'px';
+          leaf.setAttribute('aria-label',`${c.title} · details, page ${c.page}`);
+          el('div','leaf-page','P. '+c.page,leaf);el('div','leaf-title',c.title,leaf);
+          el('div','leaf-desc',c.note,leaf);
+          leaf.addEventListener('click',()=>showNote(u,i,ci));world.append(leaf);addBounds(leafX,ly,293,93,i);
+          ly+=step;
+        });
+      }
+    });
+  }
+}
+function render(){
+  boxes=[];sectionBoxes=new Map();world.replaceChildren();
+  if(!state.unit)buildGlobal();else buildUnit(byId[state.unit]);
+  renderSidebar();renderBreadcrumbs();updateControls();
+}
+function applyCamera(animate=false){
+  if(!animate)world.classList.remove('animate');else world.classList.add('animate');
+  world.style.transform=`translate3d(${state.tx}px, ${state.ty}px, 0) scale(${state.scale})`;
+  document.getElementById('zoom-label').textContent=Math.round(state.scale*100)+'%';
+}
+function cameraFor(bounds,pad=70,ceiling=1.18,animate=true){
+  if(!bounds?.length)return;
+  const x1=Math.min(...bounds.map(b=>b.left)),x2=Math.max(...bounds.map(b=>b.right));
+  const y1=Math.min(...bounds.map(b=>b.top)),y2=Math.max(...bounds.map(b=>b.bottom));
+  const vw=stage.clientWidth,vh=stage.clientHeight;
+  const horizontalPad=pad*2,verticalPad=pad*2+90;
+  const z=Math.min((vw-horizontalPad)/Math.max(x2-x1,1),(vh-verticalPad)/Math.max(y2-y1,1),ceiling);
+  state.scale=Math.max(.10,z);
+  const cx=(x1+x2)/2,cy=(y1+y2)/2;
+  state.tx=vw/2-cx*state.scale;state.ty=vh/2-cy*state.scale;
+  applyCamera(animate);
+}
+function clearFocus(){world.querySelectorAll('.muted').forEach(e=>e.classList.remove('muted'));}
+function markFocus(i){
+  world.querySelectorAll('.node').forEach(e=>e.classList.toggle('muted',e.dataset.section!==String(i)));
+  world.querySelectorAll('[data-edge-section]').forEach(e=>e.classList.toggle('muted',e.dataset.edgeSection!==String(i)||e.dataset.edgeRole==='rootlink'));
+}
+function fitAll(animate=true){state.activeSection=-1;clearFocus();cameraFor(boxes,67,1.18,animate);renderBreadcrumbs();renderSidebar();}
+function focusSection(i,animate=true){
+  if(!state.unit)return;
+  const b=sectionBoxes.get(i);if(!b)return;
+  state.activeSection=i;markFocus(i);cameraFor(b,75,1.18,animate);renderBreadcrumbs();renderSidebar();
+}
+function goUnit(id){
+  if(!byId[id])return;
+  hideNote();state.unit=id;state.expanded=new Set();state.activeSection=-1;state.search='';document.getElementById('search').value='';
+  render();fitAll(true);sideList.scrollTop=0;
+}
+function goHome(){hideNote();state.unit=null;state.expanded.clear();state.activeSection=-1;state.search='';document.getElementById('search').value='';render();fitAll(true)}
+function toggleSection(i){
+  hideNote();const willOpen=!state.expanded.has(i);
+  if(willOpen){state.expanded=new Set([i]);state.activeSection=i;}
+  else{state.expanded.delete(i);state.activeSection=-1;}
+  render();if(willOpen)focusSection(i,true);else fitAll(true);
+}
+function openSection(i){
+  if(!state.unit)return;
+  hideNote();state.expanded=new Set([i]);state.activeSection=i;render();focusSection(i,true);
+}
+function expandAll(){
+  if(!state.unit)return;
+  hideNote();const count=byId[state.unit].sections.length;
+  state.expanded=state.expanded.size===count?new Set():new Set(Array.from({length:count},(_,i)=>i));
+  state.activeSection=-1;render();fitAll(true);
+}
+function renderBreadcrumbs(){
+  crumbs.replaceChildren();
+  const home=el('button','', 'Overview',crumbs);home.addEventListener('click',goHome);
+  if(state.unit){
+    el('span','', '/',crumbs);const u=byId[state.unit];el('b','',`Unit ${u.number}`,crumbs);
+    if(state.activeSection>=0){el('span','', '/',crumbs);el('span','',u.sections[state.activeSection].title,crumbs)}
+  }
+}
+function renderSidebar(){
+  const oldScroll=sideList.scrollTop;sideList.replaceChildren();
+  const q=state.search.trim().toLowerCase();
+  if(q){
+    el('div','side-heading',`MATCHES FOR “${state.search}”`,sideList);
+    let results=0;
+    for(const u of units)u.sections.forEach((s,si)=>s.concepts.forEach((c,ci)=>{
+      if(!`${u.title} ${s.title} ${c.title} ${c.note}`.toLowerCase().includes(q))return;
+      results++;
+      const b=el('button','search-result');el('strong','',c.title,b);el('span','',`U${u.number} · ${s.title} · p. ${c.page}`,b);
+      b.addEventListener('click',()=>{state.unit=u.id;state.expanded=new Set([si]);state.activeSection=si;state.search='';document.getElementById('search').value='';render();focusSection(si,true);showNote(u,si,ci)});
+      sideList.append(b);
+    }));
+    if(results===0)el('div','empty','No matching concepts in the five slide decks.',sideList);
+    sideList.scrollTop=oldScroll;return;
+  }
+  el('div','side-heading','COURSE INDEX',sideList);
+  for(const u of units){
+    const b=el('button','unit-item'+(state.unit===u.id?' selected':''));
+    el('span','unit-n',String(u.number).padStart(2,'0'),b);
+    const c=el('span');el('div','unit-t',u.title,c);el('div','unit-meta',`${u.sections.length} subsections`,c);b.append(c);
+    b.addEventListener('click',()=>goUnit(u.id));sideList.append(b);
+  }
+  if(state.unit){
+    el('div','side-heading','SUBSECTIONS',sideList);
+    byId[state.unit].sections.forEach((s,i)=>{
+      const b=el('button','side-section'+(state.activeSection===i?' selected':''));
+      el('span','side-section-number',String(i+1).padStart(2,'0'),b);
+      const w=el('span');el('div','side-section-title',s.title,w);el('div','side-section-meta',`${s.concepts.length} concepts · p. ${s.pages}`,w);b.append(w);
+      b.addEventListener('click',()=>openSection(i));sideList.append(b);
+    });
+  }
+  sideList.scrollTop=oldScroll;
+}
+function updateControls(){
+  btnAll.style.display=state.unit?'':'none';
+  if(state.unit){const full=state.expanded.size===byId[state.unit].sections.length;btnAll.textContent=full?'Collapse all':'Expand all';}
+}
+function showNote(u,si,ci){
+  const s=u.sections[si],c=s.concepts[ci];
+  note.classList.add('open');note.setAttribute('aria-hidden','false');
+  const body=document.getElementById('note-body');body.replaceChildren();
+  el('div','note-kicker',`UNIT ${u.number} · ${s.title}`,body);
+  el('h2','',c.title,body);el('div','note-underline',null,body);el('p','',c.note,body);
+  if(c.keywords?.length){
+    const kw=el('section','keywords-block',null,body);
+    el('div','keywords-title','KEYWORDS',kw);
+    const tags=el('div','keyword-tags',null,kw);
+    c.keywords.forEach(word=>el('span','keyword-tag',word,tags));
+  }
+  el('div','source',`Source: Unit ${u.number} slide${c.page.includes('–')?'s':''} ${c.page} · ${s.title}`,body);
+}
+function hideNote(){note.classList.remove('open');note.setAttribute('aria-hidden','true')}
+function zoomAround(factor,clientX,clientY){
+  const r=stage.getBoundingClientRect();const sx=clientX-r.left,sy=clientY-r.top;
+  const old=state.scale,next=Math.max(.12,Math.min(2.5,old*factor));
+  state.tx=sx-(sx-state.tx)*(next/old);
+  state.ty=sy-(sy-state.ty)*(next/old);
+  state.scale=next;applyCamera(false);
+}
+function zoomCenter(factor){const r=stage.getBoundingClientRect();zoomAround(factor,r.left+r.width/2,r.top+r.height/2)}
+
+// One pointer pixel moves the canvas one screen pixel. No transition or delayed inertia while dragging.
+stage.addEventListener('pointerdown',e=>{
+  if(e.button!==0||e.target.closest('button'))return;
+  drag={id:e.pointerId,x:e.clientX,y:e.clientY};stage.classList.add('dragging');world.classList.remove('animate');stage.setPointerCapture(e.pointerId);
+});
+stage.addEventListener('pointermove',e=>{
+  if(!drag||drag.id!==e.pointerId)return;
+  state.tx+=e.clientX-drag.x;state.ty+=e.clientY-drag.y;drag.x=e.clientX;drag.y=e.clientY;applyCamera(false);
+});
+function endDrag(e){if(drag&&(e.pointerId===drag.id)){drag=null;stage.classList.remove('dragging')}}
+stage.addEventListener('pointerup',endDrag);stage.addEventListener('pointercancel',endDrag);
+stage.addEventListener('wheel',e=>{
+  e.preventDefault();
+  if(e.shiftKey){world.classList.remove('animate');state.tx-=e.deltaY;state.ty-=e.deltaX;applyCamera(false);return;}
+  zoomAround(Math.exp(-e.deltaY*(e.deltaMode===1?.036:.0021)),e.clientX,e.clientY);
+},{passive:false});
+document.getElementById('search').addEventListener('input',e=>{state.search=e.target.value;renderSidebar()});
+document.getElementById('to-home').addEventListener('click',goHome);
+document.getElementById('expand-all').addEventListener('click',expandAll);
+document.getElementById('fit').addEventListener('click',()=>fitAll(true));
+document.getElementById('zoom-in').addEventListener('click',()=>zoomCenter(1.3));
+document.getElementById('zoom-out').addEventListener('click',()=>zoomCenter(1/1.3));
+document.getElementById('note-close').addEventListener('click',hideNote);
+document.addEventListener('keydown',e=>{
+  if(e.target.matches('input'))return;
+  if(e.key==='Escape'){if(note.classList.contains('open'))hideNote();else if(state.unit)goHome();}
+  if(e.key==='0')fitAll(true);
+  const offsets={ArrowLeft:[95,0],ArrowRight:[-95,0],ArrowUp:[0,95],ArrowDown:[0,-95]};
+  if(offsets[e.key]){e.preventDefault();world.classList.remove('animate');state.tx+=offsets[e.key][0];state.ty+=offsets[e.key][1];applyCamera(false)}
+});
+window.addEventListener('resize',()=>fitAll(false));
+
+const initialUnit=new URLSearchParams(location.search).get('unit');
+if(initialUnit&&byId[initialUnit])state.unit=initialUnit;
+render();requestAnimationFrame(()=>fitAll(false));
+</script>
+</body>
+</html>
