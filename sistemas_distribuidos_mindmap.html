@@ -94,6 +94,7 @@ html.dark{--base:#080f16;--paper:#101e2b;--raise:#192e40;--rim:#35556b;--accent:
 .dark #scheme svg [stroke="#ba641a"]{stroke:#d69e68}
 .dark #scheme svg marker path{fill:#91bad0}
 .dark #scheme svg [stroke="#c8d9e6"]{stroke:#324556}
+.tx-options{justify-content:flex-start;gap:8px}.tx-options button{min-width:44px;min-height:40px}.tx-strip{display:flex;align-items:center;gap:4px;flex-wrap:wrap;margin:15px 0}.tx-strip code{padding:5px;border-radius:8px}.tx-strip .first{color:#fff}.tx-strip .second{color:#744622}.dark .tx-strip .second{color:var(--gold)}#scheme details table{margin-top:12px}
 </style>
 <header><button onclick="go([])">◈　Sistemas Distribuidos</button><input id="query" type="search" placeholder="Buscar en los cinco temas…" aria-label="Buscar conceptos"><button id="appearance" type="button">
 <svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>
@@ -320,7 +321,42 @@ card('Chang y Roberts · Peor caso','97–109','P3 inicia y el identificador de 
 card('Bully · Plazo y elección','110–116','Se elige el mayor identificador vivo. Se permiten fallos de procesos. Los envíos son fiables y el sistema síncrono. Se conocen los ID, pero no quién sigue vivo.|El plazo *T = 2Ttrans + Tprocess* cubre ida, procesamiento y vuelta. Sin respuesta del coordinador, se envía ELECCIÓN a los ID superiores.|Si nadie responde en T, el iniciador se proclama coordinador y avisa a los inferiores. Si alguien responde, espera el anuncio y reinicia si tarda demasiado.'),
 card('Bully · Ejemplo','113–120','Quien recibe una elección responde y promueve la elección entre los superiores. Si se reemplaza un proceso caído, se vuelve a elegir aunque exista coordinador.|Al fallar P4, P2 y P3 inician elecciones. P3 es el *mayor activo* y comunica el resultado.'),
 card('Elección inalámbrica','121–132','Con enlaces y participantes cambiantes se considera la *capacidad*, por ejemplo la batería. El coordinador puede procesar datos y subirlos a la nube.|La raíz envía ELECCIÓN a sus vecinos. En la primera recepción se elige como padre al emisor y se propaga al resto sin confirmar aún al padre.|Una elección repetida se contesta con ACK vacío. Al reunir las respuestas, cada nodo devuelve a su padre el máximo entre su capacidad y las recibidas.|Así el máximo llega a la raíz. En el ejemplo gana h con capacidad 8.','Vecinos > Máximo de cada rama > Raíz · h, 8'))]
-const root={t:'Sistemas Distribuidos',kids:titles.map((t,i)=>({t,kids:i===0?lessons:i===1?topic2:i===2?topic3:i===3?topic4:index[i].map(t=>({t,pending:true}))}))}
+const topic5=[
+group(index[4][0],'ACID, operaciones y ciclo de vida',
+card('¿Qué es una transacción?','3','Serie de operaciones sobre uno o varios recursos para las que se garantiza la *atomicidad* incluso con varios clientes y ante fallos.|Los demás clientes solo ven los efectos cuando la transacción termina y se *confirma*.|En Java se dispone de Java Transaction API (JTA), con soporte en GlassFish.'),
+card('Las cuatro propiedades ACID','4','Cada propiedad responde a una pregunta distinta. Selecciona una letra para repasar su significado.','acid'),
+card('¿Basta la exclusión mutua?','5','La exclusión mutua permite controlar la concurrencia para conseguir independencia y consistencia.|Retener varios recursos durante un tiempo indefinido resulta *restrictivo*. Además, impedir interferencias no garantiza que se cumpla el *todo o nada* si se produce un fallo.'),
+card('Anidadas y distribuidas','6','Una transacción *anidada* contiene subtransacciones organizadas en un árbol.|Una transacción *distribuida* utiliza recursos u objetos distribuidos. Cada operación puede ejecutarse en un nodo distinto.'),
+group('Modelo de operaciones','Abrir, leer o escribir y terminar',
+card('Inicio · openTransaction()','7','La apertura devuelve un identificador de transacción (*tid*).|Permite bloquear los recursos, realizar copias tentativas y guardar el estado necesario para un posible *rollback*.'),
+card('Leer la notación R y W','8','Rᵢ(X) indica que la transacción Tᵢ realiza una *lectura* de X.|Wᵢ(X) indica que Tᵢ realiza una *escritura* sobre X.|El subíndice identifica la transacción. La letra entre paréntesis identifica el recurso.'),
+card('Cierre y aborto','7–9','closeTransaction() comprueba si se puede confirmar. Devuelve commit o aborted y libera los recursos bloqueados.|Si confirma, *actualiza* los recursos. Si aborta, *restaura* el estado anterior.|abortTransaction(t) permite abortar la transacción actual u otra según la lógica de la aplicación. La confirmación puede separarse del cierre con commitTransaction().','Apertura · tid > Lecturas y escrituras > Commit o rollback'))),
+group(index[4][1],'Equivalencia serial, confirmación y marcas de tiempo',
+group('Equivalencia serial','Aprende a detectar conflictos en una secuencia',
+card('Computación y ejecución serializada','11–15','Una computación entremezcla operaciones de distintas transacciones respetando el *orden local* de cada una.|En una ejecución serializada, todas las operaciones de una transacción preceden a las de la otra. Se ejecutan *una tras otra*.|Para permitir más concurrencia se buscan intercalaciones equivalentes a una ejecución serializada.'),
+card('¿Por qué salen 242 o 240?','12','V empieza en 200. Las dos transacciones calculan una décima parte de V y después la suman a V. La diferencia está en *cuándo leen* el valor para calcular el incremento.','balance'),
+card('Operaciones en conflicto','13','Busca operaciones de transacciones distintas sobre el *mismo recurso*. Hay conflicto si al menos una es una *escritura*.|Dos lecturas no cambian el valor. Una escritura puede alterar lo leído y el orden de dos escrituras determina qué valor queda.','conflicts'),
+card('Serializada frente a serializable','14–16','Dos computaciones son *equivalentes* si conservan el orden de cada pareja de operaciones en conflicto.|Una computación es *serializable* si equivale a alguna ejecución serializada, aunque sus operaciones estén entremezcladas.|Para dos transacciones, comprueba si todos los conflictos permiten un mismo orden.'),
+card('Ejercicio · Ordena T1 y T2','17','T1 ejecuta R1(X), W1(X), W1(Y). T2 ejecuta R2(Y), W2(Y), R2(X).|En cada secuencia, compara primero los accesos a X y luego los de Y. Decide qué transacción debe ir *primero*.','serial')),
+group('Abortos en cascada','Qué ocurre al utilizar cambios sin confirmar',
+card('Lectura sucia','18','U modifica un objeto y T *lee* ese valor antes de que U confirme.|Si U aborta, restaura el valor original. T trabajó con un dato erróneo y también debe abortar.','U escribe > T lee > U aborta > T aborta'),
+card('Escritura prematura','19','U modifica un objeto y T *escribe* sobre él antes de que U confirme.|Si U aborta, restaurar el estado inicial borra también la modificación de T. Esto puede provocar abortos en cascada.','U escribe > T escribe > U restaura > T aborta'),
+card('Solución estricta','18–20','Para leer o escribir un objeto modificado por otra transacción, hay que *esperar* hasta que su estado esté confirmado.|Evita usar resultados provisionales, pero reduce la *concurrencia*.'),
+card('Versiones tentativas','21','Al modificar un recurso por primera vez, T crea una *copia*. Desde entonces trabaja sobre ella.|Al confirmar, actualiza los originales bajo exclusión mutua.|Al abortar, basta con *descartar* las copias tentativas.')),
+group('Transacciones anidadas','Qué pasa si falla una rama del árbol',
+card('Raíz, hijas y ejecución','22–24','Una transacción plana no tiene hijas. La de alto nivel ocupa la *raíz*. Cada hija es atómica para su progenitora.|La progenitora espera mientras se ejecutan sus hijas. Estas pueden trabajar en *paralelo* si no interfieren al acceder a objetos comunes.|Si falla una hija, la progenitora puede tomar otra acción sin reiniciar todo el árbol.','tree5'),
+card('Confirmación provisional','23–25','Una transacción puede confirmar cuando ya lo han hecho todas sus hijas no abortadas.|Las confirmaciones de las hijas son *provisionales* hasta que confirma la raíz. Entonces se hacen definitivas.|Si aborta una transacción, abortan todos sus descendientes, incluso los confirmados provisionalmente. El fallo de una hija no obliga a abortar a su progenitora.','tree5')),
+group('Confirmación distribuida','Una decisión para todos los participantes',
+card('Una fase · Done y ACK','26–28','Cada participante envía *Done* al terminar el trabajo local y espera. Si llegan todos, el coordinador envía Commit. Si falta alguno, decide abortar.|Tras confirmar localmente, cada nodo envía un *ACK*. En el protocolo de la diapositiva, si falta algún ACK se ordena rollback a todos.','Done → coordinador / Commit → participantes / ACK → coordinador'),
+card('Si un nodo no responde','29','Un participante puede comunicar abort si no logra validar o completar su parte. Si se bloquea, quizá no pueda avisar.|Un *timeout* permite abortar si falta la respuesta o dejan de llegar mensajes SIGO_VIVO.'),
+card('Dos fases · Votación y decisión','30–32','Primera fase. Tras recibir los avisos de finalización, el coordinador pide los votos. Quien vota Yes guarda los cambios en *memoria permanente*. Un solo No obliga a abortar.|Segunda fase. Los nodos aplican la *decisión común*. Si un participante falló después de votar, recupera el estado guardado antes de actuar.','vote5'),
+card('Fallos durante la votación','33','Si falta un voto al vencer el plazo, el coordinador comunica *abort* a todos.|En el modelo de la diapositiva, si el coordinador no se recupera a tiempo, los participantes abortan las transacciones huérfanas.')),
+group('Ordenación por marcas de tiempo','Valida cada operación antes de ejecutarla',
+card('TS, ReadTS y WriteTS','34–36','Se asigna TS(T) al comenzar T. Las marcas fijan el *orden serial* al que debe equivaler la computación.|ReadTS(X) conserva la mayor marca de lectura de X. WriteTS(X) registra la marca de su última escritura. Ambas parten de (0,0) en el orden extendido.|Si falla la validación de una operación se aborta la transacción y puede reiniciarse más tarde.'),
+card('¿Se permite leer o escribir?','37–38','Para leer X se comprueba solo *WriteTS*. Si supera TS(T), T aborta. Si no, lee y actualiza ReadTS al máximo entre ReadTS y TS(T).|Para escribir se comprueban *ambas marcas*. Si cualquiera supera TS(T), T aborta y deshace sus cambios. Si no, escribe y fija WriteTS(X) = TS(T).','timestamps'),
+card('Ejemplos de abortos','39–41','En W1(X), W2(X), R3(X), R1(X), R2(X), la lectura R1 falla porque WriteTS ya vale 2 y TS(T1) vale 1. Los cambios sin confirmar pueden arrastrar a T2 y T3.|En W1(X), W2(X), R2(X), W3(X), R2(X), la última lectura falla porque 3 supera a 2. La escritura prematura de T3 arrastra también a T3.|Se propone mejorar el método asociando marcas a las *copias tentativas*.','timestamps'))),
+...index[4].slice(2).map(t=>({t,pending:true}))]
+const root={t:'Sistemas Distribuidos',kids:titles.map((t,i)=>({t,kids:i===0?lessons:i===1?topic2:i===2?topic3:i===3?topic4:topic5}))}
 const $=s=>document.querySelector(s),main=$('main'),dlg=$('dialog'),q=$('input'),res=$('#results')
 let path=[]
 const at=p=>p.reduce((a,i)=>a.kids[i],root)
@@ -337,7 +373,7 @@ function draw(p){
  a.kids.forEach((c,i)=>{
  let sub=!p.length?index[i].slice(0,2).join(' · '):c.sub||''
  let label=!p.length?'Tema '+(i+1):c.kids||c.pending?'Sección '+[...p,i].map(n=>n+1).join('.'):pageLabel(c.pg)
- btn(sides[+(i>=Math.ceil(a.kids.length/2))],'<i>'+(c.pending?'·':c.kids?'↗':'＋')+'</i><small>'+label+'</small><b>'+c.t+'</b><span>'+sub+'</span>',()=>openNode([...p,i]),'card'+(!p.length&&i<4?' ready':''))
+ btn(sides[+(i>=Math.ceil(a.kids.length/2))],'<i>'+(c.pending?'·':c.kids?'↗':'＋')+'</i><small>'+label+'</small><b>'+c.t+'</b><span>'+sub+'</span>',()=>openNode([...p,i]),'card'+(!p.length?' ready':''))
  })
  $('#hint').textContent=a.kids[0].pending?'Desarrollo pendiente':p.length?'':'Elige un tema para ver sus apartados.'
  formatAPI(main)
@@ -576,7 +612,7 @@ function communication(host,kind){
  plot(false)
 }
 function formatAPI(root){
- const pattern=/\b(?:Lease|onMessage|Servlet|Stateful|Stateless|Singleton|MessageDriven|clnt_create|clnt_destroy|add_1_svc|add_1|add|subtract|multiply|rpcgen|Remote|PersonList|Person|getPerson|addPerson|get_listname|idlj|DataInputStream|DataOutputStream|DatagramPacket|DatagramSocket|InetAddress|InterruptedIOException|MulticastSocket|ObjectInputStream|ObjectOutputStream|PortUnreachableException|ServerSocket|SocketException|Socket|Serializable|Connection|Msend|Receive|Send|accept|close|connect|getAddress|getByAddress|getByName|getData|getHostName|getInputStream|getLocalHost|getOutputStream|joinGroup|leaveGroup|readObject|readUTF|receive|send|setData|setLength|setSoTimeout|setTimeToLive|writeObject|writeUTF|MPI_\w+)\b(?:\([^()]*\))?/g
+ const pattern=/\b(?:openTransaction|closeTransaction|abortTransaction|commitTransaction|setLock|unLock|ReadTS|WriteTS|Lease|onMessage|Servlet|Stateful|Stateless|Singleton|MessageDriven|clnt_create|clnt_destroy|add_1_svc|add_1|add|subtract|multiply|rpcgen|Remote|PersonList|Person|getPerson|addPerson|get_listname|idlj|DataInputStream|DataOutputStream|DatagramPacket|DatagramSocket|InetAddress|InterruptedIOException|MulticastSocket|ObjectInputStream|ObjectOutputStream|PortUnreachableException|ServerSocket|SocketException|Socket|Serializable|Connection|Msend|Receive|Send|accept|close|connect|getAddress|getByAddress|getByName|getData|getHostName|getInputStream|getLocalHost|getOutputStream|joinGroup|leaveGroup|readObject|readUTF|receive|send|setData|setLength|setSoTimeout|setTimeToLive|writeObject|writeUTF|MPI_\w+)\b(?:\([^()]*\))?/g
  const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT)
  const nodes=[]
  while(walker.nextNode())nodes.push(walker.currentNode)
@@ -651,13 +687,59 @@ function clocks(host,kind){
  }
  paint()
 }
+function transactionDiagram(host,kind){
+ function table(headers,rows){
+   return '<table class="matrix"><thead><tr>'+headers.map(t=>'<th>'+t+'</th>').join('')+'</tr></thead><tbody>'+rows.map(row=>'<tr>'+row.map(t=>'<td>'+t+'</td>').join('')+'</tr>').join('')+'</tbody></table>'
+ }
+ function choices(labels,content){
+   const bar=document.createElement('div'),out=document.createElement('div')
+   bar.className='row tx-options';out.setAttribute('aria-live','polite');host.append(bar,out)
+   function choose(i){
+     Array.from(bar.children).forEach((b,j)=>b.setAttribute('aria-pressed',j===i))
+     out.innerHTML=content(i)
+   }
+   labels.forEach((name,i)=>btn(bar,name,()=>choose(i),'pill'))
+   choose(0)
+ }
+ if(kind==='acid'){
+   const data=[['Atomicidad','¿Cuánto se ejecuta?','Todas las operaciones o ninguna.'],['Consistencia','¿Qué estados atraviesa el sistema?','La ejecución entremezclada debe mantener valores consistentes en los recursos afectados.'],['Independencia','¿Qué ven las demás transacciones?','No ven efectos parciales. Los cambios se hacen visibles al confirmar.'],['Durabilidad','¿Qué pasa después de un fallo?','Los efectos confirmados permanecen.']]
+   choices(['A','C','I','D'],i=>'<h3>'+data[i][0]+'</h3><b>'+data[i][1]+'</b><p>'+data[i][2]+'</p>')
+ }else if(kind==='balance'){
+   choices(['Una detrás de otra','Ambas leen 200'],i=>table(['Paso','T1','T2','V'],i?[[1,'X = 20','—',200],[2,'—','Y = 20',200],[3,'+20','—',220],[4,'—','+20',240]]:[[1,'X = 20','—',200],[2,'+20','—',220],[3,'—','Y = 22',220],[4,'—','+22',242]])+'<p>'+(i?'T2 calcula el incremento antes de que T1 actualice V. Ambas suman 20.':'T2 ya lee 220. Su incremento es 22, no 20.')+'</p>')
+ }else if(kind==='conflicts'||kind==='locks'){
+   const locks=kind==='locks'
+   host.innerHTML=table(locks?['En uso','Pido leer','Pido escribir']:['¿Conflicto?','Lectura','Escritura'],locks?[['Lectura','Se concede','Espera'],['Escritura','Espera','Espera']]:[['Lectura','No','Sí'],['Escritura','Sí','Sí']])
+ }else if(kind==='serial'){
+   choices(['Secuencia A','Secuencia B'],i=>{
+     const list=i?['R2(Y)','R1(X)','W2(Y)','R2(X)','W1(X)','W1(Y)']:['R1(X)','W1(X)','R2(Y)','W2(Y)','W1(Y)','R2(X)']
+     return '<div class="tx-strip">'+list.map(x=>'<code class="'+(x[1]==='1'?'first':'second')+'">'+x+'</code>').join(' → ')+'</div><details><summary>Comprobar el orden</summary>'+table(['Recurso','Conflicto','Orden'],[['X',i?'R2 antes de W1':'W1 antes de R2',i?'T2 → T1':'T1 → T2'],['Y','R2 y W2 antes de W1','T2 → T1']])+'<p>'+(i?'Serializable. En ambos recursos T2 precede a T1.':'No serializable. X e Y exigen órdenes opuestos.')+'</p></details>'
+   })
+ }else if(kind==='tree5'){
+   choices(['Todas confirman','Aborta T1','Aborta la raíz'],i=>{
+    const nodes=[[225,32,'T'],[125,110,'T1'],[330,110,'T2'],[48,188,'T11'],[125,188,'T12'],[202,188,'T13'],[290,188,'T21'],[370,188,'T22']]
+    return '<svg viewBox="0 0 450 222" role="img" aria-label="Árbol de transacciones anidadas">'+nodes.slice(1).map(([x,y],j)=>{let [a,b]=nodes[j<2?0:j<5?1:2];return '<path d="M'+a+' '+b+'L'+x+' '+y+'" stroke="#84b3ce" stroke-width="2"/>'}).join('')+nodes.map(([x,y,t])=>{let abort=i===2||i===1&&t.startsWith('T1');return '<circle cx="'+x+'" cy="'+y+'" r="27" fill="'+(abort?'#93472d':'#16587b')+'"/><text x="'+x+'" y="'+(y+5)+'" fill="white">'+t+'</text>'}).join('')+'</svg><p>'+['Cuando confirma T, las confirmaciones provisionales pasan a definitivas.','Se abortan T1 y sus tres hijas. T y la rama T2 aún pueden confirmar.','El aborto de T alcanza a todo el árbol.'][i]+'</p>'
+   })
+ }else if(kind==='vote5'){
+   const votes=[true,true,true,false]
+   host.innerHTML='<small>Pulsa un nodo para cambiar su voto</small><div class="row tx-options"></div><p aria-live="polite"></p>'
+   const update=()=>{
+    Array.from(host.querySelectorAll('button')).forEach((b,i)=>{b.textContent='N'+(i+1)+' · '+(votes[i]?'Sí':'No');b.setAttribute('aria-pressed',votes[i])})
+    host.querySelector('p').textContent=votes.every(Boolean)?'Commit → los cuatro nodos confirman.':'Abort → al menos un voto negativo. Todos abortan.'
+   }
+   votes.forEach((_,i)=>btn(host.querySelector('.row'),'',()=>{votes[i]=!votes[i];update()},'pill'));update()
+ }else if(kind==='timestamps'){
+   const seq=['W1','W2','R2','W3','R2']
+   steps4(host,['Ambas marcas empiezan a cero.','T1 escribe con marca 1.','T2 escribe con marca 2.','T2 lee. WriteTS = 2 no supera su marca.','T3 puede escribir. Las dos marcas previas son menores que 3.','T2 no puede leer. WriteTS = 3 supera a 2. Se inicia el aborto en cascada.'],i=>table(['Operación','ReadTS','WriteTS','Decisión'],[['Inicio',0,0,'—'],...seq.slice(0,i).map((op,j)=>[op+'(X)',j<2?0:2,[1,2,2,3,3][j],j===4?'Abortar':'Válida'])]))
+ }
+}
 function detail(p){
  const c=at(p),parent=at(p.slice(0,-1)),i=p.at(-1),article=$('article')
  const keys=Array.from(c.text.matchAll(/\*([^*]+)\*/g),m=>m[1])
  const parts=c.text.replace(/\*([^*]+)\*/g,'<strong>$1</strong>').split('|')
  article.innerHTML='<small>Tema '+(p[0]+1)+' · '+parent.t+' · '+(p[0]===3?'PDF · ':'')+pageLabel(c.pg)+'</small><h2>'+c.t+'</h2><div id="answer"><p>'+parts[0]+'</p>'+(parts.length>1?'<ul>'+parts.slice(1).map(x=>'<li>'+x+'</li>').join('')+'</ul>':'')+'<div id="scheme"></div></div><div>'+keys.map(k=>'<span class="tag">'+k+'</span>').join('')+'</div><div class="row" id="pager"></div>'
  const scheme=$('#scheme')
- if(c.flow==='snap4')steps4(scheme,['Inicio. Ningún estado registrado.','P3 envía 5.','P1 guarda 5 y envía el marcador.','P2 guarda 10. Canal 12 vacío.','P1 recibe 5 y registra la transferencia en el canal 31. Su estado guardado no cambia.','P3 guarda 10. Canal 23 vacío.','P2 cierra el canal 32 vacío.','P1 cierra el canal 31 con la transferencia. Total 5 + 10 + 10 + 5 = 30.'],j=>'<table class="matrix"><caption>t = '+[0,1,3,7,9,11,15,19][j]+'</caption><tr><th>Valor</th><th>P1</th><th>P2</th><th>P3</th></tr><tr><th>Actual</th><td>'+(j>=4?10:5)+'</td><td>10</td><td>'+(j?10:15)+'</td></tr><tr><th>Foto</th><td>'+(j>=2?5:'–')+'</td><td>'+(j>=3?10:'–')+'</td><td>'+(j>=5?10:'–')+'</td></tr></table>')
+ if(p[0]===4&&c.flow&&!c.flow.includes(' > ')&&!c.flow.includes(' / '))transactionDiagram(scheme,c.flow)
+ else if(c.flow==='snap4')steps4(scheme,['Inicio. Ningún estado registrado.','P3 envía 5.','P1 guarda 5 y envía el marcador.','P2 guarda 10. Canal 12 vacío.','P1 recibe 5 y registra la transferencia en el canal 31. Su estado guardado no cambia.','P3 guarda 10. Canal 23 vacío.','P2 cierra el canal 32 vacío.','P1 cierra el canal 31 con la transferencia. Total 5 + 10 + 10 + 5 = 30.'],j=>'<table class="matrix"><caption>t = '+[0,1,3,7,9,11,15,19][j]+'</caption><tr><th>Valor</th><th>P1</th><th>P2</th><th>P3</th></tr><tr><th>Actual</th><td>'+(j>=4?10:5)+'</td><td>10</td><td>'+(j?10:15)+'</td></tr><tr><th>Foto</th><td>'+(j>=2?5:'–')+'</td><td>'+(j>=3?10:'–')+'</td><td>'+(j>=5?10:'–')+'</td></tr></table>')
  else if(c.flow==='cost4')scheme.innerHTML='<table class="matrix"><caption>Coste en mensajes</caption><tr><th>Modelo</th><th>Entrada</th><th>Salida</th><th>Retraso</th></tr><tr><th>Central</th><td>2</td><td>1</td><td>2</td></tr><tr><th>Anillo</th><td>0 a N</td><td>1</td><td>1 a N</td></tr><tr><th>Ricart y Agrawala</th><td>2(N − 1)</td><td>Menos de N</td><td>1</td></tr></table>'
  else if(['causes','scalar','vector','compareAE','compareEB','compareAF','quiz4'].includes(c.flow))clocks(scheme,c.flow)
  else if(c.flow==='beans')beanDiagram(scheme)
