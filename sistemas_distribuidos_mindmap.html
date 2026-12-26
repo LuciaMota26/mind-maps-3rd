@@ -13,6 +13,8 @@ h1,h2{font-family:Georgia,serif;line-height:1.13;margin:13px 0;letter-spacing:-.
 dialog{border:1px solid #84b3ce;width:min(650px,95vw);max-height:90dvh;padding:clamp(19px,4vw,36px);border-radius:22px;color:inherit;background:#fff;box-shadow:0 12px 50px #19344a38}dialog::backdrop{background:#19344a70;backdrop-filter:blur(3px)}#close{float:right;font-size:22px;padding:0 10px;background:#e6f0f7;border-radius:50%}strong{background:linear-gradient(transparent 54%,#bce3f6 54%);color:#124f73}li{margin:8px 0}li::marker{color:#16587b}ul{padding-left:22px}.tag{display:inline-block;background:#f5eedd;padding:4px 11px;border-radius:14px;margin:4px 5px 0 0;font-size:14px;font-weight:600}.row{margin-top:20px;justify-content:space-between}.result{display:block;width:100%;border-bottom:1px solid #c8d9e6;padding:12px}#results{width:min(800px,92vw);margin:auto;background:white}button:disabled{opacity:.4;cursor:default}
 .flow{margin:18px 0;background:#f3f8fb;border-radius:14px;padding:14px;display:flex;align-items:center;justify-content:center;gap:8px;text-align:center;color:#16587b;font-size:14px}.flow b{padding:9px;border-radius:9px;background:#c8d9e6;flex:1}.flow b:nth-of-type(2){background:#f5eedd}.stack{flex-direction:column;align-items:stretch}.stack b{flex:auto}
 @media(max-width:760px){main{display:flex;flex-direction:column;gap:15px;min-height:0;padding:4px 0}section,.hub{width:94%;gap:15px}.hub{order:-1;padding:13px}.hub svg{display:none}header input{width:100%}nav{gap:5px}.flow{flex-wrap:wrap;font-size:12px;padding:7px}.card{padding:10px 15px}#lines{display:none}}
+.matrix{width:100%;border-collapse:collapse;font-size:14px;table-layout:fixed;overflow-wrap:anywhere}.matrix th,.matrix td{border:2px solid white;padding:8px;background:#edf5fa}.matrix th{background:#c8d9e6}.matrix caption{font-weight:bold;margin:10px}
+#scheme svg{width:100%;text-anchor:middle;fill:#16587b;font:600 16px Segoe UI,sans-serif}
 </style>
 <header><button onclick="go([])">◈　Sistemas Distribuidos</button><input id="query" type="search" placeholder="Buscar en los cinco temas…" aria-label="Buscar conceptos"></header>
 <nav></nav><div id="results"></div><main></main><footer><span id="hint"></span><button class="pill" onclick="go([])">⌂　Vista general</button></footer>
@@ -64,7 +66,40 @@ card('Bases de datos','40','Facilita la interacción con bases de datos de *dist
 card('Sistemas de ficheros virtuales','40','Una *capa abstracta* ofrece acceso uniforme a sistemas de ficheros locales y remotos sobre distintos sistemas operativos, como Windows, Mac OS y Unix.|Se pueden implementar sobre el sistema operativo o incluirse en él.')),
 card('Broker de mensajería','41–43','Conector que permite *transformar* el formato de los mensajes para lograr la *interoperabilidad*.|Normalmente aplica reglas sintácticas de transformación. Puede ubicarse en un nodo distinto del emisor o receptor.|Puede implementar Publish/Subscribe por tópicos. Cuando se publica un tópico, se envían mensajes automáticamente a *todos* sus suscriptores.','broker'))
 ]
-const root={t:'Sistemas Distribuidos',kids:titles.map((t,i)=>({t,kids:i===0&&lessons?lessons:index[i].map(t=>({t,pending:true}))}))}
+const topic2=[
+group(index[1][0],'Mensajes, sincronía, fallos y web',
+group('Direccionamiento','Del nombre de un servicio al objeto remoto',
+card('Send y receive','3','Los procesos se comunican mediante *paso de mensajes*.|send(Destino, Mensaje) envía al destino indicado.|receive(Origen, Mensaje) especifica el origen. Con receive(Mensaje) se puede recibir de cualquier origen.'),
+card('Máquina y proceso','4–5','Hay que identificar la *máquina* en la red y el *proceso* dentro de ella. El PID cambia de una ejecución a otra y se desconoce.|Los *puertos* sirven de referencia intermedia. Los procesos se conectan a ellos y una autoridad central asigna puertos a servicios.|En el modelo de la diapositiva solo se conecta un proceso por puerto.'),
+card('Registro de servicios','5','En un puerto *conocido*, el registro almacena las referencias a los servidores del nodo y sus puertos.|El cliente busca por *nombre* y obtiene la referencia y el puerto.','Nombre textual > Registro > Servidor y puerto'),
+card('Superservidor','6','Escucha los puertos de servicios de uso *ocasional* para evitar mantenerlos siempre en ejecución.|Al llegar una petición, *ejecuta* el servicio correspondiente. Este se ocupa desde entonces de las comunicaciones en ese puerto.|Ejemplo. inetd, reemplazado por xinetd.'),
+card('Identificador remoto','7','Debe distinguir *instancias* del mismo programa aunque usen el mismo puerto en momentos distintos.|La referencia propuesta concatena cuatro campos de 32 bits cada uno. Depende de la *ubicación*.','IP (IPv4) > Puerto > Fecha y hora de creación > ID local'),
+card('Migración del objeto','8','Se conserva el identificador inicial. El gestor del nodo de origen mantiene una *tabla* con las ubicaciones actuales de los objetos creados allí.|Cuando llega un mensaje, lo *reencamina* hacia la ubicación actual.','Mensaje > Nodo original > Nodo actual')),
+group('Bloqueo y buffers','Qué espera cada proceso y dónde se copian los datos',
+card('Cuatro combinaciones','9','La combinación depende de si cada primitiva *bloquea* al proceso.|Ambas bloqueantes. Rendez-vous o cita.|Send no bloqueante y receive bloqueante. Combinación habitual en aplicaciones distribuidas.|Ambas no bloqueantes. El receptor hace *polling* y consulta una variable booleana para saber si ha terminado.|Send bloqueante y receive no bloqueante. No se utiliza.'),
+card('Buffering y congestión','10–11','En el envío se copian los datos del espacio del usuario al del sistema operativo. En recepción se sigue el camino inverso.|La *congestión* de los buffers puede bloquear los procesos, además del retraso de transmisión. En sistemas muy paralelos interesa trabajar mientras se comunica.','Usuario → kernel / Red de comunicaciones / Kernel → usuario'),
+card('Transferencia directa','12','En streaming, copiar grandes volúmenes entre áreas de memoria tiene un coste apreciable.|La transferencia *directa* desde o hacia el área de usuario evita las copias. El sistema operativo debe *bloquear* temporalmente esa memoria.'),
+card('Bloqueo frente a sincronía','13','El bloqueo indica si send *espera* por la copia al kernel o por la comunicación completa.|La sincronía indica si el receptor confirma la llegada con un *ACK*, independientemente del bloqueo.|MPI (Message Passing Interface) incluye operaciones como MPI_Ssend, MPI_Bsend, MPI_Rsend, MPI_recv y MPI_Irecv.'),
+card('Cuatro modelos de send','14–15','Para distinguirlos, fíjate en cuándo se devuelve el *control* y si se espera un *ACK*.|Síncrono bloqueante. Espera al ACK tras la recepción completa.|Síncrono no bloqueante. Retorna al iniciarse la copia. MPI_WAIT permite esperar el ACK y MPI_TEST comprobar si llegó.|Asíncrono bloqueante. Retorna al terminar la copia al kernel local, aunque la transmisión continúe.|Asíncrono no bloqueante. Retorna al comenzar la copia. Wait y test permiten saber cuándo se puede reutilizar el buffer local.','sendMatrix'),
+card('Dos modelos de receive','16','Bloqueante. Espera a que lleguen los datos y se *copien* al buffer de usuario.|No bloqueante. Indica el buffer y devuelve el control *inmediatamente*. Se puede comprobar después si la operación terminó.')),
+group('Cliente y servidor','Servicio concurrente y fallos',
+card('Petición y respuesta','17–20','El cliente solicita un servicio. El servidor lo atiende y responde si es necesario.|Para atender solicitudes costosas *simultáneamente*, el servidor puede crear un proceso o hilo por petición.|Con primitivas bloqueantes, el servidor recibe en bucle y crea un hilo que ejecuta el servicio y responde. El cliente puede realizar otras acciones antes de llamar a receive.','Cliente → petición / Servidor → hilo → servicio / Respuesta → cliente'),
+card('Modelos de fallo','21–24','Puede fallar el *canal*, el *cliente* o el *servidor*.|Canal. Se pierde o distorsiona un mensaje.|Cliente. Falla tras enviar la petición.|Servidor. Recibió la petición, pero se desconoce si ejecutó el servicio.'),
+card('¿Cuándo falla el servidor?','33–37','La fase crítica está entre *ejecutar* el servicio y *guardar* la respuesta.|Antes de recibir la petición, no hay servicio iniciado. Si falla después de recibir pero antes de ejecutar, basta retransmitir.|Si ya ejecutó y aún no guardó la respuesta, la aplicación debe resolverlo.|Con la respuesta guardada, se reenvía al recibir la retransmisión.','Recibir > Ejecutar > Guardar en log > Responder'),
+card('Recuperación del cliente','38','Si el cliente muere o es inalcanzable, el servidor puede descartar la respuesta salvo que exista una *cola* intermedia.|Si el cliente se reinicia y recupera su estado, podrá recibirla si quedó almacenada o si el procesamiento tardó lo suficiente.')),
+group('Semántica ante fallos','R, RR, RRA e idempotencia',
+card('R · Request','25','El cliente envía la petición *sin esperar* respuesta ni confirmación de servicio. No sabe si fue atendida.','R'),
+card('RR · Request-Reply','26','El cliente espera la *respuesta* antes de enviar otra petición.|La petición siguiente sirve de *confirmación* de la respuesta anterior.','RR'),
+card('Cómo mejorar RR','27','El *timeout* permite retransmitir cuando la respuesta no llega a tiempo. También se puede aplicar a las respuestas del servidor.|El número de *secuencia* permite detectar pérdidas y retransmisiones.|El servidor guarda en un *log* cada respuesta con su número. Si se repite una petición, reenvía la respuesta guardada.'),
+card('Idempotencia · At-least-once','28','Una operación es *idempotente* si ejecutarla varias veces produce el mismo efecto que una vez. Para todo x, fⁿ(x) = f(x).|Si se pierde la respuesta, el cliente puede repetir la petición y el servicio puede ejecutarse *varias veces*.|Tras N retransmisiones sin confirmación, el cliente desiste. Send devuelve fallo o eleva una excepción.'),
+card('At-most-once','29','En operaciones no idempotentes se puede repetir la *petición* evitando repetir el *servicio*.|El cliente usa el mismo número de secuencia tras el timeout. Si ya atendió la petición, el servidor reenvía la respuesta del log.'),
+card('RRA · Request-Reply-Acknowledge','30–32','El cliente confirma la recepción con un *ACK*. El servidor puede entonces borrar la respuesta del log.|Sin ACK, el servidor retransmite la respuesta. Tras N intentos desiste y la elimina.|Si se pierde ACK1, una confirmación posterior como ACK2 puede confirmar también las respuestas anteriores.','RRA')),
+group('Web y recursos','HTTP, URL y páginas dinámicas',
+card('World Wide Web','39–42','El navegador y el servidor se comunican mediante *HTTP* siguiendo el modelo cliente/servidor.|El hipertexto enlaza documentos y recursos. El servidor web da acceso a documentos HTML con cabeceras, párrafos, enlaces, tablas e imágenes.'),
+card('Anatomía de una URL','40–41','Una URL identifica un *recurso* en la web. Su estructura es scheme:[//authority]path[?query][#fragment].|El esquema suele indicar un protocolo como http, https, ftp o mailto. La autoridad puede incluir usuario y un host con puerto opcional. El host puede ser un nombre, IPv4 o IPv6. Se desaconsejan contraseñas en la URL.|El final del path puede contener argumentos. Query pasa cadenas separadas por &amp; a un programa. Fragment identifica una sección del documento.'),
+card('Páginas dinámicas','43','El usuario completa un formulario en el *cliente*. El navegador envía los datos mediante HTTP para que los procese el *servidor* con CGI, servlets o JSP.|El código descargado, como JavaScript o TypeScript, puede validar los datos antes del envío para evitar intercambios innecesarios.'))),
+...index[1].slice(1).map(t=>({t,pending:true}))]
+const root={t:'Sistemas Distribuidos',kids:titles.map((t,i)=>({t,kids:i===0?lessons:i===1?topic2:index[i].map(t=>({t,pending:true}))}))}
 const $=s=>document.querySelector(s),main=$('main'),dlg=$('dialog'),q=$('input'),res=$('#results')
 let path=[]
 const at=p=>p.reduce((a,i)=>a.kids[i],root)
@@ -81,7 +116,7 @@ function draw(p){
  a.kids.forEach((c,i)=>{
  let sub=!p.length?index[i].slice(0,2).join(' · '):c.sub||''
  let label=!p.length?'Tema '+(i+1):c.kids||c.pending?'Sección '+[...p,i].map(n=>n+1).join('.'):pageLabel(c.pg)
- btn(sides[+(i>=Math.ceil(a.kids.length/2))],'<i>'+(c.pending?'·':c.kids?'↗':'＋')+'</i><small>'+label+'</small><b>'+c.t+'</b><span>'+sub+'</span>',()=>openNode([...p,i]),'card'+(!p.length&&!i?' ready':''))
+ btn(sides[+(i>=Math.ceil(a.kids.length/2))],'<i>'+(c.pending?'·':c.kids?'↗':'＋')+'</i><small>'+label+'</small><b>'+c.t+'</b><span>'+sub+'</span>',()=>openNode([...p,i]),'card'+(!p.length&&i<2?' ready':''))
  })
  $('#hint').textContent=a.kids[0].pending?'Desarrollo pendiente':p.length?'Elige una rama para explorarla.':'Elige un tema para ver sus apartados.'
  lines()
@@ -132,13 +167,34 @@ function illustrate(host,kind){
  [50,153].map(y=>line('M267 100Q312 100 347 '+y,gold,true)+screen(387,y,.85)+label(311,y+4,'m′',gold)).join('')+label(386,206,'Suscriptores'),224)
  }
 }
+function communication(host,kind){
+ if(kind==='sendMatrix'){
+ host.innerHTML='<table class="matrix"><caption>¿Cuándo retorna send?</caption><tr><th></th><th>Bloqueante</th><th>No bloqueante</th></tr><tr><th>Síncrono</th><td>Al llegar el ACK</td><td>Al iniciar la copia. ACK posterior</td></tr><tr><th>Asíncrono</th><td>Al terminar la copia local</td><td>Al iniciar la copia. Sin ACK</td></tr></table>'
+ return
+ }
+ const lost=kind==='RRA'
+ function plot(fail){
+ const rows=['Petición 1']
+ if(kind!=='R')rows.push('Respuesta 1')
+ if(lost)rows.push(fail?'ACK 1 perdido':'ACK 1')
+ if(fail)rows.push('Petición 2','Respuesta 2','ACK 2 confirma ambas')
+ const bottom=rows.length*39+45
+ host.innerHTML='<svg role="img" aria-label="'+rows.join(', ')+'" viewBox="0 0 450 '+bottom+'"><defs><marker id="arr" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path fill="#16587b" d="M0 0L6 3L0 6Z"/></marker></defs><text x="54" y="21">Cliente</text><text x="396" y="21">Servidor</text><path d="M54 30V'+bottom+'M396 30V'+bottom+'" stroke="#84b3ce" stroke-dasharray="5 4"/>'+rows.map((t,j)=>{
+ const y=61+39*j,back=t.startsWith('Respuesta'),drop=fail&&j===2
+ return '<text x="225" y="'+(y-7)+'">'+t+'</text><path d="M'+(back?396:54)+' '+y+'H'+(back?54:drop?270:396)+'" stroke-width="2" '+(drop?'stroke="#b15430"/><text x="275" y="'+(y+6)+'">×</text>':'stroke="#16587b" marker-end="url(#arr)"/>')
+ }).join('')+'</svg>'
+ if(lost)btn(host,fail?'Ver envío normal':'Simular pérdida de ACK 1',()=>plot(!fail),'pill')
+ }
+ plot(false)
+}
 function detail(p){
  const c=at(p),parent=at(p.slice(0,-1)),i=p.at(-1),article=$('article')
  const keys=Array.from(c.text.matchAll(/\*([^*]+)\*/g),m=>m[1])
  const parts=c.text.replace(/\*([^*]+)\*/g,'<strong>$1</strong>').split('|')
- article.innerHTML='<small>Tema 1 · '+parent.t+' · '+pageLabel(c.pg)+'</small><h2>'+c.t+'</h2><div id="answer"><p>'+parts[0]+'</p>'+(parts.length>1?'<ul>'+parts.slice(1).map(x=>'<li>'+x+'</li>').join('')+'</ul>':'')+'<div id="scheme"></div></div><div>'+keys.map(k=>'<span class="tag">'+k+'</span>').join('')+'</div><div class="row" id="actions"></div><div class="row" id="pager"></div>'
+ article.innerHTML='<small>Tema '+(p[0]+1)+' · '+parent.t+' · '+pageLabel(c.pg)+'</small><h2>'+c.t+'</h2><div id="answer"><p>'+parts[0]+'</p>'+(parts.length>1?'<ul>'+parts.slice(1).map(x=>'<li>'+x+'</li>').join('')+'</ul>':'')+'<div id="scheme"></div></div><div>'+keys.map(k=>'<span class="tag">'+k+'</span>').join('')+'</div><div class="row" id="actions"></div><div class="row" id="pager"></div>'
  const scheme=$('#scheme')
- if(['network','copies','layers','events','broker'].includes(c.flow))illustrate(scheme,c.flow)
+ if(['R','RR','RRA','sendMatrix'].includes(c.flow))communication(scheme,c.flow)
+ else if(['network','copies','layers','events','broker'].includes(c.flow))illustrate(scheme,c.flow)
  else if(c.flow)scheme.innerHTML=c.flow.split('|').map(f=>{let stack=f.includes(' / ');return '<div class="flow '+(stack?'stack':'')+'"><b>'+f.split(stack?' / ':' > ').join(stack?'</b><b>':'</b> → <b>')+'</b></div>'}).join('')
  const toggle=btn($('#actions'),'Ocultar para repasar',()=>{let a=$('#answer');a.hidden=!a.hidden;toggle.textContent=a.hidden?'Mostrar respuesta':'Ocultar para repasar'},'pill')
  const pager=$('#pager')
