@@ -1,4 +1,29 @@
 <!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Sistemas Distribuidos · Mapa de estudio</title>
+<script>
+(()=>{
+ const root=document.documentElement
+ const key='map-theme-sistemas_distribuidos_mindmap'
+ let dark=true
+ try{dark=localStorage.getItem(key)!=='light'}catch{}
+ root.classList.toggle('dark',dark)
+ document.addEventListener('DOMContentLoaded',()=>{
+   const button=document.getElementById('appearance')
+   function update(){
+     const label=dark?'Modo claro':'Modo oscuro'
+     button.title=label
+     button.setAttribute('aria-label',label)
+     button.querySelector('span').textContent=label
+   }
+   button.addEventListener('click',()=>{
+     dark=!dark
+     root.classList.toggle('dark',dark)
+     try{localStorage.setItem(key,dark?'dark':'light')}catch{}
+     update()
+   })
+   update()
+ })
+})()
+</script>
 <style>
 *{box-sizing:border-box}body{margin:0;color:#2f4156;font:16px/1.5 "Segoe UI",sans-serif;background:#f8fbfc linear-gradient(#84b3ce24 1px,transparent 1px) 0 0/24px 24px}body:before{content:"";position:fixed;inset:0;background:linear-gradient(90deg,#84b3ce24 1px,transparent 1px) 0 0/24px 24px;z-index:-1}
 button,input{font:inherit;color:inherit}button{border:none;background:none;cursor:pointer;text-align:left}button:hover{color:#16587b}button:focus-visible,input:focus-visible{outline:3px solid #d79347}header,nav,footer,.row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
@@ -26,8 +51,54 @@ code{font:600 .96em Consolas,'Courier New',monospace;color:#16587b}
 @media(max-width:470px){#pager button{font-size:12px;padding:7px 5px}#pager{gap:3px}}
 .model.pill{width:auto;padding:6px 10px}.model{padding:5px;width:100%;border-radius:8px;overflow-wrap:anywhere}.model[aria-pressed=true]{background:#16587b;color:white}
 #scheme details{padding:10px;border-bottom:1px solid #c8d9e6}summary{cursor:pointer;color:#16587b;font-weight:600}select{font:inherit;padding:5px 12px;border:1px solid #84b3ce;border-radius:10px;color:#16587b}#scheme .row{margin-bottom:14px}
+#appearance{background:transparent;display:inline-flex;align-items:center;justify-content:center;flex:none;gap:8px;min-height:40px;padding:7px 14px;border:1px solid currentColor;border-radius:22px;color:inherit;font:600 14px "Segoe UI",sans-serif}
+#appearance:hover{background:#ffffff14}
+#appearance svg{height:20px;width:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+#appearance .sun,html.dark #appearance .moon{display:none}
+html.dark #appearance .sun{display:block}
+@media(max-width:540px){#appearance{padding:9px}#appearance span{display:none}}
+html.dark{color-scheme:dark;scrollbar-color:var(--rim) var(--base);background:var(--base)}
+html.dark ::selection{background:var(--accent);color:var(--base)}
+@media(max-width:760px){header input{order:3}#appearance{margin-left:auto}}
+@media(max-width:380px){header button:first-child{font-size:15px}}
+html.dark{--base:#080f16;--paper:#101e2b;--raise:#192e40;--rim:#35556b;--accent:#92c8e5;--text:#c5d5de;--muted:#9bb5c7;--sand:#342d25;--gold:#e4b987}
+.dark body{background-color:var(--base);color:var(--text);background-image:linear-gradient(#84b3ce0c 1px,transparent 1px)}
+.dark input::placeholder{color:var(--muted)}
+.dark body:before{background-image:linear-gradient(90deg,#84b3ce0c 1px,transparent 1px)}
+.dark header{background:#101f2e;color:var(--text);border-bottom:1px solid #203546}
+.dark :is(header button,button,input,dialog){color:inherit}
+.dark :is(nav,footer,small,.card span,input::placeholder){color:var(--muted)}
+.dark :is(input,nav button,.pill,.card,#results,select,dialog){background:var(--paper);border-color:var(--rim);color:var(--text);box-shadow:none}
+.dark .card{border-left-color:#4c7996}
+.dark .card.ready{background:#142736;border-left-color:#c49c71}
+.dark .hub{background:#103148;box-shadow:5px 6px #09151f;border:1px solid #29516a;color:#c2dbe8}
+.dark :is(h2,code,.card i,.hub small,summary,button:hover){color:var(--accent)}
+.dark #lines path{stroke:#3d6983}
+.dark :is(.card:hover,nav button:hover,.pill:hover,.result:hover,#close){background:var(--raise);color:var(--accent);border-color:var(--accent)}
+.dark dialog::backdrop{background:#010609b8}
+.dark dialog{box-shadow:0 12px 50px #0006}
+.dark strong{color:#abd8ee;background:linear-gradient(transparent 55%,#234559 55%)}
+.dark :is(.tag,.second,.flow b:nth-of-type(2)){background:var(--sand);color:var(--gold)}
+.dark :is(.result,.matrix td,.matrix th,#scheme details){border-color:var(--rim)}
+.dark :is(.matrix td,.flow,pre){background:#0b1722;color:var(--text)}
+.dark :is(.matrix th,.flow b,.bytes b){background:var(--raise);color:var(--text)}
+.dark :is(.bytes .msb,.model[aria-pressed=true],.pill[aria-pressed=true],.first,#pager .recall){background:#23536e;color:#d0e4ef;border-color:#457898}
+.dark #scheme svg{fill:var(--accent);background:#0c1822!important}
+.dark #scheme svg text{fill:#bdd7e5}
+.dark #scheme svg text[fill=white]{fill:#e2eef3}
+.dark #scheme svg text[fill="#ba641a"]{fill:var(--gold)}
+.dark #scheme svg :is([fill="#c8d9e6"],[fill="#e0edf5"],[fill="#e2eff7"],[fill="#fff"]){fill:#213e53}
+.dark #scheme svg [fill="#f5eedd"]{fill:#413124}
+.dark #scheme svg [fill="#84b3ce"]{fill:#122837}
+.dark #scheme svg [stroke="#16587b"],.dark #scheme svg [stroke="#567c8d"]{stroke:#72aac9}
+.dark #scheme svg [stroke="#ba641a"]{stroke:#d69e68}
+.dark #scheme svg marker path{fill:#91bad0}
+.dark #scheme svg [stroke="#c8d9e6"]{stroke:#324556}
 </style>
-<header><button onclick="go([])">◈　Sistemas Distribuidos</button><input id="query" type="search" placeholder="Buscar en los cinco temas…" aria-label="Buscar conceptos"></header>
+<header><button onclick="go([])">◈　Sistemas Distribuidos</button><input id="query" type="search" placeholder="Buscar en los cinco temas…" aria-label="Buscar conceptos"><button id="appearance" type="button">
+<svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>
+<svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 13A9 9 0 0 1 11 3a8 8 0 0 0 10 10Z"/></svg>
+<span></span></button></header>
 <nav></nav><div id="results"></div><main></main><footer><span id="hint"></span><button class="pill" onclick="go([])">⌂　Vista general</button></footer>
 <dialog><button id="close" aria-label="Cerrar">×</button><article></article></dialog>
 
@@ -308,7 +379,7 @@ function illustrate(host,kind){
  draw('Secuencia de publicación, suscripción y notificación', [45,225,410].map((x,i)=>label(x,25,['Emisor','Gestor','Suscriptor'][i])+`<path d="M${x} 36V233" stroke="#84b3ce" stroke-dasharray="5 6"/>`).join('')+
  rows.slice(0,step+1).map(([a,b,t],j)=>{let y=84+j*65,c=j===step?gold:ink;return line('M'+a+' '+y+'H'+b,c,true)+label((a+b)/2,y-10,t,c)}).join(''),246)
  const r=document.createElement('div');r.className='row';host.prepend(r)
- rows.forEach((row,j)=>{let b=btn(r,(j+1)+' · '+row[2].split(' ')[0],()=>{step=j;paint();host.querySelectorAll('button')[j].focus()},'pill');b.setAttribute('aria-pressed',j===step);if(j===step)b.style.background='#c8d9e6'})
+ rows.forEach((row,j)=>{let b=btn(r,(j+1)+' · '+row[2].split(' ')[0],()=>{step=j;paint();host.querySelectorAll('button')[j].focus()},'pill');b.setAttribute('aria-pressed',j===step)})
  }
  paint()
  }else if(kind==='broker'){

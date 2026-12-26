@@ -5,7 +5,32 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light">
   <title>Mindmap Atlas · Software Engineering II · v3</title>
-  <style>:root{
+  <script>
+(()=>{
+ const root=document.documentElement
+ const key='map-theme-software_engineering_ii_mindmap'
+ let dark=true
+ try{dark=localStorage.getItem(key)!=='light'}catch{}
+ root.classList.toggle('dark',dark)
+ document.addEventListener('DOMContentLoaded',()=>{
+   const button=document.getElementById('appearance')
+   function update(){
+     const label=dark?'Light mode':'Dark mode'
+     button.title=label
+     button.setAttribute('aria-label',label)
+     button.querySelector('span').textContent=label
+   }
+   button.addEventListener('click',()=>{
+     dark=!dark
+     root.classList.toggle('dark',dark)
+     try{localStorage.setItem(key,dark?'dark':'light')}catch{}
+     update()
+   })
+   update()
+ })
+})()
+</script>
+<style>:root{
   --cherry:#5D0703;--orange:#FC703C;--peach:#FFA175;--cream:#F4F3E6;
   --white:#fffdf6;--ink:#5D0703;--subink:#895c50;
   --serif:Georgia,"Book Antiqua","Baskerville","Times New Roman",serif;
@@ -173,13 +198,52 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--orange);outline
 }
 @media(max-width:520px){.sidebar{width:130px}.sidebar h1{font-size:21px}.unit-meta,.sidebar p,.unit-n{display:none}.side-section-number{min-width:15px;font-size:15px}.side-section-title{font-size:9px}.sidebar-top{padding:11px 7px}.side-heading{font-size:8px}.searchbox{padding:5px}.searchbox input{font-size:10px}.searchbox svg{display:none}.ctrl.hide-small{display:none}}
 @media(prefers-reduced-motion:reduce){#world.animate,.note-panel{transition:none!important}}
+#appearance{background:transparent;display:inline-flex;align-items:center;justify-content:center;flex:none;gap:8px;min-height:40px;padding:7px 14px;border:1px solid currentColor;border-radius:22px;color:inherit;font:600 14px "Segoe UI",sans-serif}
+#appearance:hover{background:#ffffff14}
+#appearance svg{height:20px;width:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+#appearance .sun,html.dark #appearance .moon{display:none}
+html.dark #appearance .sun{display:block}
+@media(max-width:540px){#appearance{padding:9px}#appearance span{display:none}}
+html.dark{color-scheme:dark;scrollbar-color:var(--rim) var(--base);background:var(--base)}
+html.dark ::selection{background:var(--accent);color:var(--base)}
+html.dark{--base:#100d0e;--paper:#1e1617;--raise:#352021;--rim:#66403c;--accent:#ef9c75;--cherry:#eac3b4;--orange:#dc825c;--peach:#bf795f;--cream:var(--base);--white:var(--paper);--subink:#c39e91}
+.dark .top{background:#291416;color:var(--cherry);border-color:#74392e}
+.dark .brand-sub{color:var(--subink)}
+.dark .canvas-wrap{background-image:linear-gradient(to right,#b4795c10 1px,transparent 1px),linear-gradient(to bottom,#b4795c10 1px,transparent 1px),radial-gradient(ellipse,#191214,var(--base))}
+.dark :is(.sidebar,.branch,.leaf,.global-branch,.breadcrumbs,.control-group,.note-panel,.study-table,.searchbox,.cm-flow li,.cm-scroll,.keywords-block){background-color:var(--paper);border-color:var(--rim);box-shadow:none}
+.dark .keywords-block,.dark .cm-scroll{background:transparent}
+.dark .side-main{scrollbar-color:var(--rim) transparent}
+.dark :is(.leaf,.leaf.process-link){border-left-color:var(--peach)}
+.dark .global-branch:nth-of-type(4n){background:#27191a}
+.dark .root{background:#451e20;color:#edc8b8;border:2px solid #8e473a;box-shadow:5px 6px #080506}
+.dark :is(.root-kicker,.root-spark,.branch-action,.side-section-number,.global-branch .big-num,.note-kicker,.keywords-title,.leaf-desc strong,.note-panel p strong,.definitions strong){color:var(--accent)}
+.dark :is(.unit-meta,.side-heading,.side-section-meta,.branch-number,.branch-sub,.leaf-desc,.leaf-page,.global-sub,.global-count,.global-branch .global-kicker,.breadcrumbs,.zoom-val,.note-footer,.empty,.study-table small,.search-result strong,.root-desc){color:var(--subink)}
+.dark .leaf-page{opacity:1}
+.dark .searchbox input::placeholder{color:var(--subink)}
+.dark :is(.unit-item:hover,.unit-item.selected,.side-section:hover,.side-section.selected,.unit-n,.search-result:hover,.branch.active,.leaf:hover,.ctrl:hover,.close-note,.comparison,.source,.study-table tbody tr:nth-child(even)){background:var(--raise);color:var(--cherry);border-color:var(--peach)}
+.dark :is(.unit-item.selected .unit-n,.ctrl.primary,.study-table thead){background:#59282a;color:#f0cabb}
+.dark .ctrl.primary:hover{background:#713633}
+.dark :is(.note-panel p,.definitions,.study-table){color:#d4bbb3}
+.dark .keyword-tag:nth-child(n){background:#382220;border-color:#684336;color:#edb095}
+.dark .keyword-tag:nth-child(3n){background:#302924;color:#d9bfa6}
+.dark .study-table .yes{color:#8ac2aa}
+.dark .study-table .no{color:var(--accent)}
+.dark #lines{opacity:.64}
+.dark :is(.ci-tree,.cm-scroll svg) [fill="#ffe8d9"]{fill:#412723}
+.dark .ci-tree rect[fill="var(--peach)"]{fill:#592b25}
+.dark .ci-tree rect[fill="var(--cherry)"],.dark .cm-scroll g[fill="var(--cherry)"]{fill:#632e28}
+.dark .ci-tree text,.dark .cm-scroll g[fill="var(--white)"]{fill:var(--cherry)}
+@media(max-width:400px){.brand-sub{letter-spacing:0;font-size:7px}}
 </style>
 </head>
 <body>
   <header class="top">
     <div class="brand"><div class="mark" aria-hidden="true">✳</div><div><div class="brand-name">Mindmap Atlas</div><div class="brand-sub">Software Engineering II · Study Edition</div></div></div>
     
-  </header>
+  <button id="appearance" type="button">
+<svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>
+<svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 13A9 9 0 0 1 11 3a8 8 0 0 0 10 10Z"/></svg>
+<span></span></button></header>
   <div class="shell">
     <aside class="sidebar" aria-label="Unit and subsection navigation">
       <div class="sidebar-top">
