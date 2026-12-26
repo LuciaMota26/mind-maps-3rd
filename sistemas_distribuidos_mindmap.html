@@ -95,6 +95,12 @@ html.dark{--base:#080f16;--paper:#101e2b;--raise:#192e40;--rim:#35556b;--accent:
 .dark #scheme svg marker path{fill:#91bad0}
 .dark #scheme svg [stroke="#c8d9e6"]{stroke:#324556}
 .tx-options{justify-content:flex-start;gap:8px}.tx-options button{min-width:44px;min-height:40px}.tx-strip{display:flex;align-items:center;gap:4px;flex-wrap:wrap;margin:15px 0}.tx-strip code{padding:5px;border-radius:8px}.tx-strip .first{color:#fff}.tx-strip .second{color:#744622}.dark .tx-strip .second{color:var(--gold)}#scheme details table{margin-top:12px}
+#scheme svg.net-figure{display:block;background:#f3f8fb;border-radius:16px;margin:12px auto;max-width:510px}
+.dark #scheme .net-figure marker[id="net-gold"] path{fill:var(--gold)}
+.dark #scheme .net-figure [fill="#567c8d"]{fill:#92c8e5}
+.dark #scheme svg.net-figure rect[fill="#fff"]{fill:#101e2b}
+.dark #scheme svg.net-figure rect[fill="#16587b"]{fill:#74aac9}
+.dark #scheme svg.net-figure path[stroke="#16587b"]{stroke:#89bddb}
 </style>
 <header><button onclick="go([])">◈　Sistemas Distribuidos</button><input id="query" type="search" placeholder="Buscar en los cinco temas…" aria-label="Buscar conceptos"><button id="appearance" type="button">
 <svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>
@@ -130,9 +136,9 @@ card('Componente','18','Unidad *modular* con interfaces y dependencias externas 
 card('Contrato e interfaces','19–20','El contrato especifica qué servicios ofrece un componente y qué necesita para funcionar.|Interfaz facilitada. Describe los servicios que *ofrece*.|Interfaces requeridas. Son sus *dependencias*. Deben estar presentes y conectadas a él.','Servicio de ficheros > Bloques de disco > Driver de disco'),
 card('Conectores','18','Facilitan la *comunicación*, coordinación o cooperación entre componentes.|Ejemplos. Servicios de paso de mensajes, RPC o flujos de datos (streams), como CEP (Complex Event Processing).')),
 card('Modelo de capas','21–22','Los componentes del nivel *i* pueden invocar a componentes del nivel *i − 1*. Las peticiones y las respuestas fluyen en sentidos opuestos.','layers'),
-card('Modelo basado en objetos','23','Los objetos son los componentes y se *invocan mutuamente* mediante llamadas a métodos.|Caso particular. *Cliente/servidor*.','Objeto > Invocación a método > Objeto'),
+card('Modelo basado en objetos','23','Los objetos son los componentes y se *invocan mutuamente* mediante llamadas a métodos.|Caso particular. *Cliente/servidor*.','methodCalls'),
 card('Contenedores','24–25','Un contenedor proporciona un entorno de gestión de componentes del lado del *servidor*.|Integra los componentes que implementan la lógica de la aplicación.|Facilita su interrelación al automatizar servicios como criptografía, control de concurrencia, seguridad y transacciones.|*Intercepta* las interfaces de los componentes para realizar sus funciones.|Ejemplo. Enterprise JavaBeans.','Invocaciones externas > Interceptor > Componentes'),
-card('Modelo centrado en los datos','26–28','Hay dos formas de acceder a los datos.|Acceso directo. Los componentes se *sincronizan* entre ellos.|Acceso mediante un *servidor*. Ejemplos de servidores de ficheros distribuidos (DFS) son Samba, Microsoft DFS y Swift.','Componentes > Datos|Componentes > Servidor > Datos'),
+card('Modelo centrado en los datos','26–28','Hay dos formas de acceder a los datos.|Acceso directo. Los componentes se *sincronizan* entre ellos.|Acceso mediante un *servidor*. Ejemplos de servidores de ficheros distribuidos (DFS) son Samba, Microsoft DFS y Swift.','dataAccess'),
 group('Modelo basado en eventos','Publicación, suscripción y notificación',
 card('Secuencia de eventos','29–31','1. *Publish* (r). Se publica el recurso.|2. *Subscribe* (e). Los suscriptores envían al gestor mensajes de suscripción sobre un evento que esperan que suceda.|3. *Notify* (e). Cuando ocurre el evento, el gestor lo notifica a los suscriptores.','events'),
 card('Tipos de notificación','32','Por contenido. Los suscriptores indican una *condición* sobre el estado del recurso. Se les notifica cuando se cumple.|Por tópicos. Los clientes se unen a un *grupo de interés*, como una lista de noticias. Todos reciben avisos de los eventos relativos al tópico.'))),
@@ -160,13 +166,13 @@ card('Identificador remoto','7','Debe distinguir *instancias* del mismo programa
 card('Migración del objeto','8','Se conserva el identificador inicial. El gestor del nodo de origen mantiene una *tabla* con las ubicaciones actuales de los objetos creados allí.|Cuando llega un mensaje, lo *reencamina* hacia la ubicación actual.','Mensaje > Nodo original > Nodo actual')),
 group('Bloqueo y buffers','Qué espera cada proceso y dónde se copian los datos',
 card('Cuatro combinaciones','9','La combinación depende de si cada primitiva *bloquea* al proceso.|Ambas bloqueantes. Rendez-vous o cita.|Send no bloqueante y receive bloqueante. Combinación habitual en aplicaciones distribuidas.|Ambas no bloqueantes. El receptor hace *polling* y consulta una variable booleana para saber si ha terminado.|Send bloqueante y receive no bloqueante. No se utiliza.'),
-card('Buffering y congestión','10–11','En el envío se copian los datos del espacio del usuario al del sistema operativo. En recepción se sigue el camino inverso.|La *congestión* de los buffers puede bloquear los procesos, además del retraso de transmisión. En sistemas muy paralelos interesa trabajar mientras se comunica.','Usuario → kernel / Red de comunicaciones / Kernel → usuario'),
+card('Buffering y congestión','10–11','En el envío se copian los datos del espacio del usuario al del sistema operativo. En recepción se sigue el camino inverso.|La *congestión* de los buffers puede bloquear los procesos, además del retraso de transmisión. En sistemas muy paralelos interesa trabajar mientras se comunica.','buffers'),
 card('Transferencia directa','12','En streaming, copiar grandes volúmenes entre áreas de memoria tiene un coste apreciable.|La transferencia *directa* desde o hacia el área de usuario evita las copias. El sistema operativo debe *bloquear* temporalmente esa memoria.'),
 card('Bloqueo frente a sincronía','13','El bloqueo indica si send *espera* por la copia al kernel o por la comunicación completa.|La sincronía indica si el receptor confirma la llegada con un *ACK*, independientemente del bloqueo.|MPI (Message Passing Interface) incluye operaciones como MPI_Ssend, MPI_Bsend, MPI_Rsend, MPI_recv y MPI_Irecv.'),
 card('Cuatro modelos de send','14–15','Para distinguirlos, fíjate en cuándo se devuelve el *control* y si se espera un *ACK*.|Síncrono bloqueante. Espera al ACK tras la recepción completa.|Síncrono no bloqueante. Retorna al iniciarse la copia. MPI_WAIT permite esperar el ACK y MPI_TEST comprobar si llegó.|Asíncrono bloqueante. Retorna al terminar la copia al kernel local, aunque la transmisión continúe.|Asíncrono no bloqueante. Retorna al comenzar la copia. Wait y test permiten saber cuándo se puede reutilizar el buffer local.','sendMatrix'),
 card('Dos modelos de receive','16','Bloqueante. Espera a que lleguen los datos y se *copien* al buffer de usuario.|No bloqueante. Indica el buffer y devuelve el control *inmediatamente*. Se puede comprobar después si la operación terminó.')),
 group('Cliente y servidor','Servicio concurrente y fallos',
-card('Petición y respuesta','17–20','El cliente solicita un servicio. El servidor lo atiende y responde si es necesario.|Para atender solicitudes costosas *simultáneamente*, el servidor puede crear un proceso o hilo por petición.|Con primitivas bloqueantes, el servidor recibe en bucle y crea un hilo que ejecuta el servicio y responde. El cliente puede realizar otras acciones antes de llamar a receive.','Cliente → petición / Servidor → hilo → servicio / Respuesta → cliente'),
+card('Petición y respuesta','17–20','El cliente solicita un servicio. El servidor lo atiende y responde si es necesario.|Para atender solicitudes costosas *simultáneamente*, el servidor puede crear un proceso o hilo por petición.|Con primitivas bloqueantes, el servidor recibe en bucle y crea un hilo que ejecuta el servicio y responde. El cliente puede realizar otras acciones antes de llamar a receive.','threadRequest'),
 card('Modelos de fallo','21–24','Puede fallar el *canal*, el *cliente* o el *servidor*.|Canal. Se pierde o distorsiona un mensaje.|Cliente. Falla tras enviar la petición.|Servidor. Recibió la petición, pero se desconoce si ejecutó el servicio.'),
 card('¿Cuándo falla el servidor?','33–37','La fase crítica está entre *ejecutar* el servicio y *guardar* la respuesta.|Antes de recibir la petición, no hay servicio iniciado. Si falla después de recibir pero antes de ejecutar, basta retransmitir.|Si ya ejecutó y aún no guardó la respuesta, la aplicación debe resolverlo.|Con la respuesta guardada, se reenvía al recibir la retransmisión.','Recibir > Ejecutar > Guardar en log > Responder'),
 card('Recuperación del cliente','38','Si el cliente muere o es inalcanzable, el servidor puede descartar la respuesta salvo que exista una *cola* intermedia.|Si el cliente se reinicia y recupera su estado, podrá recibirla si quedó almacenada o si el procesamiento tardó lo suficiente.')),
@@ -197,7 +203,7 @@ card('Ejemplo TCP · Un hilo por conexión','58–60','El servidor escucha en el
 card('Comparar UDP y TCP','49–60','En los ejemplos, UDP coloca el destino en el *datagrama*. TCP establece primero la *conexión* y después utiliza flujos.','transport')),
 group(index[1][2],'Representación externa, objetos Java, XML y JSON',
 card('Orden de los bytes','62','Las máquinas pueden representar de forma diferente enteros, booleanos, caracteres, cadenas y números reales.|Big-endian. El byte más significativo va *primero*.|Little-endian. El más significativo va *último*.|La diapositiva contrasta ASCII de un byte por carácter con una representación Unicode de dos bytes por carácter.','endian'),
-card('Marshalling','63','El empaquetado convierte los datos a un *formato canónico* que todos entienden, también llamado representación externa de datos.|El emisor convierte, comprime y envía. El receptor descomprime y transforma a su *representación local*.','Emisor · formato local / Conversión y compresión ↓ / Transmisión ↓ / Descompresión y conversión / Receptor · formato local'),
+card('Marshalling','63','El empaquetado convierte los datos a un *formato canónico* que todos entienden, también llamado representación externa de datos.|El emisor convierte, comprime y envía. El receptor descomprime y transforma a su *representación local*.','packing'),
 group('Serialización en Java','Qué se guarda, en qué orden y cómo se lee',
 card('Serializable','63–64','Interfaz *sin métodos* que señala la capacidad de convertir un objeto en una secuencia de bytes para enviarlo o guardarlo.|Los tipos básicos son serializables. Los objetos referenciados también deben serlo.|Se excluyen campos *static*, que pertenecen a la clase, y *transient*. La diapositiva muestra valores cero en la recepción.|Las referencias a recursos locales como ficheros o sockets impiden serializar esos recursos.'),
 card('Orden de serialización','65–66','Primero se escriben nombre de clase, versión e identificador del objeto (*handle*).|Después se registra el número de campos de instancia, sus tipos y nombres, y a continuación sus valores.|Se serializan también los objetos referenciados. Si ya están en la secuencia, solo se escribe su identificador.|En el ejemplo, el objeto P tiene el identificador h0 y referencia un objeto R con identificador h1.','Clase, versión y handle / Número, tipos y nombres de campos / Valores y referencias'),
@@ -814,13 +820,89 @@ function transactionDiagram(host,kind){
    }
  }
 }
+function explainNetwork(host,kind){
+ const blue='#16587b',gold='#ba641a',sky='#c8d9e6',sand='#f5eedd'
+ const text=(x,y,t,accent=false)=>`<text x="${x}" y="${y}" fill="${accent?gold:blue}">${t}</text>`
+ const path=(d,color=blue,tip=false,dash=false)=>`<path d="${d}" stroke="${color}" stroke-width="2" fill="none" stroke-linecap="round" ${dash?'stroke-dasharray="4 5"':''} ${tip?'marker-end="url(#net-'+(color===gold?'gold':'blue')+')"':''}/>`
+ const box=(x,y,w,h,fill=sky,r=9)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${fill}"/>`
+ const dot=(x,y,t)=>`<circle cx="${x}" cy="${y}" r="22" fill="${blue}"/><text x="${x}" y="${y+6}" fill="white">${t}</text>`
+ const svg=(h,alt,body)=>`<svg class="net-figure" viewBox="0 0 440 ${h}" role="img" aria-label="${alt}"><defs>${[blue,gold].map(c=>`<marker id="net-${c===gold?'gold':'blue'}" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto-start-reverse"><path d="M0 0L6 3L0 6Z" fill="${c}"/></marker>`).join('')}</defs>${body}</svg>`
+ function choose(names,render){
+  const bar=document.createElement('div'),view=document.createElement('div')
+  bar.className='row tx-options';view.setAttribute('aria-live','polite');host.append(bar,view)
+  function show(i){
+   Array.from(bar.children).forEach((b,j)=>b.setAttribute('aria-pressed',j===i))
+   const content=render(i)
+   if(typeof content==='function')content(view)
+   else view.innerHTML=content
+  }
+  names.forEach((name,i)=>btn(bar,name,()=>show(i),'pill'))
+  show(0)
+ }
+ if(kind==='methodCalls'){
+  choose(['Objetos','Cliente y servidor'],i=>{
+   const note=i?'El objeto cliente invoca un método del objeto servidor.':'Las flechas indican quién invoca a quién. B recibe una llamada de A y puede invocar a C o D.'
+   const body=i?dot(62,72,'A')+dot(378,72,'B')+text(62,118,'Cliente')+text(378,118,'Servidor')+path('M88 72H350',gold,true)+text(220,56,'Invocación a método',true):
+    dot(54,108,'A')+dot(220,108,'B')+dot(375,42,'C')+dot(375,174,'D')+
+    path('M80 108H193',gold,true)+text(136,94,'Invoca',true)+path('M244 98L349 52',blue,true)+path('M244 118L349 163',blue,true)+
+    path('M353 36Q200 -12 66 83',blue,true)+text(200,62,'C invoca a A')
+   return svg(i?144:216,note,body)+'<p>'+note+'</p>'
+  })
+ }else if(kind==='dataAccess'){
+  choose(['Acceso directo','Con servidor'],i=>{
+   const disk='<g transform="translate(220 213)" stroke="#567c8d" stroke-width="2"><path d="M-54 0V30A54 11 0 0 0 54 30V0" fill="#c8d9e6"/><ellipse rx="54" ry="11" fill="#fff"/></g>'+text(220,241,'Datos')
+   const nodes=dot(70,49,'A')+dot(370,49,'B')+text(70,111,'Componente')+text(370,111,'Componente')
+   const note=i?'Ambos componentes acceden a los datos a través del servidor.':'A y B acceden directamente a los datos y se sincronizan entre sí.'
+   const links=i?path('M93 60L175 115',blue,true)+path('M347 60L265 115',blue,true)+box(149,120,142,50,sand)+text(220,151,'Servidor',true)+path('M220 172V198',gold,true):
+    path('M99 49H341',gold,true,true)+path('M341 49H99',gold,true,true)+text(220,36,'Sincronización',true)+path('M94 61L185 198',blue,true)+path('M346 61L255 198',blue,true)
+   return svg(270,note,nodes+links+disk)+'<p>'+note+'</p>'
+  })
+ }else if(kind==='threadRequest'){
+  choose(['Con hilo de servicio','Sin respuesta'],i=>{
+   const titles=[text(60,30,'Cliente'),text(220,30,'Servidor'),text(380,30,'Hilo')]
+   const lanes=['M60 46V148M60 198V264','M220 46V'+(i?'110M220 144V203':'148M220 198V221M220 259V298'),'M380 130V298'].map(d=>path(d,'#84b3ce',false,true))
+   const request=path('M61 79H217',blue,true)+text(140,67,'Petición')
+   const work=path('M223 130H377',gold,true)+text(300,119,'Crea hilo',true)+box(371,137,18,104,sand)+path('M380 143V234',gold)+text(326,204,'Servicio',true)+text(220,166,'Vuelve a')+text(220,185,'escuchar')+text(60,166,'Otras')+text(60,185,'acciones')+path('M378 253H63',blue,true)+text(220,242,'Respuesta')+text(60,281,'receive')
+   const note=i?'El cliente puede solicitar un servicio sin esperar una respuesta.':'El servidor vuelve a escuchar mientras el hilo atiende la petición. El tiempo avanza hacia abajo.'
+   return svg(i?212:310,note,titles.slice(0,i?2:3).join('')+lanes.slice(0,i?2:3).join('')+request+(i?text(220,130,'Atiende el servicio'):work))+'<p>'+note+'</p>'
+  })
+ }else if(kind==='buffers'){
+  const notes=['El mensaje está en el espacio de usuario del emisor.','send copia los datos al buffer del kernel emisor.','El mensaje cruza la red y llega al buffer del kernel receptor.','receive copia los datos desde el kernel al espacio de usuario del receptor.']
+  const draw=(j,full)=>{
+   const nodes=[18,272].map((x,k)=>{
+    const active=j===(k?3:0),busy=j===(k?2:1)
+    return text(x+75,28,k?'Nodo 2':'Nodo 1')+box(x,44,150,55,active?sand:sky)+text(x+75,66,'Usuario')+text(x+75,87,active?'Mensaje':'—',active)+
+    box(x,162,150,71,sky)+text(x+75,184,'Buffer del kernel')+
+    [0,1,2,3].map(n=>box(x+12+32*n,195,28,25,(busy&&n===0||full&&k===0)?gold:'#fff',4)).join('')
+   }).join('')
+   return svg(250,full?'Buffer del emisor lleno':notes[j],nodes+path('M93 103V157',j===1?gold:blue,true)+text(130,135,'send')+path('M171 202H269',j===2?gold:blue,true)+text(220,191,'Red')+path('M347 157V103',j===3?gold:blue,true)+text(388,135,'receive'))
+  }
+  choose(['Recorrido','Buffer lleno'],i=>{
+   if(i)return draw(0,true)+'<p>El buffer no tiene espacio para otra copia. El emisor puede quedar bloqueado aunque la red esté disponible.</p>'
+   return view=>steps4(view,notes,i=>draw(i,false))
+  })
+ }else if(kind==='packing'){
+  const notes=['El emisor parte de su representación local.','Convierte los datos a un formato canónico que ambos extremos entienden.','Comprime los datos para enviarlos.','La red transporta la información comprimida.','El receptor descomprime el mensaje y recupera el formato canónico.','El receptor convierte los datos a su propia representación local.']
+  steps4(host,notes,j=>{
+   const compressed=j===2||j===3
+   const words=['Formato local','Formato canónico','Compresión','Transmisión','Descompresión','Formato local']
+   const x=[68,68,68,220,372,372][j]
+   const packet=compressed?box(x-24,90,48,34,sand)+[0,1,2,3,4].map(n=>path('M'+(x-12+n*6)+' 96v22',gold)).join(''):
+    j===0||j===5?[0,1,2].map(n=>box(x-38,83+18*n,(j===0?[76,48,60]:[51,73,43])[n],12,'#567c8d',4)).join(''):
+    [0,1,2,3].map(n=>box(x-42+n*22,88,18,38,'#567c8d',3)).join('')
+   return svg(202,notes[j],text(68,31,'Emisor')+text(220,31,'Red')+text(372,31,'Receptor')+
+    box(12,54,112,101,sky,17)+box(316,54,112,101,sky,17)+path('M130 107H309',gold,true,true)+packet+text(220,186,words[j],true))
+  })
+ }
+}
 function detail(p){
  const c=at(p),parent=at(p.slice(0,-1)),i=p.at(-1),article=$('article')
  const keys=Array.from(c.text.matchAll(/\*([^*]+)\*/g),m=>m[1])
  const parts=c.text.replace(/\*([^*]+)\*/g,'<strong>$1</strong>').split('|')
  article.innerHTML='<small>Tema '+(p[0]+1)+' · '+parent.t+' · '+(p[0]===3?'PDF · ':'')+pageLabel(c.pg)+'</small><h2>'+c.t+'</h2><div id="answer"><p>'+parts[0]+'</p>'+(parts.length>1?'<ul>'+parts.slice(1).map(x=>'<li>'+x+'</li>').join('')+'</ul>':'')+'<div id="scheme"></div></div><div>'+keys.map(k=>'<span class="tag">'+k+'</span>').join('')+'</div><div class="row" id="pager"></div>'
  const scheme=$('#scheme')
- if(p[0]===4&&c.flow&&!c.flow.includes(' > ')&&!c.flow.includes(' / '))transactionDiagram(scheme,c.flow)
+ if(['methodCalls','dataAccess','buffers','threadRequest','packing'].includes(c.flow))explainNetwork(scheme,c.flow)
+ else if(p[0]===4&&c.flow&&!c.flow.includes(' > ')&&!c.flow.includes(' / '))transactionDiagram(scheme,c.flow)
  else if(c.flow==='snap4')steps4(scheme,['Inicio. Ningún estado registrado.','P3 envía 5.','P1 guarda 5 y envía el marcador.','P2 guarda 10. Canal 12 vacío.','P1 recibe 5 y registra la transferencia en el canal 31. Su estado guardado no cambia.','P3 guarda 10. Canal 23 vacío.','P2 cierra el canal 32 vacío.','P1 cierra el canal 31 con la transferencia. Total 5 + 10 + 10 + 5 = 30.'],j=>'<table class="matrix"><caption>t = '+[0,1,3,7,9,11,15,19][j]+'</caption><tr><th>Valor</th><th>P1</th><th>P2</th><th>P3</th></tr><tr><th>Actual</th><td>'+(j>=4?10:5)+'</td><td>10</td><td>'+(j?10:15)+'</td></tr><tr><th>Foto</th><td>'+(j>=2?5:'–')+'</td><td>'+(j>=3?10:'–')+'</td><td>'+(j>=5?10:'–')+'</td></tr></table>')
  else if(c.flow==='cost4')scheme.innerHTML='<table class="matrix"><caption>Coste en mensajes</caption><tr><th>Modelo</th><th>Entrada</th><th>Salida</th><th>Retraso</th></tr><tr><th>Central</th><td>2</td><td>1</td><td>2</td></tr><tr><th>Anillo</th><td>0 a N</td><td>1</td><td>1 a N</td></tr><tr><th>Ricart y Agrawala</th><td>2(N − 1)</td><td>Menos de N</td><td>1</td></tr></table>'
  else if(['causes','scalar','vector','compareAE','compareEB','compareAF','quiz4'].includes(c.flow))clocks(scheme,c.flow)
