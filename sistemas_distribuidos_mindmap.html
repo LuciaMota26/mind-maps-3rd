@@ -24,7 +24,7 @@ code{font:600 .96em Consolas,'Courier New',monospace;color:#16587b}
 #pager .recall{background:#16587b;color:white;border-color:#16587b;font-weight:600}
 #pager .recall:hover{background:#2f4156}
 @media(max-width:470px){#pager button{font-size:12px;padding:7px 5px}#pager{gap:3px}}
-.model{padding:5px;width:100%;border-radius:8px;overflow-wrap:anywhere}.model[aria-pressed=true]{background:#16587b;color:white}
+.model.pill{width:auto;padding:6px 10px}.model{padding:5px;width:100%;border-radius:8px;overflow-wrap:anywhere}.model[aria-pressed=true]{background:#16587b;color:white}
 </style>
 <header><button onclick="go([])">◈　Sistemas Distribuidos</button><input id="query" type="search" placeholder="Buscar en los cinco temas…" aria-label="Buscar conceptos"></header>
 <nav></nav><div id="results"></div><main></main><footer><span id="hint"></span><button class="pill" onclick="go([])">⌂　Vista general</button></footer>
@@ -173,7 +173,34 @@ card('At-least-once','16','Se usa un *timeout* para reenviar la petición hasta 
 card('At-most-once','17–18','La operación se ejecuta una vez o ninguna. Se usan números de *secuencia* y un *log* de respuestas.|Al expirar el plazo se reenvía la petición. Si el servidor detecta un duplicado, devuelve la respuesta guardada sin repetir la operación.|Permite operaciones no idempotentes. Si se agotan los intentos, hay error o excepción. Java RMI y CORBA usan esta semántica.'),
 card('Comparar las tres semánticas','15–18','Supón que el servidor ya ejecutó la operación y la primera *respuesta se pierde*. Cambia de modelo para ver qué hace cada extremo.','semantics')),
 card('Límites de la transparencia','19','Idealmente una invocación remota se parecería a una local. En la práctica hay tres diferencias.|En Java los objetos remotos implementan la interfaz *Remote*.|Se accede a ellos mediante *proxies* locales que se crean de forma distinta a los objetos locales convencionales.|Hay que tratar excepciones derivadas de fallos de *red*.')),
-...index[2].slice(2).map(t=>({t,pending:true}))]
+group(index[2][2],'Contenedor, clientes y tipos de beans',
+group('Arquitectura EJB','Qué programa el desarrollador y qué gestiona el contenedor',
+card('Enterprise JavaBeans','21–24','Componentes Java para desarrollar aplicaciones del lado del *servidor*. El programador se centra en la lógica de negocio y la interfaz.|Los componentes se ejecutan en un *contenedor* EJB dentro de un servidor de aplicaciones como GlassFish. Se pueden configurar en el despliegue mediante XML.|El contenedor gestiona transacciones, concurrencia, comunicación cliente-servidor, recursos como JMS, persistencia y escalabilidad.','Servidor de aplicaciones · GlassFish / Contenedor EJB / Componentes de negocio'),
+card('Ventajas e inconvenientes','22–23','Los contenedores y servidores de aplicaciones facilitan el uso de *clientes ligeros* como navegadores.|Acceso sencillo a recursos externos como JMS y JDBC y facilidad de despliegue.|Las tecnologías específicas reducen la heterogeneidad y el servidor de aplicaciones genera una *carga alta* en los nodos servidores.'),
+card('Acceso directo o con servlet','24–26','Un servlet es una clase Java para programar servidores web dinámicos HTTP. Actúa como *intermediario* entre el navegador y las operaciones del servidor.|Las aplicaciones locales y remotas también pueden invocar directamente los métodos del contenedor. Al crear el proyecto Java EE se indica si el acceso es local o remoto.|El cliente obtiene la referencia mediante *JNDI* (Java Naming and Directory Interface). En invocaciones remotas se usa Java RMI de forma implícita.','Navegador > Servlet > EJB|Cliente local o remoto > Interfaz de negocio > EJB')),
+group('Session Beans','Estado conversacional y asignación de instancias',
+card('Tarea de negocio y pool','27–28','Un bean de sesión implementa una *tarea* de la lógica de negocio. Las instancias se asignan desde un *pool* para atender peticiones.|Cuando una instancia atiende a un solo cliente a la vez, no necesita control de concurrencia por compartir el bean. Los recursos externos pueden requerirlo.'),
+card('Stateless','27–28','No conserva *estado* entre interacciones de un cliente. En cada petición puede atenderle una instancia *diferente* del pool.|Se utiliza en servicios web. Ejemplo de clase, una calculadora de seguros de coche.'),
+card('Stateful','27–28','Mantiene el *estado conversacional* de las interacciones anteriores en la misma sesión.|El *mismo bean* atiende las sucesivas peticiones del cliente. Ejemplo, el carrito de compra de una tienda en línea.'),
+card('Singleton','27','Hay *una instancia* compartida por todos los clientes. La diapositiva lo agrupa con los beans sin estado conversacional.'),
+card('¿Qué instancia me atiende?','27–28','Compara dos peticiones del cliente A y una del cliente B. El dibujo muestra una asignación posible. Fíjate en qué instancia se *reutiliza*.','beans')),
+card('Message-Driven Beans','29','Reciben *mensajes* mediante JMS. No mantienen estado entre invocaciones.|En lugar de invocar servicios en el bean, se implementa el método *onMessage*.'),
+card('Anotaciones de Java','30','La sintaxis @Name(...) permite asociar *metadatos* a paquetes, clases, métodos, parámetros y variables.|Simplifican la programación y pueden generarse al configurar los elementos desde un IDE como NetBeans.|Ejemplos. @Stateful, @Stateless y @MessageDriven.'),
+card('Aplicación en NetBeans','31','Al crear la aplicación empresarial, NetBeans genera dos módulos.|Módulo *web*. Incluye index.html. También se puede escribir un servlet que genere contenido contextualizado y atienda a los navegadores.|Módulo de *aplicación*. Contiene el contenedor EJB cuyos servicios invoca el servlet.')),
+group(index[2][3],'Resguardos, SUN RPC y sistemas de ficheros',
+group('Implementación de RPC','Sigue el recorrido de una llamada remota',
+card('Petición y retorno','33–34','El programa cliente llama a un procedimiento a través de un *resguardo* o stub. En el servidor la invocación al procedimiento de servicio es *local*.','rpcPath'),
+card('Resguardo del cliente','34','Hay uno por cada procedimiento de servicio. *Empaqueta* la petición, la envía mediante el módulo de comunicación y espera.|Cuando recibe la respuesta, la *desempaqueta* y la devuelve al programa cliente.'),
+card('Dispatcher y resguardo servidor','34','El dispatcher *identifica* el servicio al llegar la petición y pasa el mensaje al stub correspondiente.|El resguardo del servidor desempaqueta los argumentos y realiza una llamada *local* al procedimiento. Hay uno por procedimiento.|Empaqueta la respuesta y la envía mediante el dispatcher y el módulo de comunicación.'),
+card('Diferencias con RMI','35','En RPC se especifican las interfaces de servicio en ficheros. Un compilador genera los resguardos y el dispatcher.|A diferencia de RMI, RPC no permite la *creación dinámica* de objetos ni pasar referencias a objetos remotos como parámetros.|Los modelos semánticos son análogos. SUN RPC usa *At-least-once*.')),
+group('SUN RPC','Del fichero calculate.x a la llamada remota',
+card('Interfaz y versiones','36–37','El IDL usa ficheros de texto .x y sintaxis *XDR* (RFC 4506), similar a C. El compilador es rpcgen.|Una interfaz admite varias *versiones* del servicio. El ejemplo calculate, programa 9999999, define ONE y TWO.|ONE ofrece add (1) y subtract (2). TWO conserva ambas y añade multiply (3).','calculate'),
+card('Ficheros de rpcgen','38','rpcgen -N calculate.x genera los elementos estructurales. La opción -a permite generar código de muestra.|calculate.h es la *cabecera* común.|calculate_clnt.c y calculate_svc.c contienen los *resguardos* de cliente y servidor.|calculate_xdr.c se utiliza para el *empaquetado* de los datos en ambos extremos.'),
+card('Cliente · Conexión y llamada','38–39','clnt_create(host, prognum, versnum, protocol) establece la *conexión* con el host para un programa y versión concretos mediante UDP o TCP.|En el ejemplo, el cliente comprueba el descriptor, invoca add_1 con 5 y 2 y obtiene un puntero al resultado.|clnt_destroy libera la conexión mediante el *descriptor* devuelto por clnt_create.','rpcClient'),
+card('Servidor y compilación','40–41','El servidor implementa los procedimientos de cada *versión*. En add_1_svc el resultado se guarda en una variable estática y se devuelve su dirección.|Al enlazar, ambos programas usan calculate_xdr.o. El servidor añade server.o y calculate_svc.o. El cliente añade client.o y calculate_clnt.o.|La práctica de la diapositiva distingue el arranque del servidor como root de la ejecución del cliente por cualquier usuario.','rpcService')),
+group('NFS','Acceso local a un directorio remoto',
+card('Network File System','42','NFS se implementa sobre *RPC*. Permite acceder a ficheros remotos como si fueran locales al *montar* un sistema de ficheros remoto o parte de él en un directorio del cliente.|El servidor NFS ofrece servicios estandarizados para gestionar ficheros. Así se obtiene un entorno homogéneo aunque los sistemas de ficheros sean distintos.'),
+card('Exportación y montaje','43','Servidor. En /etc/exports se indican los *directorios* accesibles, las máquinas autorizadas y sus permisos. exportfs -a recarga el fichero.|Cliente. Se crea un directorio local y se *monta* en él el directorio exportado mediante mount.|En el ejemplo, el cliente accede a /var/pub/nfspub desde /home/pepe/remoto.','Servidor · /var/pub/nfspub / ↓ Montaje NFS ↓ / Cliente · /home/pepe/remoto')))]
 const root={t:'Sistemas Distribuidos',kids:titles.map((t,i)=>({t,kids:i===0?lessons:i===1?topic2:i===2?topic3:index[i].map(t=>({t,pending:true}))}))}
 const $=s=>document.querySelector(s),main=$('main'),dlg=$('dialog'),q=$('input'),res=$('#results')
 let path=[]
@@ -301,7 +328,53 @@ function remoteDiagram(host,kind){
  host.innerHTML='<svg viewBox="0 0 460 185" role="img" aria-label="El objeto 1 invoca al objeto 2 en el proceso remoto, que crea otro objeto"><g fill="#e2eff7" stroke="#84b3ce" stroke-dasharray="6 4"><rect x="4" y="6" width="128" height="173" rx="22"/><rect x="265" y="6" width="190" height="173" rx="22"/></g><text x="68" y="32">Proceso</text><text x="360" y="32">Proceso remoto</text><path d="M92 75H335m-9 -6l9 6 -9 6M360 96v28m-6 -8l6 8 6 -8" fill="none" stroke="#16587b" stroke-width="2"/><text x="202" y="65">Invocación</text><text x="311" y="115">Crea</text><g fill="#16587b"><circle cx="68" cy="75" r="24"/><circle cx="360" cy="75" r="24"/></g><text x="68" y="81" fill="white">1</text><text x="360" y="81" fill="white">2</text><ellipse cx="360" cy="148" rx="76" ry="20" fill="#f5eedd" stroke="#ba641a"/><text x="360" y="154">Objeto nuevo</text></svg>'
  }
 }
+function beanDiagram(host){
+ const modes=[['Stateless',[1,2,1],'A puede recibir otra instancia en su segunda petición.'],['Stateful',[1,1,2],'Las dos interacciones de A mantienen su sesión en la misma instancia.'],['Singleton',[1,1,1],'Todos comparten una única instancia.']]
+ function paint(index){
+ const [title,ids,caption]=modes[index]
+ host.innerHTML='<div class="row"></div>'
+ modes.forEach(([name],i)=>btn(host.firstChild,name,()=>{paint(i);host.querySelectorAll('button')[i].focus()},'model pill').setAttribute('aria-pressed',i===index))
+ const rows=ids.map((n,j)=>{
+ const y=43+j*50,end=index===2?93:n===1?52:137
+ return '<text x="77" y="'+(y+5)+'">'+['A · Petición 1','A · Petición 2','B · Petición 1'][j]+'</text><path d="M149 '+y+' C235 '+y+' 239 '+end+' 328 '+end+'" stroke="'+(j===2?'#ba641a':'#16587b')+'" stroke-width="3" fill="none"/>'
+ }).join('')
+ const instances=(index===2?[93]:[52,137]).map((y,i)=>'<circle cx="365" cy="'+y+'" r="37" fill="#c8d9e6"/><text x="365" y="'+(y+5)+'">Bean '+(i+1)+'</text>').join('')
+ host.insertAdjacentHTML('beforeend','<svg viewBox="0 0 450 184" role="img" aria-label="'+title+'">'+rows+instances+'</svg><p aria-live="polite">'+caption+'</p>')
+ }paint(0)
+}
+function rpcPath(host){
+ const steps=[[0,'El programa cliente llama al resguardo.'],[1,'El resguardo empaqueta los argumentos y envía la petición.'],[2,'El dispatcher selecciona el resguardo del servicio.'],[3,'El resguardo desempaqueta los argumentos e invoca el procedimiento local.'],[4,'El procedimiento ejecuta el servicio y devuelve el resultado.'],[3,'El resguardo del servidor empaqueta la respuesta.'],[2,'El dispatcher y el módulo de comunicación envían la respuesta.'],[1,'El resguardo cliente desempaqueta el resultado.'],[0,'El programa cliente recibe el resultado.']]
+ const pos=[[100,72],[100,143],[350,72],[350,143],[350,214]]
+ function show(i){
+ const [active,text]=steps[i]
+ const nodes=pos.map(([x,y],j)=>'<rect x="'+(x-88)+'" y="'+(y-22)+'" width="176" height="44" rx="12" fill="'+(j===active?'#16587b':'#e0edf5')+'"/><text x="'+x+'" y="'+(y+6)+'" fill="'+(j===active?'white':'#2f4156')+'">'+['Programa','Stub cliente','Dispatcher','Stub servidor','Procedimiento'][j]+'</text>').join('')
+ host.innerHTML='<svg viewBox="0 0 450 248" role="img" aria-label="Recorrido de una llamada RPC"><text x="100" y="24">Cliente</text><text x="350" y="24">Servidor</text><path stroke="#84b3ce" stroke-width="3" fill="none" d="M100 72V143H225V72H350V214"/>'+nodes+'<text x="225" y="185" style="font-size:28px;fill:#ba641a">'+(i<4?'→':'←')+'</text></svg><p aria-live="polite"><b>'+(i+1)+' / 9</b> · '+text+'</p><div class="row"></div>'
+ const row=host.lastElementChild
+ btn(row,'← Paso',()=>show(i-1),'pill').disabled=i===0
+ btn(row,i===8?'Reiniciar':'Paso →',()=>show((i+1)%9),'pill')
+ }show(0)
+}
 const examples={
+calculate:`program calculate {
+  version ONE {
+    int add(int a, int b) = 1;
+    int subtract(int a, int b) = 2;
+  } = 1;
+  version TWO {
+    int add(int a, int b) = 1;
+    int subtract(int a, int b) = 2;
+    int multiply(int a, int b) = 3;
+  } = 2;
+} = 9999999;`,
+rpcClient:`sv = clnt_create(host, calculate, ONE, "tcp");
+if (sv == NULL) exit(1);
+res = add_1(5, 2, sv);
+clnt_destroy(sv);`,
+rpcService:`int *add_1_svc(int a, int b, struct svc_req *rqstp){
+  static int r;
+  r = a + b;
+  return &r;
+}`,
 person:`struct Person {
   string name;
   string place;
@@ -384,7 +457,7 @@ function communication(host,kind){
  plot(false)
 }
 function formatAPI(root){
- const pattern=/\b(?:Remote|PersonList|Person|getPerson|addPerson|get_listname|idlj|DataInputStream|DataOutputStream|DatagramPacket|DatagramSocket|InetAddress|InterruptedIOException|MulticastSocket|ObjectInputStream|ObjectOutputStream|PortUnreachableException|ServerSocket|SocketException|Socket|Serializable|Connection|Msend|Receive|Send|accept|close|connect|getAddress|getByAddress|getByName|getData|getHostName|getInputStream|getLocalHost|getOutputStream|joinGroup|leaveGroup|readObject|readUTF|receive|send|setData|setLength|setSoTimeout|setTimeToLive|writeObject|writeUTF|MPI_\w+)\b(?:\([^()]*\))?/g
+ const pattern=/\b(?:onMessage|Servlet|Stateful|Stateless|Singleton|MessageDriven|clnt_create|clnt_destroy|add_1_svc|add_1|add|subtract|multiply|rpcgen|Remote|PersonList|Person|getPerson|addPerson|get_listname|idlj|DataInputStream|DataOutputStream|DatagramPacket|DatagramSocket|InetAddress|InterruptedIOException|MulticastSocket|ObjectInputStream|ObjectOutputStream|PortUnreachableException|ServerSocket|SocketException|Socket|Serializable|Connection|Msend|Receive|Send|accept|close|connect|getAddress|getByAddress|getByName|getData|getHostName|getInputStream|getLocalHost|getOutputStream|joinGroup|leaveGroup|readObject|readUTF|receive|send|setData|setLength|setSoTimeout|setTimeToLive|writeObject|writeUTF|MPI_\w+)\b(?:\([^()]*\))?/g
  const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT)
  const nodes=[]
  while(walker.nextNode())nodes.push(walker.currentNode)
@@ -407,7 +480,9 @@ function detail(p){
  const parts=c.text.replace(/\*([^*]+)\*/g,'<strong>$1</strong>').split('|')
  article.innerHTML='<small>Tema '+(p[0]+1)+' · '+parent.t+' · '+pageLabel(c.pg)+'</small><h2>'+c.t+'</h2><div id="answer"><p>'+parts[0]+'</p>'+(parts.length>1?'<ul>'+parts.slice(1).map(x=>'<li>'+x+'</li>').join('')+'</ul>':'')+'<div id="scheme"></div></div><div>'+keys.map(k=>'<span class="tag">'+k+'</span>').join('')+'</div><div class="row" id="pager"></div>'
  const scheme=$('#scheme')
- if(['semantics','objects'].includes(c.flow))remoteDiagram(scheme,c.flow)
+ if(c.flow==='beans')beanDiagram(scheme)
+ else if(c.flow==='rpcPath')rpcPath(scheme)
+ else if(['semantics','objects'].includes(c.flow))remoteDiagram(scheme,c.flow)
  else if(['order','agent','multicast'].includes(c.flow))groupDiagram(scheme,c.flow)
  else if(Object.hasOwn(examples,c.flow)){const pre=document.createElement('pre');pre.textContent=examples[c.flow];scheme.append(pre)}
  else if(c.flow==='endian')bytes(scheme)
