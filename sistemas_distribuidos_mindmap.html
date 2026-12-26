@@ -16,6 +16,7 @@ dialog{border:1px solid #84b3ce;width:min(650px,95vw);max-height:90dvh;padding:c
 .matrix{width:100%;border-collapse:collapse;font-size:14px;table-layout:fixed;overflow-wrap:anywhere}.matrix th,.matrix td{border:2px solid white;padding:8px;background:#edf5fa}.matrix th{background:#c8d9e6}.matrix caption{font-weight:bold;margin:10px}
 #scheme svg{width:100%;text-anchor:middle;fill:#16587b;font:600 16px Segoe UI,sans-serif}
 pre{background:#2f4156;color:#f5eedd;padding:16px;border-radius:12px;overflow:auto;font:14px/1.6 Consolas,monospace}.bytes{display:flex;gap:4px}.bytes b{background:#c8d9e6;flex:1;padding:12px;text-align:center;border-radius:6px}.bytes .msb{background:#16587b;color:white}article{overflow-wrap:anywhere}
+.delivery{display:grid;grid-template-columns:20px repeat(5,1fr);gap:5px;align-items:center;margin:14px 0}.delivery span{text-align:center;border-radius:10px;padding:8px 0}.first,.pill[aria-pressed=true]{background:#16587b;color:white}.second{background:#f5eedd}
 </style>
 <header><button onclick="go([])">◈　Sistemas Distribuidos</button><input id="query" type="search" placeholder="Buscar en los cinco temas…" aria-label="Buscar conceptos"></header>
 <nav></nav><div id="results"></div><main></main><footer><span id="hint"></span><button class="pill" onclick="go([])">⌂　Vista general</button></footer>
@@ -124,7 +125,27 @@ group('Intercambio de texto','Estructura, validación y presentación',
 card('XML','68–70','La serialización Java limita el intercambio a aplicaciones Java. XML y JSON estructuran texto para mejorar la *interoperabilidad*.|XML (eXtensible Markup Language), definido por el W3C, permite estructurar documentos y definir campos nuevos. Es legible y *extensible*, aunque poco eficiente para transmitir.|Lo emplean SOAP, WSDL, WS-BPEL y WS-CDL. Entre sus editores están Emacs, Oxygen XML, Code Browser y Notepad++.'),
 card('XML, DTD y CSS','70–72','El documento XML puede indicar la versión. En el ejemplo PARTS agrupa un título y piezas con artículo, fabricante, modelo y coste.|La DTD define la *estructura* para validarla. En parts.dtd el título es opcional y pueden aparecer varias piezas.|La hoja CSS controla la *presentación*, como tipografía, tamaños y colores.','xml'),
 card('JSON','73–74','JavaScript Object Notation es un formato de texto *ligero*, legible y adecuado para intercambios pequeños. Admite análisis sintáctico.|Un objeto reúne pares nombre-valor entre *llaves*. Los valores pueden ser cadenas, números, objetos, arrays, booleanos o null.|Un array encierra elementos separados por comas entre *corchetes*. En el ejemplo employees contiene tres objetos.','json'))),
-...index[1].slice(3).map(t=>({t,pending:true}))]
+group(index[1][3],'Multienvío, fiabilidad y orden de entrega',
+group('Miembros de un grupo','Quién puede enviar y quién recibe',
+card('Grupo de procesos u objetos','76–77','Conjunto de procesos u objetos distribuidos relacionados al que se pueden enviar mensajes de forma *eficiente*.|Msend(Group, msg) envía el mensaje al grupo. Receive(msg) lo recibe.|Grupo *abierto*. También pueden enviar procesos externos.|Grupo *cerrado*. Solo pueden enviar los miembros.'),
+card('Estático o dinámico','77–80','En un grupo *estático* los miembros se fijan al crearlo. En uno *dinámico* se permiten altas y bajas.|Al incorporarse un miembro puede haber mensajes anteriores en tránsito. La ordenación de eventos permite distinguir el alta de los envíos y mantener la consistencia.'),
+card('Identificación','79','Una autoridad central puede asignar el *identificador* y gestionar las altas y bajas.|Otra opción es usar la propia *lista de miembros*. Para cambiarla, los miembros coordinan el acuerdo y se bloquean los envíos hasta alcanzarlo.|El multienvío puede implementarse por software. En IP se utilizan direcciones de clase D.')),
+card('¿Para qué se usa?','78','La comunicación de grupo permite que un mensaje alcance a varios destinatarios.|Replicación de *servicios*. Todos atienden la petición para tolerar fallos.|Localización. Multicast o broadcast para encontrar servicios en redes espontáneas. Los servidores también pueden anunciarse.|Replicación de *datos*. Se distribuyen las actualizaciones.|Notificación de *eventos*. Se avisa a los procesos afectados.'),
+card('Multienvío fiable','80–82','El multienvío por sí solo no garantiza atomicidad (todos o ninguno) ni un mismo orden de entrega. Este algoritmo supone que los miembros no fallan y que los fallos de canal son puntuales.|El emisor numera los mensajes. El receptor procesa y confirma con *ACK* solo el número esperado.|Si el número es incorrecto, no lo procesa ni lo confirma. Puede guardarlo para después.|Tras el *timeout* se reenvía solo a quienes no confirmaron. Si los fallos son temporales, todos acaban recibiendo el mensaje y se mantiene el orden FIFO de cada emisor.','multicast'),
+group('Orden de entrega','Compara las cuatro garantías',
+card('Sin orden y FIFO','82–83','Sin orden. Cada miembro puede recibir los mensajes en cualquier orden.|FIFO. Todos respetan el orden de envío de *cada emisor*. Si P envía m1 y luego m2, todos reciben m1 antes que m2.'),
+card('Orden causal y total','83','Causal. Se respeta la relación *ocurre antes* entre mensajes relacionados por la aplicación, incluso si proceden de emisores distintos.|Total. Todos los miembros entregan todos los mensajes en el *mismo orden*. Hay que fijar un criterio de ordenación total.|Estos algoritmos pueden tener un coste alto en número de mensajes.'),
+card('¿Puede llegar m4 antes que m2?','84','P1 envía m1 → m2. P2 envía m3 → m4 → m5. La sincronización añade la relación *m2 → m4*.|FIFO permite recibir m4 antes que m2 porque son de emisores distintos. El orden causal exige que m2 llegue antes.|En el ejemplo de orden total todos reciben la misma secuencia.','order')),
+group('Multicast UDP en Java','Dirección de grupo, puerto y TTL',
+card('Dirección y alcance','85–86','Un grupo se identifica mediante una IP de *clase D* y un puerto. Es abierto y de membresía dinámica. Pueden participar varios procesos del mismo nodo.|El *TTL* limita el número de routers que puede atravesar un datagrama. setTimeToLive(ttl) lo ajusta. Valor predeterminado en las diapositivas, 1.'),
+card('MulticastSocket','86','MulticastSocket() vincula el socket a un puerto libre. MulticastSocket(port) lo vincula al puerto indicado.|*joinGroup* incorpora al proceso al grupo de la dirección indicada.|*leaveGroup* permite abandonarlo.'),
+card('Ejemplo · Grupo 224.2.2.3','87–88','El cliente abre MulticastSocket en el puerto *4446*, se une al grupo y recibe datagramas en bucle en un buffer de 256 bytes.|El servidor usa DatagramSocket para enviar a 224.2.2.3 y al puerto 4446. Cada mensaje contiene un contador y el nombre o dirección del equipo local.','multiJava'))),
+group(index[1][4],'Qué se desplaza, por qué y con qué restricciones',
+card('Procesos y datos','90','Se busca mejorar la eficiencia mediante la *proximidad* entre los procesos y sus datos, y equilibrar el uso del clúster.|Mover o replicar datos. La replicación obliga a mantener la *consistencia* de las copias.|Migrar un proceso. Su imagen puede ser grande y hay que detenerlo durante el traslado. Las diapositivas describen la tendencia a mover máquinas virtuales completas.'),
+card('Código móvil en formularios','91–92','El servidor envía código que se ejecuta en el *cliente*. Ejemplos de las diapositivas son applets, JavaScript y ActiveX.|El usuario completa el formulario sin intercambios con el servidor y después envía los datos. Disminuyen el tráfico, los retrasos y la *carga* del servidor.|Al ejecutar código ajeno se plantea si hará realmente lo previsto. El usuario puede limitar sus permisos.','Servidor envía código / Cliente completa el formulario localmente / Cliente envía los datos'),
+card('Agentes móviles','93–94','Programas que se desplazan por la red para completar una tarea, como buscar información o notificar eventos.|Conservan su *estado*, deciden el destino de forma *autónoma* y pueden replicarse para trabajar en paralelo.|Sustituir invocaciones remotas por locales evita grandes transferencias de datos.|El acceso a recursos locales puede amenazar al nodo. Restringirlo demasiado puede impedir que el agente cumpla su función.','agent'),
+card('Interfaz descargable','95','El servidor ofrece una interfaz de servicio *dinámica*. El cliente descarga el software de interfaz del repositorio del servidor y lo utiliza para comunicarse con él.|No necesita software de interfaz preinstalado y puede adaptarse a cambios del servidor. Sigue ejecutando código ajeno.','Repositorio del servidor > Descarga > Interacción'),
+card('Barreras de seguridad','92–96','Los ficheros de políticas de seguridad limitan el acceso a *recursos locales*, como ficheros, sockets y permisos de red.|Las máquinas virtuales y los contenedores del sistema operativo permiten ejecutar el código en *dominios restringidos*. Ejemplos de contenedores citados en clase son LXC y OpenVZ.'))]
 const root={t:'Sistemas Distribuidos',kids:titles.map((t,i)=>({t,kids:i===0?lessons:i===1?topic2:index[i].map(t=>({t,pending:true}))}))}
 const $=s=>document.querySelector(s),main=$('main'),dlg=$('dialog'),q=$('input'),res=$('#results')
 let path=[]
@@ -193,7 +214,55 @@ function illustrate(host,kind){
  [50,153].map(y=>line('M267 100Q312 100 347 '+y,gold,true)+screen(387,y,.85)+label(311,y+4,'m′',gold)).join('')+label(386,206,'Suscriptores'),224)
  }
 }
+function groupDiagram(host,kind){
+ if(kind==='order'){
+ const sequences=[
+ ['FIFO',[3,1,2,4,5],[1,3,4,2,5],'Cada emisor mantiene su orden. En B, m4 se adelanta a m2.'],
+ ['Causal',[1,3,2,4,5],[3,1,2,4,5],'m2 precede a m4 en ambas filas. m1 y m3 pueden intercambiarse.'],
+ ['Total',[3,1,2,4,5],[3,1,2,4,5],'Los dos miembros entregan los cinco mensajes en el mismo orden.']]
+ function draw(i){
+ const [name,a,b,note]=sequences[i]
+ host.replaceChildren()
+ const bar=document.createElement('div');bar.className='row';host.append(bar)
+ sequences.forEach(([title],j)=>{let choice=btn(bar,title,()=>{draw(j);host.querySelectorAll('button')[j].focus()},'pill');choice.setAttribute('aria-pressed',j===i)})
+ for(const [j,seq] of [a,b].entries())host.insertAdjacentHTML('beforeend','<div class="delivery"><b>'+['A','B'][j]+'</b>'+seq.map(n=>'<span class="'+(n<3?'first':'second')+'">m'+n+'</span>').join('')+'</div>')
+ host.insertAdjacentHTML('beforeend','<small>Azul · P1　 Arena · P2</small><p aria-live="polite">'+note+'</p>')
+ }draw(0);return
+ }
+ let step=0
+ const agent=kind==='agent'
+ const captions=agent?['El agente parte del nodo A con su estado.','El agente conserva su estado al desplazarse al nodo B.','Puede replicarse y trabajar en paralelo en B y C.']:['El emisor manda el mismo mensaje al grupo.','A y C confirman. Falta el ACK de B.','Expira el timeout. Solo se retransmite a B.','B confirma. Todos han recibido el mensaje.']
+ function paint(){
+ const point=(x,y,n,active)=>'<circle cx="'+x+'" cy="'+y+'" r="26" fill="'+(active?'#16587b':'#c8d9e6')+'"/><text x="'+x+'" y="'+(y+6)+'" fill="'+(active?'white':'#2f4156')+'">'+n+'</text>'
+ let body=''
+ if(agent){
+ body='<path d="M75 65H385" stroke="#84b3ce" stroke-width="3" stroke-dasharray="6 4"/>'
+ ;[75,230,385].forEach((x,j)=>{let on=step===0?j===0:step===1?j===1:j!==0;body+=point(x,65,'ABC'[j],on);if(on)body+='<text x="'+x+'" y="120">Agente + estado</text>'})
+ }else{
+ body=point(45,105,'E',true)
+ ;[38,105,172].forEach((y,j)=>{
+ const confirmed=step===3||step>0&&j!==1
+ const active=step===0||step===1&&j!==1||step>=2&&j===1
+ const start=confirmed?373:73,end=confirmed?73:373
+ body+='<path d="M'+start+' '+(confirmed?y:105)+'L'+end+' '+(confirmed?105:y)+'" stroke="'+(active?'#16587b':'#c8d9e6')+'" stroke-width="2" '+(active?'marker-end="url(#multitip)"':'')+'/>'+point(402,y,'ABC'[j],confirmed)
+ if(active)body+='<text x="240" y="'+((105+y)/2-6)+'">'+(confirmed?'ACK':'m')+'</text>'
+ })
+ }
+ host.innerHTML='<svg role="img" aria-label="'+captions[step]+'" viewBox="0 0 450 '+(agent?140:210)+'"><defs><marker id="multitip" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path fill="#16587b" d="M0 0L6 3L0 6Z"/></marker></defs>'+body+'</svg><p aria-live="polite">'+captions[step]+'</p>'
+ btn(host,step===captions.length-1?'Reiniciar':'Siguiente paso →',()=>{step=(step+1)%captions.length;paint();host.querySelector('button').focus()},'pill')
+ }paint()
+}
 const examples={
+multiJava:`// Cliente
+MulticastSocket socket = new MulticastSocket(4446);
+InetAddress address = InetAddress.getByName("224.2.2.3");
+socket.joinGroup(address);
+socket.receive(packet);
+
+// Servidor
+DatagramPacket packet = new DatagramPacket(
+  buf, buf.length, grupo, 4446);
+socket.send(packet);`,
 udp:`// Cliente
 aSocket.send(request);
 aSocket.setSoTimeout(5000);
@@ -260,7 +329,8 @@ function detail(p){
  const parts=c.text.replace(/\*([^*]+)\*/g,'<strong>$1</strong>').split('|')
  article.innerHTML='<small>Tema '+(p[0]+1)+' · '+parent.t+' · '+pageLabel(c.pg)+'</small><h2>'+c.t+'</h2><div id="answer"><p>'+parts[0]+'</p>'+(parts.length>1?'<ul>'+parts.slice(1).map(x=>'<li>'+x+'</li>').join('')+'</ul>':'')+'<div id="scheme"></div></div><div>'+keys.map(k=>'<span class="tag">'+k+'</span>').join('')+'</div><div class="row" id="actions"></div><div class="row" id="pager"></div>'
  const scheme=$('#scheme')
- if(Object.hasOwn(examples,c.flow)){const pre=document.createElement('pre');pre.textContent=examples[c.flow];scheme.append(pre)}
+ if(['order','agent','multicast'].includes(c.flow))groupDiagram(scheme,c.flow)
+ else if(Object.hasOwn(examples,c.flow)){const pre=document.createElement('pre');pre.textContent=examples[c.flow];scheme.append(pre)}
  else if(c.flow==='endian')bytes(scheme)
  else if(c.flow==='transport')scheme.innerHTML='<table class="matrix"><tr><th></th><th>UDP</th><th>TCP</th></tr><tr><th>Unidad</th><td>Datagrama</td><td>Flujo</td></tr><tr><th>Entrega</th><td>No fiable</td><td>Fiable</td></tr><tr><th>Servidor</th><td>DatagramSocket</td><td>ServerSocket y Socket</td></tr><tr><th>Operaciones</th><td>send y receive</td><td>writeUTF y readUTF en el ejemplo</td></tr></table>'
  else if(['R','RR','RRA','sendMatrix'].includes(c.flow))communication(scheme,c.flow)
