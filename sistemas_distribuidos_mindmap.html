@@ -17,6 +17,13 @@ dialog{border:1px solid #84b3ce;width:min(650px,95vw);max-height:90dvh;padding:c
 #scheme svg{width:100%;text-anchor:middle;fill:#16587b;font:600 16px Segoe UI,sans-serif}
 pre{background:#2f4156;color:#f5eedd;padding:16px;border-radius:12px;overflow:auto;font:14px/1.6 Consolas,monospace}.bytes{display:flex;gap:4px}.bytes b{background:#c8d9e6;flex:1;padding:12px;text-align:center;border-radius:6px}.bytes .msb{background:#16587b;color:white}article{overflow-wrap:anywhere}
 .delivery{display:grid;grid-template-columns:20px repeat(5,1fr);gap:5px;align-items:center;margin:14px 0}.delivery span{text-align:center;border-radius:10px;padding:8px 0}.first,.pill[aria-pressed=true]{background:#16587b;color:white}.second{background:#f5eedd}
+code{font:600 .96em Consolas,'Courier New',monospace;color:#16587b}
+#pager{display:grid;grid-template-columns:1fr auto 1fr;gap:6px}
+#pager button{justify-self:start;white-space:nowrap}
+#pager button:last-child{justify-self:end}
+#pager .recall{background:#16587b;color:white;border-color:#16587b;font-weight:600}
+#pager .recall:hover{background:#2f4156}
+@media(max-width:470px){#pager button{font-size:12px;padding:7px 5px}#pager{gap:3px}}
 </style>
 <header><button onclick="go([])">◈　Sistemas Distribuidos</button><input id="query" type="search" placeholder="Buscar en los cinco temas…" aria-label="Buscar conceptos"></header>
 <nav></nav><div id="results"></div><main></main><footer><span id="hint"></span><button class="pill" onclick="go([])">⌂　Vista general</button></footer>
@@ -150,7 +157,7 @@ const root={t:'Sistemas Distribuidos',kids:titles.map((t,i)=>({t,kids:i===0?less
 const $=s=>document.querySelector(s),main=$('main'),dlg=$('dialog'),q=$('input'),res=$('#results')
 let path=[]
 const at=p=>p.reduce((a,i)=>a.kids[i],root)
-function btn(parent,label,fn,cls=''){let b=document.createElement('button');b.innerHTML=label;b.onclick=fn;b.className=cls;parent.append(b);return b}
+function btn(parent,label,fn,cls=''){let b=document.createElement('button');b.innerHTML=label;b.onclick=fn;b.className=cls;parent.append(b);if(cls==='result')formatAPI(b);return b}
 function go(p){location.hash=p.join('/');draw(p)}
 function pageLabel(pg){return (pg.includes('–')?'Págs. ':'Pág. ')+pg}
 function draw(p){
@@ -165,7 +172,8 @@ function draw(p){
  let label=!p.length?'Tema '+(i+1):c.kids||c.pending?'Sección '+[...p,i].map(n=>n+1).join('.'):pageLabel(c.pg)
  btn(sides[+(i>=Math.ceil(a.kids.length/2))],'<i>'+(c.pending?'·':c.kids?'↗':'＋')+'</i><small>'+label+'</small><b>'+c.t+'</b><span>'+sub+'</span>',()=>openNode([...p,i]),'card'+(!p.length&&i<2?' ready':''))
  })
- $('#hint').textContent=a.kids[0].pending?'Desarrollo pendiente':p.length?'Elige una rama para explorarla.':'Elige un tema para ver sus apartados.'
+ $('#hint').textContent=a.kids[0].pending?'Desarrollo pendiente':p.length?'':'Elige un tema para ver sus apartados.'
+ formatAPI(main)
  lines()
 }
 function lines(){
@@ -323,11 +331,29 @@ function communication(host,kind){
  }
  plot(false)
 }
+function formatAPI(root){
+ const pattern=/\b(?:DataInputStream|DataOutputStream|DatagramPacket|DatagramSocket|InetAddress|InterruptedIOException|MulticastSocket|ObjectInputStream|ObjectOutputStream|PortUnreachableException|ServerSocket|SocketException|Socket|Serializable|Connection|Msend|Receive|Send|accept|close|connect|getAddress|getByAddress|getByName|getData|getHostName|getInputStream|getLocalHost|getOutputStream|joinGroup|leaveGroup|readObject|readUTF|receive|send|setData|setLength|setSoTimeout|setTimeToLive|writeObject|writeUTF|MPI_\w+)\b(?:\([^()]*\))?/g
+ const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT)
+ const nodes=[]
+ while(walker.nextNode())nodes.push(walker.currentNode)
+ for(const node of nodes){
+   if(node.parentElement.closest('pre,code,svg'))continue
+   const pieces=[],s=node.data
+   let pos=0
+   for(const hit of s.matchAll(pattern)){
+     const code=document.createElement('code')
+     code.textContent=hit[0]
+     pieces.push(s.slice(pos,hit.index),code)
+     pos=hit.index+hit[0].length
+   }
+   if(pos)node.replaceWith(...pieces,s.slice(pos))
+ }
+}
 function detail(p){
  const c=at(p),parent=at(p.slice(0,-1)),i=p.at(-1),article=$('article')
  const keys=Array.from(c.text.matchAll(/\*([^*]+)\*/g),m=>m[1])
  const parts=c.text.replace(/\*([^*]+)\*/g,'<strong>$1</strong>').split('|')
- article.innerHTML='<small>Tema '+(p[0]+1)+' · '+parent.t+' · '+pageLabel(c.pg)+'</small><h2>'+c.t+'</h2><div id="answer"><p>'+parts[0]+'</p>'+(parts.length>1?'<ul>'+parts.slice(1).map(x=>'<li>'+x+'</li>').join('')+'</ul>':'')+'<div id="scheme"></div></div><div>'+keys.map(k=>'<span class="tag">'+k+'</span>').join('')+'</div><div class="row" id="actions"></div><div class="row" id="pager"></div>'
+ article.innerHTML='<small>Tema '+(p[0]+1)+' · '+parent.t+' · '+pageLabel(c.pg)+'</small><h2>'+c.t+'</h2><div id="answer"><p>'+parts[0]+'</p>'+(parts.length>1?'<ul>'+parts.slice(1).map(x=>'<li>'+x+'</li>').join('')+'</ul>':'')+'<div id="scheme"></div></div><div>'+keys.map(k=>'<span class="tag">'+k+'</span>').join('')+'</div><div class="row" id="pager"></div>'
  const scheme=$('#scheme')
  if(['order','agent','multicast'].includes(c.flow))groupDiagram(scheme,c.flow)
  else if(Object.hasOwn(examples,c.flow)){const pre=document.createElement('pre');pre.textContent=examples[c.flow];scheme.append(pre)}
@@ -336,9 +362,15 @@ function detail(p){
  else if(['R','RR','RRA','sendMatrix'].includes(c.flow))communication(scheme,c.flow)
  else if(['network','copies','layers','events','broker'].includes(c.flow))illustrate(scheme,c.flow)
  else if(c.flow)scheme.innerHTML=c.flow.split('|').map(f=>{let stack=f.includes(' / ');return '<div class="flow '+(stack?'stack':'')+'"><b>'+f.split(stack?' / ':' > ').join(stack?'</b><b>':'</b> → <b>')+'</b></div>'}).join('')
- const toggle=btn($('#actions'),'Ocultar para repasar',()=>{let a=$('#answer');a.hidden=!a.hidden;toggle.textContent=a.hidden?'Mostrar respuesta':'Ocultar para repasar'},'pill')
  const pager=$('#pager')
  for(const dir of [-1,1]){let j=i+dir;let b=btn(pager,dir<0?'← Anterior':'Siguiente →',()=>{dlg.close();openNode([...p.slice(0,-1),j])},'pill');b.disabled=!parent.kids[j]}
+ const toggle=btn(pager,'Ocultar',()=>{
+   const answer=$('#answer')
+   answer.hidden=!answer.hidden
+   toggle.textContent=answer.hidden?'Mostrar':'Ocultar'
+ },'pill recall')
+ pager.insertBefore(toggle,pager.lastElementChild.previousElementSibling)
+ formatAPI(article)
  dlg.showModal();dlg.scrollTop=0
 }
 const norm=x=>x.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')
