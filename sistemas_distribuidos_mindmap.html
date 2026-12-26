@@ -29,14 +29,14 @@ const index=[
 const group=(t,sub,...kids)=>({t,sub,kids}),card=(t,pg,text,flow='')=>({t,pg,text,flow})
 const lessons=[
 group(index[0][0],'Sistema distribuido, ventajas, problemas y transparencia',
-card('¿Qué es un sistema distribuido?','3–10','Colección de *unidades de procesamiento* interconectadas cuya visión para los usuarios es como si fuera un *único computador*.|No existe consenso sobre la definición. Puede limitarse a sistemas distribuidos geográficamente o incluir los multiprocesadores.|Esta definición incluye los multiprocesadores porque podemos distribuir las computaciones entre sus CPU.','Unidades interconectadas > Usuario > Un único computador'),
+card('¿Qué es un sistema distribuido?','3–10','Colección de *unidades de procesamiento* interconectadas cuya visión para los usuarios es como si fuera un *único computador*.|No existe consenso sobre la definición. Puede limitarse a sistemas distribuidos geográficamente o incluir los multiprocesadores.|Esta definición incluye los multiprocesadores porque podemos distribuir las computaciones entre sus CPU.','network'),
 card('Ventajas','11','*Cómputo* a menor coste. Un clúster de 64 PC es más barato que un multiprocesador de 64 procesadores.|Compartición de datos o equipos caros.|Adaptación a aplicaciones intrínsecamente distribuidas, como bancos, supermercados y reservas de billetes.|Mayor *fiabilidad*. El fallo de un componente degrada el rendimiento sin hacer fracasar todo el sistema.|Crecimiento *incremental*. Pueden añadirse unidades de procesamiento o almacenamiento.'),
 card('Desventajas','12','La programación es más compleja. Se basa en la *concurrencia* y, si hay distribución geográfica, no hay una referencia temporal común.|La movilidad del código y los datos dificulta la programación.|La *heterogeneidad* puede requerir middleware para homogeneizar las interfaces.|Mayor probabilidad de fallos.|Mayor *vulnerabilidad* por tratarse de sistemas más abiertos.'),
 card('Ocho errores comunes','13','No se debe dar por *cierta* ninguna de estas hipótesis.|La red es fiable.|La red es segura.|La red es homogénea.|La topología de la red no cambia.|La latencia es cero.|El ancho de banda es infinito.|El coste de transporte es cero.|Hay un administrador único.'),
 group('Transparencia','Ocultar la gestión de recursos · 9 tipos',
 card('Objetivo','14','Se pretende *ocultar* al usuario los detalles de *gestión* de los recursos distribuidos.'),
 card('Acceso y ubicación','15','Acceso. Se accede a los recursos locales y remotos de la *misma forma*.|Ubicación. El usuario no necesita conocer la *ubicación exacta* del recurso.'),
-card('Migración y replicación','15','Migración. El recurso puede pasar de una *estación a otra* sin que el usuario lo perciba.|Replicación. Aunque el recurso esté replicado en varias estaciones, el usuario lo ve como *uno solo*.','Réplicas en varias estaciones > Un recurso visible'),
+card('Migración y replicación','15','Migración. El recurso puede pasar de una *estación a otra* sin que el usuario lo perciba.|Replicación. Aunque el recurso esté replicado en varias estaciones, el usuario lo ve como *uno solo*.','copies'),
 card('Concurrencia y paralelismo','15–16','Concurrencia. El usuario no se preocupa por los problemas de *compartición* de recursos.|Paralelismo. El sistema puede paralelizar la aplicación para mejorar el *rendimiento* sin que el usuario lo perciba.'),
 card('Fallos, persistencia y seguridad','16','Fallos. Se ocultan el tratamiento y la *recuperación* de fallos.|Persistencia. El usuario no gestiona el soporte del recurso, sea *volátil* o no.|Seguridad. El acceso seguro debe ser *simple* y transparente.'))),
 group(index[0][1],'Componentes y cuatro estilos arquitectónicos',
@@ -44,7 +44,7 @@ group('Componentes','Contrato, interfaces y conectores',
 card('Componente','18','Unidad *modular* con interfaces y dependencias externas bien definidas. Puede *reemplazarse* si se respeta la interfaz.'),
 card('Contrato e interfaces','19–20','El contrato especifica qué servicios ofrece un componente y qué necesita para funcionar.|Interfaz facilitada. Describe los servicios que *ofrece*.|Interfaces requeridas. Son sus *dependencias*. Deben estar presentes y conectadas a él.','Servicio de ficheros > Bloques de disco > Driver de disco'),
 card('Conectores','18','Facilitan la *comunicación*, coordinación o cooperación entre componentes.|Ejemplos. Servicios de paso de mensajes, RPC o flujos de datos (streams), como CEP (Complex Event Processing).')),
-card('Modelo de capas','21–22','Los componentes del nivel *i* pueden invocar a componentes del nivel *i − 1*. Las peticiones y las respuestas fluyen en sentidos opuestos.','↓ Peticiones · ↑ Respuestas / Capa N / Capa N − 1 / … / Capa 1'),
+card('Modelo de capas','21–22','Los componentes del nivel *i* pueden invocar a componentes del nivel *i − 1*. Las peticiones y las respuestas fluyen en sentidos opuestos.','layers'),
 card('Modelo basado en objetos','23','Los objetos son los componentes y se *invocan mutuamente* mediante llamadas a métodos.|Caso particular. *Cliente/servidor*.','Objeto > Invocación a método > Objeto'),
 card('Contenedores','24–25','Un contenedor proporciona un entorno de gestión de componentes del lado del *servidor*.|Integra los componentes que implementan la lógica de la aplicación.|Facilita su interrelación al automatizar servicios como criptografía, control de concurrencia, seguridad y transacciones.|*Intercepta* las interfaces de los componentes para realizar sus funciones.|Ejemplo. Enterprise JavaBeans.','Invocaciones externas > Interceptor > Componentes'),
 card('Modelo centrado en los datos','26–28','Hay dos formas de acceder a los datos.|Acceso directo. Los componentes se *sincronizan* entre ellos.|Acceso mediante un *servidor*. Ejemplos de servidores de ficheros distribuidos (DFS) son Samba, Microsoft DFS y Swift.','Componentes > Datos|Componentes > Servidor > Datos'),
@@ -62,7 +62,7 @@ card('MOM','39','Message-Oriented Middleware. Permite enviar y recibir *mensajes
 card('ORB','39','Object Request Broker. Permite la interrelación de *objetos distribuidos* y fija estándares para estructurar la información.|Ejemplos. Java RMI y CORBA.'),
 card('Bases de datos','40','Facilita la interacción con bases de datos de *distintos proveedores*.|Ejemplos. ODBC (Open DataBase Connectivity) y JDBC (Java DataBase Connectivity).|Suele incluir un servicio de transacciones. Una transacción es una secuencia de operaciones que se ejecutan de forma *atómica*, todas o ninguna.'),
 card('Sistemas de ficheros virtuales','40','Una *capa abstracta* ofrece acceso uniforme a sistemas de ficheros locales y remotos sobre distintos sistemas operativos, como Windows, Mac OS y Unix.|Se pueden implementar sobre el sistema operativo o incluirse en él.')),
-card('Broker de mensajería','41–43','Conector que permite *transformar* el formato de los mensajes para lograr la *interoperabilidad*.|Normalmente aplica reglas sintácticas de transformación. Puede ubicarse en un nodo distinto del emisor o receptor.|Puede implementar Publish/Subscribe por tópicos. Cuando se publica un tópico, se envían mensajes automáticamente a *todos* sus suscriptores.','Emisor · cola local (m) > Broker · reglas > Receptores · colas locales (m′)'))
+card('Broker de mensajería','41–43','Conector que permite *transformar* el formato de los mensajes para lograr la *interoperabilidad*.|Normalmente aplica reglas sintácticas de transformación. Puede ubicarse en un nodo distinto del emisor o receptor.|Puede implementar Publish/Subscribe por tópicos. Cuando se publica un tópico, se envían mensajes automáticamente a *todos* sus suscriptores.','broker'))
 ]
 const root={t:'Sistemas Distribuidos',kids:titles.map((t,i)=>({t,kids:i===0&&lessons?lessons:index[i].map(t=>({t,pending:true}))}))}
 const $=s=>document.querySelector(s),main=$('main'),dlg=$('dialog'),q=$('input'),res=$('#results')
@@ -92,29 +92,54 @@ function lines(){
 }
 new ResizeObserver(lines).observe(main)
 function openNode(p){let c=at(p);if(c.kids)go(p);else if(c.pending){go(p.slice(0,-1));$('#hint').textContent=c.t+' · Pendiente de desarrollo'}else{go(p.slice(0,-1));detail(p)}}
+function illustrate(host,kind){
+ const ink='#16587b',gold='#ba641a'
+ const label=(x,y,t,color=ink)=>`<text x="${x}" y="${y}" fill="${color}" stroke="none">${t}</text>`
+ const line=(d,color=ink,arrow=false)=>`<path d="${d}" fill="none" stroke="${color}" ${arrow?'marker-end="url(#'+(color===ink?'blue':'amber')+')"':''}/>`
+ const screen=(x,y,s=1)=>`<g transform="translate(${x} ${y}) scale(${s})"><rect x="-32" y="-23" width="64" height="42" rx="5" fill="#fff"/><path d="M-25 -16H25V11H-25Z" fill="#c8d9e6" stroke="none"/><path d="M0 19V28 M-16 28H16"/></g>`
+ const disk=(x,y)=>`<g transform="translate(${x} ${y})"><path d="M-24 0v28a24 8 0 0 0 48 0V0" fill="#c8d9e6"/><ellipse rx="24" ry="8" fill="white"/>${line('M-24 14a24 8 0 0 0 48 0')}</g>`
+ function draw(title,body,height=210){
+ host.innerHTML=`<svg role="img" aria-label="${title}" viewBox="0 0 460 ${height}" style="width:100%;background:#f4f9fc;border-radius:16px;margin-top:12px;font:600 16px Segoe UI,sans-serif;text-anchor:middle"><defs>${[ink,gold].map((c,i)=>`<marker id="${i?'amber':'blue'}" orient="auto" markerWidth="7" markerHeight="7" refX="6" refY="3"><path d="M0 0L6 3L0 6Z" fill="${c}"/></marker>`).join('')}</defs><g stroke="${ink}" stroke-linejoin="round" stroke-width="2">${body}</g></svg>`
+ }
+ if(kind==='network'){
+ draw('Tres unidades interconectadas se perciben como un único computador',
+ line('M56 123L116 39L176 123Z')+screen(56,123,.78)+screen(116,39,.78)+screen(176,123,.78)+line('M199 90H268',gold,true)+screen(351,84,1.65)+label(115,183,'Unidades conectadas')+label(349,183,'Visión del usuario'))
+ }else if(kind==='copies'){
+ draw('Migración entre estaciones y tres réplicas de un único recurso',
+ label(105,27,'Migración')+label(341,27,'Replicación')+line('M222 16V190','#c8d9e6')+
+ disk(51,80)+line('M83 94H138',gold,true)+disk(169,80)+label(51,149,'Antes')+label(169,149,'Después')+
+ line('M270 96L341 147L411 96M341 96V147')+[270,341,411].map(x=>disk(x,57)).join('')+label(341,173,'Un solo recurso'))
+ }else if(kind==='layers'){
+ draw('Peticiones descendentes y respuestas ascendentes entre capas',
+ ['Capa 1','Capa 2','…','Capa N − 1','Capa N'].map((t,j)=>{
+ const y=216-42*j
+ return `<path d="M115 ${y}l40 -24h190l-40 24z" fill="${j===4?'#f5eedd':'#c8d9e6'}"/><path d="M115 ${y}v9h190l40 -24v-9l-40 24Z" fill="#84b3ce"/>`+label(230,y-7,t)
+ }).join('')+line('M76 42V198',ink,true)+line('M384 198V42',gold,true)+label(71,24,'Peticiones')+label(391,231,'Respuestas',gold),250)
+ }else if(kind==='events'){
+ let step=0
+ function paint(){
+ const rows=[[45,225,'Publish (r)'],[410,225,'Subscribe (e)'],[225,410,'Notify (e)']]
+ draw('Secuencia de publicación, suscripción y notificación', [45,225,410].map((x,i)=>label(x,25,['Emisor','Gestor','Suscriptor'][i])+`<path d="M${x} 36V233" stroke="#84b3ce" stroke-dasharray="5 6"/>`).join('')+
+ rows.slice(0,step+1).map(([a,b,t],j)=>{let y=84+j*65,c=j===step?gold:ink;return line('M'+a+' '+y+'H'+b,c,true)+label((a+b)/2,y-10,t,c)}).join(''),246)
+ const r=document.createElement('div');r.className='row';host.prepend(r)
+ rows.forEach((row,j)=>{let b=btn(r,(j+1)+' · '+row[2].split(' ')[0],()=>{step=j;paint();host.querySelectorAll('button')[j].focus()},'pill');b.setAttribute('aria-pressed',j===step);if(j===step)b.style.background='#c8d9e6'})
+ }
+ paint()
+ }else if(kind==='broker'){
+ draw('El broker transforma m en m′ y lo distribuye a dos suscriptores',
+ screen(55,100)+label(55,160,'Emisor')+line('M90 100H172',ink,true)+label(127,87,'m')+
+ '<circle cx="221" cy="100" r="46" fill="#f5eedd"/>'+label(221,96,'Broker')+label(221,118,'m → m′',gold)+
+ [50,153].map(y=>line('M267 100Q312 100 347 '+y,gold,true)+screen(387,y,.85)+label(311,y+4,'m′',gold)).join('')+label(386,206,'Suscriptores'),224)
+ }
+}
 function detail(p){
  const c=at(p),parent=at(p.slice(0,-1)),i=p.at(-1),article=$('article')
  const keys=Array.from(c.text.matchAll(/\*([^*]+)\*/g),m=>m[1])
  const parts=c.text.replace(/\*([^*]+)\*/g,'<strong>$1</strong>').split('|')
  article.innerHTML='<small>Tema 1 · '+parent.t+' · '+pageLabel(c.pg)+'</small><h2>'+c.t+'</h2><div id="answer"><p>'+parts[0]+'</p>'+(parts.length>1?'<ul>'+parts.slice(1).map(x=>'<li>'+x+'</li>').join('')+'</ul>':'')+'<div id="scheme"></div></div><div>'+keys.map(k=>'<span class="tag">'+k+'</span>').join('')+'</div><div class="row" id="actions"></div><div class="row" id="pager"></div>'
  const scheme=$('#scheme')
- function network(labels,reverse=false){
- const left=labels.slice(0,-1),end=labels.at(-1)
- const ys=left.map((_,j)=>38+j*59),mid=(ys.at(-1)+38)/2
- scheme.innerHTML='<svg role="img" aria-label="'+labels.join(', ')+'" viewBox="0 0 480 '+(ys.at(-1)+38)+'" style="width:100%;font:600 14px Segoe UI,sans-serif;fill:#16587b"><defs><marker id="tip" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#567c8d"/></marker></defs>'+ys.map((y,j)=>'<rect x="14" y="'+(y-21)+'" width="157" height="42" rx="12" fill="#c8d9e6"/><text x="92" text-anchor="middle" y="'+(y+5)+'">'+left[j]+'</text><path d="'+(reverse?'M302 '+mid+' C244 '+mid+' 240 '+y+' 173 '+y:'M171 '+y+' C240 '+y+' 244 '+mid+' 302 '+mid)+'" stroke="#567c8d" stroke-width="2" fill="none" marker-end="url(#tip)"/>').join('')+'<rect x="304" y="'+(mid-28)+'" width="166" height="56" rx="16" fill="#f5eedd" stroke="#dbad59"/><text x="387" text-anchor="middle" y="'+(mid+5)+'">'+end+'</text></svg>'
- }
- if(c.pg==='3–10')network(['Unidad 1','Unidad 2','Unidad 3','Visión única'])
- else if(c.t==='Migración y replicación')network(['Réplica · A','Réplica · B','Réplica · C','Un solo recurso'])
- else if(c.flow==='events'){
- let step=0
- function paint(){
- scheme.replaceChildren()
- const r=document.createElement('div');r.className='row';scheme.append(r)
- ;['Publish (r)','Subscribe (e)','Notify (e)'].forEach((t,j)=>{let b=btn(r,t,()=>{step=j;paint()},'pill');if(step===j)b.style.background='#c8d9e6'})
- network(step===0?['Componente · r','Gestor']:['Suscriptor A','Suscriptor B','Suscriptor C','Gestor · e'],step===2)
- scheme.prepend(r)
- }paint()
- }else if(c.flow)scheme.innerHTML=c.flow.split('|').map(f=>{let stack=f.includes(' / ');return '<div class="flow '+(stack?'stack':'')+'"><b>'+f.split(stack?' / ':' > ').join(stack?'</b><b>':'</b> → <b>')+'</b></div>'}).join('')
+ if(['network','copies','layers','events','broker'].includes(c.flow))illustrate(scheme,c.flow)
+ else if(c.flow)scheme.innerHTML=c.flow.split('|').map(f=>{let stack=f.includes(' / ');return '<div class="flow '+(stack?'stack':'')+'"><b>'+f.split(stack?' / ':' > ').join(stack?'</b><b>':'</b> → <b>')+'</b></div>'}).join('')
  const toggle=btn($('#actions'),'Ocultar para repasar',()=>{let a=$('#answer');a.hidden=!a.hidden;toggle.textContent=a.hidden?'Mostrar respuesta':'Ocultar para repasar'},'pill')
  const pager=$('#pager')
  for(const dir of [-1,1]){let j=i+dir;let b=btn(pager,dir<0?'← Anterior':'Siguiente →',()=>{dlg.close();openNode([...p.slice(0,-1),j])},'pill');b.disabled=!parent.kids[j]}
