@@ -324,7 +324,7 @@ card('Elección inalámbrica','121–132','Con enlaces y participantes cambiante
 const topic5=[
 group(index[4][0],'ACID, operaciones y ciclo de vida',
 card('¿Qué es una transacción?','3','Serie de operaciones sobre uno o varios recursos para las que se garantiza la *atomicidad* incluso con varios clientes y ante fallos.|Los demás clientes solo ven los efectos cuando la transacción termina y se *confirma*.|En Java se dispone de Java Transaction API (JTA), con soporte en GlassFish.'),
-card('Las cuatro propiedades ACID','4','Cada propiedad responde a una pregunta distinta. Selecciona una letra para repasar su significado.','acid'),
+card('Las cuatro propiedades ACID','4','*Atomicidad*, consistencia, *independencia* y durabilidad. Selecciona una letra para comprobar qué garantiza cada propiedad.','acid'),
 card('¿Basta la exclusión mutua?','5','La exclusión mutua permite controlar la concurrencia para conseguir independencia y consistencia.|Retener varios recursos durante un tiempo indefinido resulta *restrictivo*. Además, impedir interferencias no garantiza que se cumpla el *todo o nada* si se produce un fallo.'),
 card('Anidadas y distribuidas','6','Una transacción *anidada* contiene subtransacciones organizadas en un árbol.|Una transacción *distribuida* utiliza recursos u objetos distribuidos. Cada operación puede ejecutarse en un nodo distinto.'),
 group('Modelo de operaciones','Abrir, leer o escribir y terminar',
@@ -344,7 +344,7 @@ card('Escritura prematura','19','U modifica un objeto y T *escribe* sobre él an
 card('Solución estricta','18–20','Para leer o escribir un objeto modificado por otra transacción, hay que *esperar* hasta que su estado esté confirmado.|Evita usar resultados provisionales, pero reduce la *concurrencia*.'),
 card('Versiones tentativas','21','Al modificar un recurso por primera vez, T crea una *copia*. Desde entonces trabaja sobre ella.|Al confirmar, actualiza los originales bajo exclusión mutua.|Al abortar, basta con *descartar* las copias tentativas.')),
 group('Transacciones anidadas','Qué pasa si falla una rama del árbol',
-card('Raíz, hijas y ejecución','22–24','Una transacción plana no tiene hijas. La de alto nivel ocupa la *raíz*. Cada hija es atómica para su progenitora.|La progenitora espera mientras se ejecutan sus hijas. Estas pueden trabajar en *paralelo* si no interfieren al acceder a objetos comunes.|Si falla una hija, la progenitora puede tomar otra acción sin reiniciar todo el árbol.','tree5'),
+card('Raíz, hijas y ejecución','22–24','Una transacción plana no tiene hijas. La de alto nivel ocupa la *raíz*. Cada hija es atómica para su progenitora.|La progenitora espera mientras se ejecutan sus hijas. Estas pueden trabajar en *paralelo* si no interfieren al acceder a objetos comunes.|Si falla una hija, la progenitora puede tomar otra acción sin reiniciar todo el árbol.','structure5'),
 card('Confirmación provisional','23–25','Una transacción puede confirmar cuando ya lo han hecho todas sus hijas no abortadas.|Las confirmaciones de las hijas son *provisionales* hasta que confirma la raíz. Entonces se hacen definitivas.|Si aborta una transacción, abortan todos sus descendientes, incluso los confirmados provisionalmente. El fallo de una hija no obliga a abortar a su progenitora.','tree5')),
 group('Confirmación distribuida','Una decisión para todos los participantes',
 card('Una fase · Done y ACK','26–28','Cada participante envía *Done* al terminar el trabajo local y espera. Si llegan todos, el coordinador envía Commit. Si falta alguno, decide abortar.|Tras confirmar localmente, cada nodo envía un *ACK*. En el protocolo de la diapositiva, si falta algún ACK se ordena rollback a todos.','Done → coordinador / Commit → participantes / ACK → coordinador'),
@@ -353,10 +353,38 @@ card('Dos fases · Votación y decisión','30–32','Primera fase. Tras recibir 
 card('Fallos durante la votación','33','Si falta un voto al vencer el plazo, el coordinador comunica *abort* a todos.|En el modelo de la diapositiva, si el coordinador no se recupera a tiempo, los participantes abortan las transacciones huérfanas.')),
 group('Ordenación por marcas de tiempo','Valida cada operación antes de ejecutarla',
 card('TS, ReadTS y WriteTS','34–36','Se asigna TS(T) al comenzar T. Las marcas fijan el *orden serial* al que debe equivaler la computación.|ReadTS(X) conserva la mayor marca de lectura de X. WriteTS(X) registra la marca de su última escritura. Ambas parten de (0,0) en el orden extendido.|Si falla la validación de una operación se aborta la transacción y puede reiniciarse más tarde.'),
-card('¿Se permite leer o escribir?','37–38','Para leer X se comprueba solo *WriteTS*. Si supera TS(T), T aborta. Si no, lee y actualiza ReadTS al máximo entre ReadTS y TS(T).|Para escribir se comprueban *ambas marcas*. Si cualquiera supera TS(T), T aborta y deshace sus cambios. Si no, escribe y fija WriteTS(X) = TS(T).','timestamps'),
-card('Ejemplos de abortos','39–41','En W1(X), W2(X), R3(X), R1(X), R2(X), la lectura R1 falla porque WriteTS ya vale 2 y TS(T1) vale 1. Los cambios sin confirmar pueden arrastrar a T2 y T3.|En W1(X), W2(X), R2(X), W3(X), R2(X), la última lectura falla porque 3 supera a 2. La escritura prematura de T3 arrastra también a T3.|Se propone mejorar el método asociando marcas a las *copias tentativas*.','timestamps'))),
-...index[4].slice(2).map(t=>({t,pending:true}))]
-const root={t:'Sistemas Distribuidos',kids:titles.map((t,i)=>({t,kids:i===0?lessons:i===1?topic2:i===2?topic3:i===3?topic4:topic5}))}
+card('¿Se permite leer o escribir?','37–38','Para leer X se comprueba solo *WriteTS*. Si supera TS(T), T aborta. Si no, lee y actualiza ReadTS al máximo entre ReadTS y TS(T).|Para escribir se comprueban *ambas marcas*. Si cualquiera supera TS(T), T aborta y deshace sus cambios. Si no, escribe y fija WriteTS(X) = TS(T).','validate5'),
+card('Ejemplos de abortos','39–41','En W1(X), W2(X), R3(X), R1(X), R2(X), la lectura R1 falla porque WriteTS ya vale 2 y TS(T1) vale 1. Los cambios sin confirmar pueden arrastrar a T2 y T3.|En W1(X), W2(X), R2(X), W3(X), R2(X), la última lectura falla porque 3 supera a 2. Al deshacer los cambios de T2 también debe abortar T3 por su escritura prematura.|Se propone mejorar el método asociando marcas a las *copias tentativas*.','timestamps'))),
+group(index[4][2],'Bloqueo en dos fases, esperas y detección distribuida',
+group('Protocolos de bloqueo','Cuándo se puede adquirir o liberar un recurso',
+card('Bloqueo inicial','43','La transacción pide *todos los recursos* al empezar. Puede necesitar varios intentos hasta obtenerlos simultáneamente.|Los retiene incluso cuando todavía no los usa. Disminuye la concurrencia y puede aparecer *inanición* si muchas transacciones mantienen recursos durante mucho tiempo.'),
+card('Bloqueo en dos fases · 2PL','44–46','Los recursos se bloquean según se necesitan. La *primera liberación* separa las fases. Desde ese momento no se pueden adquirir nuevos bloqueos.|Fase 1. Adquirir bloqueos.|Fase 2. Liberarlos. Sigue existiendo riesgo de bloqueo mutuo.|En el ejemplo, T bloquea B y A. U espera por B hasta que T libera sus recursos. Entonces U puede adquirir B y C.','locksteps'),
+card('2PL estricto','47–49','Con 2PL básico, una transacción puede liberar un objeto antes de confirmar. Si otra lo usa y la primera aborta, puede haber lecturas sucias o escrituras prematuras.|La versión estricta conserva los bloqueos hasta *confirmar o abortar*. Al confirmar, espera a guardar los cambios en memoria permanente antes de liberar.|Evita esas dos anomalías, pero prolonga la retención de recursos y sigue pudiendo producir bloqueos mutuos.'),
+card('Dos protocolos de dos fases','30–32, 44–48','La *confirmación* en dos fases coordina una decisión distribuida. Primero se vota y después se confirma o aborta.|El *bloqueo* en dos fases regula el acceso a los recursos. Primero se adquieren bloqueos y después se liberan.','Votación > Decisión|Adquisición > Liberación')),
+group('Lectura y escritura','Qué operaciones pueden compartir un recurso',
+card('Compatibilidad de bloqueos','50–51','El bloqueo de lectura es *compartido*. Varios lectores pueden coincidir si nadie tiene un bloqueo de escritura.|El bloqueo de escritura es *exclusivo*. No puede haber bloqueos de lectura ni de escritura de otras transacciones.|En 2PL estricto se conservan ambos tipos hasta confirmar o abortar. La tabla muestra solicitudes de otra transacción.','locks'),
+card('Ampliación de lectura a escritura','52','Se puede *ampliar* un bloqueo de lectura si la transacción es la única lectora. Si quedan otros lectores, espera a que liberen sus bloqueos.|Así se comparte la lectura mientras no se necesite escribir. En el protocolo estudiado no se rebaja un bloqueo de escritura a lectura porque se perdería la equivalencia serial.')),
+group('Bloqueo mutuo · Deadlock','Construcción y análisis del grafo de esperas',
+card('Cómo leer una flecha','53–55','T → U significa que T *espera* a que U libere un recurso. La flecha sale de quien espera y apunta a quien posee el bloqueo.|Un *ciclo* en el grafo real indica bloqueo mutuo. Hay que abortar transacciones hasta romper todos los ciclos.|Puede haber varias flechas desde una misma transacción. Si T, U y V leen a la vez y T quiere escribir, T espera tanto a U como a V.','waitGraph'),
+card('Prevención y evitación','56','Para prevenir basta con impedir una condición necesaria del bloqueo mutuo. Las cuatro son exclusión mutua, retener y esperar, no expropiación y espera circular.|Pedir los recursos en el *mismo orden* impide la espera circular, pero puede obligar a reservar antes de tiempo y a anticipar qué recursos harán falta.|La evitación requiere intercambiar demasiada información para tomar decisiones en un sistema distribuido.'),
+card('Mantener el grafo y detectar ciclos','57–59','El gestor de bloqueos actualiza el grafo de esperas.|setLock(T1, T2, R) añade T1 → T2 etiquetado con R. Al liberar R, unLock(T2, R) elimina las esperas que apuntaban a T2 por R.|Se buscan ciclos al insertar cada arco o periódicamente. En un DFS, reencontrar un nodo que sigue en la *pila activa* revela un ciclo.|Coste del recorrido O(∣V∣ + ∣E∣), con V vértices y E arcos.'),
+card('Coordinador y bloqueos fantasma','60–61','Un coordinador central reúne las esperas, detecta ciclos y decide qué transacciones abortar. Puede ser un cuello de botella y requiere sustitución si falla.|Sin reloj global y con retardos variables, puede combinar información de instantes distintos. El resultado es un *falso positivo*.|U libera el recurso que espera T y pide otro de V. Si la petición llega antes que el aviso de liberación, el coordinador conserva una espera que ya terminó.','phantom')),
+group('Caza de arcos · Edge chasing','Sigue las pruebas de un nodo a otro',
+card('Grafo local y pruebas','62–64','Cada nodo mantiene su *grafo local*. Su unión sería el grafo global, pero no se construye en un coordinador central.|Una *prueba* es un mensaje que representa un camino de esperas. Se envía al insertar un arco que podría cerrar un ciclo.|El coordinador de transacciones conoce si una transacción está activa o bloqueada. El gestor del objeto le comunica cuándo queda esperando y cuándo lo obtiene.'),
+card('1 · Iniciación','65','T pide O en N y lo posee U. Se añade T → U al grafo de N.|Si U no espera, el camino termina. Si espera otro objeto en N, se busca un ciclo *local*.|Si U espera en otro nodo, se envía la prueba T → U a ese nodo. Con bloqueos compartidos se envía a todos los nodos afectados.'),
+card('2 · Detección','66','El gestor examina la última transacción de la prueba. Si ya no está bloqueada, responde OK.|Si sigue esperando, *añade el arco* que lleva al poseedor del recurso. Si cierra un ciclo, comunica el bloqueo.|Si la nueva última transacción está activa, responde OK. Si está bloqueada, propaga el camino extendido. Si hay varios poseedores, sigue cada rama.'),
+card('3 · Resolución','67, 74','Detectado el bucle, se selecciona una *víctima* y se aborta. Su coordinador avisa a los nodos afectados para liberar recursos y eliminar los arcos correspondientes.|Abortar la más joven suele reducir el coste de deshacer trabajo. Abortar la más antigua puede favorecer a las cortas. También se puede elegir la de menor prioridad.'),
+card('Ejemplo · W → U → V → W','68–73','Hay tres nodos y cada uno conoce una espera diferente. Sigue el recorrido de la *prueba* desde X hasta Z.|Observa en qué momento existe el ciclo y en qué momento lo detecta un gestor.','chase')),
+card('Timeouts y leases','75–76','Se asigna un tiempo máximo de uso (*lease*) al recurso. Si vence, se puede liberar el recurso y abortar la transacción. La comprobación puede limitarse a recursos solicitados por otros.|Un plazo agotado no demuestra que exista un ciclo. Una operación lenta puede necesitar más tiempo. El lease puede *renovarse*.|Es difícil fijar el plazo adecuado, especialmente cuando el sistema está muy cargado.')),
+group(index[4][3],'Log, checkpoints y restauración después de un fallo',
+card('Gestor de recuperación','78','Cada nodo guarda el estado *confirmado* de sus recursos en un fichero de recuperación o log.|Ante un fallo o aborto, restaura un estado previo mediante *rollback*. También organiza el log y asegura su disponibilidad mediante almacenamiento estable.'),
+card('Log y checkpoint','79','El log conserva el *histórico* de los valores de los objetos y de las transacciones en el orden en que pasan a preparadas, confirmadas o abortadas.|Un *checkpoint* reúne los valores confirmados de todos los objetos. Se añade periódicamente para facilitar la recuperación.'),
+card('¿Qué se escribe al preparar?','80–81','Al prepararse para confirmar, cada nodo afectado guarda los valores de los objetos modificados y un registro de la transacción como *preparada*.|El registro incluye referencias a las posiciones de los objetos en el log. Al confirmar o abortar se añade un nuevo registro con el *estado final*.|Encontrar un valor escrito en el log no basta para considerarlo confirmado.','Valores modificados > Preparada y referencias > Confirmada o abortada'),
+card('Ejercicio · U aborta','81–82','El checkpoint contiene A = 100, B = 200 y C = 300. T cambia A y B y confirma. U modifica C y B, pero aborta.|Busca para cada objeto su *último valor confirmado*. ¿Hay que retroceder siempre hasta el checkpoint?','log5'),
+card('Recuperación tras un crash','83','Hay dos recorridos posibles. En ambos cuentan únicamente los cambios confirmados.|Hacia *delante*. Partir del último checkpoint y aplicar en orden las actualizaciones de las transacciones confirmadas.|Hacia *atrás*. Recorrer el log desde el final. Para cada objeto, conservar el primer valor confirmado encontrado. Parar cuando se hayan recuperado todos.','recover5'),
+card('Entradas incompletas','84','En el procedimiento de recuperación de la diapositiva, si una transacción quedó *preparada* sin decisión final registrada, se añade al final del log una entrada que la marca como *abortada*.'))]
+const topics=[lessons,topic2,topic3,topic4,topic5]
+const root={t:'Sistemas Distribuidos',kids:titles.map((t,i)=>({t,kids:topics[i]}))}
 const $=s=>document.querySelector(s),main=$('main'),dlg=$('dialog'),q=$('input'),res=$('#results')
 let path=[]
 const at=p=>p.reduce((a,i)=>a.kids[i],root)
@@ -714,10 +742,11 @@ function transactionDiagram(host,kind){
      const list=i?['R2(Y)','R1(X)','W2(Y)','R2(X)','W1(X)','W1(Y)']:['R1(X)','W1(X)','R2(Y)','W2(Y)','W1(Y)','R2(X)']
      return '<div class="tx-strip">'+list.map(x=>'<code class="'+(x[1]==='1'?'first':'second')+'">'+x+'</code>').join(' → ')+'</div><details><summary>Comprobar el orden</summary>'+table(['Recurso','Conflicto','Orden'],[['X',i?'R2 antes de W1':'W1 antes de R2',i?'T2 → T1':'T1 → T2'],['Y','R2 y W2 antes de W1','T2 → T1']])+'<p>'+(i?'Serializable. En ambos recursos T2 precede a T1.':'No serializable. X e Y exigen órdenes opuestos.')+'</p></details>'
    })
- }else if(kind==='tree5'){
-   choices(['Todas confirman','Aborta T1','Aborta la raíz'],i=>{
+ }else if(kind==='tree5'||kind==='structure5'){
+   const structure=kind==='structure5'
+   choices(structure?['Raíz','Hijas de T','Hijas de T1']:['Todas confirman','Aborta T1','Aborta la raíz'],i=>{
     const nodes=[[225,32,'T'],[125,110,'T1'],[330,110,'T2'],[48,188,'T11'],[125,188,'T12'],[202,188,'T13'],[290,188,'T21'],[370,188,'T22']]
-    return '<svg viewBox="0 0 450 222" role="img" aria-label="Árbol de transacciones anidadas">'+nodes.slice(1).map(([x,y],j)=>{let [a,b]=nodes[j<2?0:j<5?1:2];return '<path d="M'+a+' '+b+'L'+x+' '+y+'" stroke="#84b3ce" stroke-width="2"/>'}).join('')+nodes.map(([x,y,t])=>{let abort=i===2||i===1&&t.startsWith('T1');return '<circle cx="'+x+'" cy="'+y+'" r="27" fill="'+(abort?'#93472d':'#16587b')+'"/><text x="'+x+'" y="'+(y+5)+'" fill="white">'+t+'</text>'}).join('')+'</svg><p>'+['Cuando confirma T, las confirmaciones provisionales pasan a definitivas.','Se abortan T1 y sus tres hijas. T y la rama T2 aún pueden confirmar.','El aborto de T alcanza a todo el árbol.'][i]+'</p>'
+    return '<svg viewBox="0 0 450 222" role="img" aria-label="Árbol de transacciones anidadas">'+nodes.slice(1).map(([x,y],j)=>{let [a,b]=nodes[j<2?0:j<5?1:2];return '<path d="M'+a+' '+b+'L'+x+' '+y+'" stroke="#84b3ce" stroke-width="2"/>'}).join('')+nodes.map(([x,y,t],j)=>{let abort=structure?[[0],[1,2],[3,4,5]][i].includes(j):i===2||i===1&&t.startsWith('T1');return '<circle cx="'+x+'" cy="'+y+'" r="27" fill="'+(abort?'#93472d':'#16587b')+'"/><text x="'+x+'" y="'+(y+5)+'" fill="white">'+t+'</text>'}).join('')+'</svg><p>'+(structure?['T es la transacción de alto nivel.','T1 y T2 dependen directamente de T.','T11, T12 y T13 pueden ejecutarse en paralelo si no interfieren.']:['Cuando confirma T, las confirmaciones provisionales pasan a definitivas.','Se abortan T1 y sus tres hijas. T y la rama T2 aún pueden confirmar.','El aborto de T alcanza a todo el árbol.'])[i]+'</p>'
    })
  }else if(kind==='vote5'){
    const votes=[true,true,true,false]
@@ -727,9 +756,62 @@ function transactionDiagram(host,kind){
     host.querySelector('p').textContent=votes.every(Boolean)?'Commit → los cuatro nodos confirman.':'Abort → al menos un voto negativo. Todos abortan.'
    }
    votes.forEach((_,i)=>btn(host.querySelector('.row'),'',()=>{votes[i]=!votes[i];update()},'pill'));update()
+ }else if(kind==='validate5'){
+   const fields=document.createElement('div')
+   fields.className='row tx-options'
+   host.append(fields)
+   const values=['TS(T)','ReadTS(X)','WriteTS(X)'].map((name,i)=>{
+     const label=document.createElement('label')
+     label.textContent=name+' '
+     const select=document.createElement('select')
+     for(let j=i===0?1:0;j<=3;j++)select.add(new Option(j,j))
+     select.value=[2,3,1][i]
+     label.append(select);fields.append(label);return select
+   })
+   const out=document.createElement('div')
+   out.setAttribute('aria-live','polite');host.append(out)
+   function validate(){
+     const [t,r,w]=values.map(s=>Number(s.value))
+     out.innerHTML=table(['Solicitud','¿Se acepta?','Resultado'],[
+       ['Leer',w>t?'No':'Sí',w>t?'Abortar T':'ReadTS = '+Math.max(r,t)],
+       ['Escribir',Math.max(w,r)>t?'No':'Sí',Math.max(w,r)>t?'Abortar T':'WriteTS = '+t]
+     ])+'<p>Las dos solicitudes se evalúan por separado sobre las mismas marcas iniciales.</p>'
+   }
+   fields.onchange=validate
+   validate()
  }else if(kind==='timestamps'){
    const seq=['W1','W2','R2','W3','R2']
    steps4(host,['Ambas marcas empiezan a cero.','T1 escribe con marca 1.','T2 escribe con marca 2.','T2 lee. WriteTS = 2 no supera su marca.','T3 puede escribir. Las dos marcas previas son menores que 3.','T2 no puede leer. WriteTS = 3 supera a 2. Se inicia el aborto en cascada.'],i=>table(['Operación','ReadTS','WriteTS','Decisión'],[['Inicio',0,0,'—'],...seq.slice(0,i).map((op,j)=>[op+'(X)',j<2?0:2,[1,2,2,3,3][j],j===4?'Abortar':'Válida'])]))
+ }else if(kind==='locksteps'){
+   const states=[['B','—','T lee y modifica B.'],['A, B','—','T adquiere A. U pide B y debe esperar.'],['—','—','T cierra y libera A y B.'],['—','B','U puede acceder a B.'],['—','B, C','U adquiere C.'],['—','—','U cierra y libera B y C.']]
+   steps4(host,states.map(s=>s[2]),i=>table(['Transacción','Recursos bloqueados'],[['T',states[i][0]],['U',states[i][1]]]))
+ }else if(['waitGraph','phantom','chase'].includes(kind)){
+   function graph(names,edges,labels=[]){
+     const pts=[[75,160],[225,36],[375,160]]
+     let svg='<svg viewBox="0 0 450 210" role="img" aria-label="'+edges.map(([a,b])=>names[a]+' espera a '+names[b]).join('. ')+'">'
+     for(const [a,b] of edges){
+       const [x,y]=pts[a],[u,v]=pts[b],angle=Math.atan2(v-y,u-x),len=Math.hypot(u-x,v-y)-30
+       svg+='<g transform="translate('+x+' '+y+') rotate('+(angle*180/Math.PI)+')"><path d="M29 0H'+len+'m-12 -6l12 6 -12 6" fill="none" stroke="#ba641a" stroke-width="3"/></g>'
+       if(labels[a])svg+='<text x="'+((x+u)/2+(a===0?-38:a===1?38:0))+'" y="'+((y+v)/2+(a===2?27:-9))+'">'+labels[a]+'</text>'
+     }
+     return svg+pts.map(([x,y],j)=>'<circle cx="'+x+'" cy="'+y+'" r="27" fill="#16587b"/><text x="'+x+'" y="'+(y+6)+'" fill="white">'+names[j]+'</text>').join('')+'</svg>'
+   }
+   const cycle=[[0,1],[1,2],[2,0]]
+   if(kind==='waitGraph'){
+     host.innerHTML=graph('UTV',[[1,0],[1,2]])+'<p>T quiere escribir. Espera a que U y V dejen de leer.</p>'
+   }else if(kind==='phantom'){
+     choices(['Coordinador','Estado real'],i=>graph('TUV',i?cycle.slice(1):cycle)+'<p>'+(i?'U ya liberó el recurso. Queda U → V → T, sin ciclo.':'Todavía aparece T → U. La nueva espera U → V completa un ciclo aparente con V → T.')+'</p>')
+   }else{
+     const labels=['V pide C a W en Z. W no espera.','U pide B a V en Y. La prueba llega a Z y termina en W, que sigue activa.','W pide A a U en X. El ciclo ya existe. X envía la prueba W → U a Y.','Y añade U → V por el objeto B y reenvía la prueba a Z.','Z añade V → W por C. W se repite y Z detecta el ciclo.']
+     steps4(host,labels,i=>graph('WUV',[cycle.slice(2),cycle.slice(1),cycle,cycle,cycle][i],['A · X','B · Y','C · Z'])+'<div class="tx-strip">Prueba · '+['—','U → V → W','W → U','W → U → V','W → U → V → W'][i]+'</div>')
+   }
+ }else if(kind==='log5'||kind==='recover5'){
+   const log=[['P0','Checkpoint','100, 200, 300'],['P1','T · A','80'],['P2','T · B','220'],['P3','T preparada','P1 y P2'],['P4','T confirmada','P3'],['P5','U · C','278'],['P6','U · B','242'],['P7','U preparada','P5 y P6'],['Final','U abortada','—']]
+   if(kind==='log5'){
+     steps4(host,['Partimos del checkpoint en el orden A, B y C.','T prepara sus cambios. Los valores todavía son provisionales.','T confirma. Ahora A = 80, B = 220 y C = 300.','U prepara C = 278 y B = 242. ¿Qué valores sobrevivirán si aborta?','U aborta. B vuelve a 220 (P2) y C a 300 (P0). A conserva 80.'],i=>table(['Posición','Registro','Contenido'],log.slice(0,[1,4,5,8,9][i])))
+   }else{
+     choices(['Hacia delante','Hacia atrás'],i=>table(['Paso','Acción','A · B · C'],i?[[1,'Descartar U','— · — · —'],[2,'Tomar B y A de T','80 · 220 · —'],[3,'Recuperar C de P0','80 · 220 · 300']]:[[1,'Partir de P0','100 · 200 · 300'],[2,'Aplicar T','80 · 220 · 300'],[3,'Omitir U','80 · 220 · 300']]))
+   }
  }
 }
 function detail(p){
