@@ -15,6 +15,7 @@ dialog{border:1px solid #84b3ce;width:min(650px,95vw);max-height:90dvh;padding:c
 @media(max-width:760px){main{display:flex;flex-direction:column;gap:15px;min-height:0;padding:4px 0}section,.hub{width:94%;gap:15px}.hub{order:-1;padding:13px}.hub svg{display:none}header input{width:100%}nav{gap:5px}.flow{flex-wrap:wrap;font-size:12px;padding:7px}.card{padding:10px 15px}#lines{display:none}}
 .matrix{width:100%;border-collapse:collapse;font-size:14px;table-layout:fixed;overflow-wrap:anywhere}.matrix th,.matrix td{border:2px solid white;padding:8px;background:#edf5fa}.matrix th{background:#c8d9e6}.matrix caption{font-weight:bold;margin:10px}
 #scheme svg{width:100%;text-anchor:middle;fill:#16587b;font:600 16px Segoe UI,sans-serif}
+pre{background:#2f4156;color:#f5eedd;padding:16px;border-radius:12px;overflow:auto;font:14px/1.6 Consolas,monospace}.bytes{display:flex;gap:4px}.bytes b{background:#c8d9e6;flex:1;padding:12px;text-align:center;border-radius:6px}.bytes .msb{background:#16587b;color:white}article{overflow-wrap:anywhere}
 </style>
 <header><button onclick="go([])">◈　Sistemas Distribuidos</button><input id="query" type="search" placeholder="Buscar en los cinco temas…" aria-label="Buscar conceptos"></header>
 <nav></nav><div id="results"></div><main></main><footer><span id="hint"></span><button class="pill" onclick="go([])">⌂　Vista general</button></footer>
@@ -98,7 +99,32 @@ group('Web y recursos','HTTP, URL y páginas dinámicas',
 card('World Wide Web','39–42','El navegador y el servidor se comunican mediante *HTTP* siguiendo el modelo cliente/servidor.|El hipertexto enlaza documentos y recursos. El servidor web da acceso a documentos HTML con cabeceras, párrafos, enlaces, tablas e imágenes.'),
 card('Anatomía de una URL','40–41','Una URL identifica un *recurso* en la web. Su estructura es scheme:[//authority]path[?query][#fragment].|El esquema suele indicar un protocolo como http, https, ftp o mailto. La autoridad puede incluir usuario y un host con puerto opcional. El host puede ser un nombre, IPv4 o IPv6. Se desaconsejan contraseñas en la URL.|El final del path puede contener argumentos. Query pasa cadenas separadas por &amp; a un programa. Fragment identifica una sección del documento.'),
 card('Páginas dinámicas','43','El usuario completa un formulario en el *cliente*. El navegador envía los datos mediante HTTP para que los procese el *servidor* con CGI, servlets o JSP.|El código descargado, como JavaScript o TypeScript, puede validar los datos antes del envío para evitar intercambios innecesarios.'))),
-...index[1].slice(1).map(t=>({t,pending:true}))]
+group(index[1][1],'Sockets, datagramas y flujos de entrada y salida',
+card('Socket','45–47','Abstracción parecida a un *fichero* que ofrece el sistema operativo para comunicar procesos distribuidos.|Estandariza la interfaz del transporte con primitivas homogéneas de paso de mensajes. Se introdujo en Berkeley UNIX.|Cada socket se vincula a un *puerto* y a un *protocolo*, aquí UDP o TCP.','Proceso 1 > Socket > Internet > Socket > Proceso 2'),
+card('InetAddress','48','Representa direcciones IPv4 o IPv6. Distingue las conversiones entre un *nombre* y una *dirección*.|getByName(host) obtiene un InetAddress por nombre. getByAddress(addr) lo construye desde los bytes de la IP.|getAddress() devuelve la IP en bytes. getHostName() devuelve el nombre de host.|getLocalHost() obtiene la dirección del equipo local.'),
+group('UDP','DatagramSocket y DatagramPacket',
+card('Socket de datagramas','49–50','UDP envía *datagramas* pequeños sin garantía de entrega. La diapositiva usa mensajes de menos de 8 KB.|DatagramSocket() toma un puerto libre. DatagramSocket(port) usa el indicado. Si está ocupado puede producirse SocketException.|connect(address, port) restringe la comunicación a ese destino. Puede producirse PortUnreachableException. close() cierra el socket.'),
+card('Envío, recepción y timeout','50','send(p) envía sin bloquear según el modelo de la diapositiva. receive(p) es *bloqueante*.|setSoTimeout(timeout) limita en *milisegundos* la espera de recepción. Al agotarse el plazo se eleva InterruptedIOException.'),
+card('DatagramPacket','51','El paquete reúne los datos y la información del *destino*.|Para recibir, DatagramPacket(buf, length) reserva el uso de un buffer con esa longitud.|Para enviar, DatagramPacket(buf, length, address, port) añade dirección y puerto.|setData y setLength fijan datos y longitud. getData devuelve los bytes y getAddress indica el origen o destino.'),
+card('Ejemplo UDP · Eco','52–53','El cliente usa un puerto libre, convierte el mensaje en bytes, resuelve el host y envía al puerto *6789*. Espera la respuesta hasta cinco segundos.|El servidor recibe en bucle y devuelve los datos con la longitud recibida. Toma la dirección y el puerto del *remitente* del propio datagrama.','udp')),
+group('TCP','Escucha, aceptación y comunicación',
+card('Transporte fiable','54','TCP establece una *conexión* previa. Utiliza numeración, acuses y temporizadores. Tras varios intentos sin éxito devuelve error o eleva una excepción.|El protocolo fragmenta los datos para su transmisión.|Si se llena el buffer de recepción, el emisor se *bloquea* hasta que el receptor consume datos y libera espacio.'),
+card('ServerSocket y accept','55–56','ServerSocket(port) escucha peticiones de conexión. El parámetro opcional *backlog* limita la cola de peticiones pendientes.|*accept()* espera una petición y devuelve un nuevo socket de servicio para comunicarse con ese cliente. Se puede crear un hilo para atenderlo.|El gestor de seguridad puede restringir las IP y los puertos entrantes.','Cola de peticiones > accept() > Socket de servicio'),
+card('Socket de servicio','57','Socket(address, port) o Socket(host, port) crea un socket y conecta con el servidor. Cada extremo usa su propio socket.|getInputStream() obtiene el flujo de *entrada*.|getOutputStream() obtiene el de *salida*.'),
+card('Ejemplo TCP · Un hilo por conexión','58–60','El servidor escucha en el puerto *7896*. En cada vuelta del bucle acepta una conexión y crea un hilo Connection.|El hilo obtiene DataInputStream y DataOutputStream, lee con readUTF() y devuelve «OK» seguido del mensaje con writeUTF().|El cliente conecta, escribe el mensaje y lee la respuesta.','tcp')),
+card('Comparar UDP y TCP','49–60','En los ejemplos, UDP coloca el destino en el *datagrama*. TCP establece primero la *conexión* y después utiliza flujos.','transport')),
+group(index[1][2],'Representación externa, objetos Java, XML y JSON',
+card('Orden de los bytes','62','Las máquinas pueden representar de forma diferente enteros, booleanos, caracteres, cadenas y números reales.|Big-endian. El byte más significativo va *primero*.|Little-endian. El más significativo va *último*.|La diapositiva contrasta ASCII de un byte por carácter con una representación Unicode de dos bytes por carácter.','endian'),
+card('Marshalling','63','El empaquetado convierte los datos a un *formato canónico* que todos entienden, también llamado representación externa de datos.|El emisor convierte, comprime y envía. El receptor descomprime y transforma a su *representación local*.','Emisor · formato local / Conversión y compresión ↓ / Transmisión ↓ / Descompresión y conversión / Receptor · formato local'),
+group('Serialización en Java','Qué se guarda, en qué orden y cómo se lee',
+card('Serializable','63–64','Interfaz *sin métodos* que señala la capacidad de convertir un objeto en una secuencia de bytes para enviarlo o guardarlo.|Los tipos básicos son serializables. Los objetos referenciados también deben serlo.|Se excluyen campos *static*, que pertenecen a la clase, y *transient*. La diapositiva muestra valores cero en la recepción.|Las referencias a recursos locales como ficheros o sockets impiden serializar esos recursos.'),
+card('Orden de serialización','65–66','Primero se escriben nombre de clase, versión e identificador del objeto (*handle*).|Después se registra el número de campos de instancia, sus tipos y nombres, y a continuación sus valores.|Se serializan también los objetos referenciados. Si ya están en la secuencia, solo se escribe su identificador.|En el ejemplo, el objeto P tiene el identificador h0 y referencia un objeto R con identificador h1.','Clase, versión y handle / Número, tipos y nombres de campos / Valores y referencias'),
+card('Flujos de objetos','67','ObjectOutputStream usa *writeObject* para enviar un objeto por el flujo.|ObjectInputStream usa *readObject* para recuperarlo.|Ambas clases ofrecen operaciones para datos básicos.')),
+group('Intercambio de texto','Estructura, validación y presentación',
+card('XML','68–70','La serialización Java limita el intercambio a aplicaciones Java. XML y JSON estructuran texto para mejorar la *interoperabilidad*.|XML (eXtensible Markup Language), definido por el W3C, permite estructurar documentos y definir campos nuevos. Es legible y *extensible*, aunque poco eficiente para transmitir.|Lo emplean SOAP, WSDL, WS-BPEL y WS-CDL. Entre sus editores están Emacs, Oxygen XML, Code Browser y Notepad++.'),
+card('XML, DTD y CSS','70–72','El documento XML puede indicar la versión. En el ejemplo PARTS agrupa un título y piezas con artículo, fabricante, modelo y coste.|La DTD define la *estructura* para validarla. En parts.dtd el título es opcional y pueden aparecer varias piezas.|La hoja CSS controla la *presentación*, como tipografía, tamaños y colores.','xml'),
+card('JSON','73–74','JavaScript Object Notation es un formato de texto *ligero*, legible y adecuado para intercambios pequeños. Admite análisis sintáctico.|Un objeto reúne pares nombre-valor entre *llaves*. Los valores pueden ser cadenas, números, objetos, arrays, booleanos o null.|Un array encierra elementos separados por comas entre *corchetes*. En el ejemplo employees contiene tres objetos.','json'))),
+...index[1].slice(3).map(t=>({t,pending:true}))]
 const root={t:'Sistemas Distribuidos',kids:titles.map((t,i)=>({t,kids:i===0?lessons:i===1?topic2:index[i].map(t=>({t,pending:true}))}))}
 const $=s=>document.querySelector(s),main=$('main'),dlg=$('dialog'),q=$('input'),res=$('#results')
 let path=[]
@@ -167,6 +193,47 @@ function illustrate(host,kind){
  [50,153].map(y=>line('M267 100Q312 100 347 '+y,gold,true)+screen(387,y,.85)+label(311,y+4,'m′',gold)).join('')+label(386,206,'Suscriptores'),224)
  }
 }
+const examples={
+udp:`// Cliente
+aSocket.send(request);
+aSocket.setSoTimeout(5000);
+aSocket.receive(reply);
+
+// Servidor
+aSocket.receive(request);
+DatagramPacket reply = new DatagramPacket(
+  request.getData(), request.getLength(),
+  request.getAddress(), request.getPort());
+aSocket.send(reply);`,
+tcp:`// Servidor
+clientSocket = listenSocket.accept();
+c = new Connection(clientSocket);
+
+// Hilo Connection
+data = in.readUTF();
+out.writeUTF("OK" + data);
+
+// Cliente
+out.writeUTF(args[0]);
+data = in.readUTF();`,
+xml:`<PART>
+  <ITEM>Motherboard</ITEM>
+  <MANUFACTURER>ASUS</MANUFACTURER>
+  <MODEL>P3B-F</MODEL>
+  <COST>123.00</COST>
+</PART>`,
+json:`{"employees":[
+  {"firstName":"John", "lastName":"Doe"},
+  {"firstName":"Anna", "lastName":"Smith"},
+  {"firstName":"Peter", "lastName":"Jones"}
+]}`}
+function bytes(host){
+ let big=true
+ function render(){
+ host.innerHTML='<div class="bytes">'+(big?[3,2,1,0]:[0,1,2,3]).map(i=>'<b class="'+(i===3?'msb':'')+'">B'+i+'</b>').join('')+'</div><p aria-live="polite">'+(big?'Big-endian':'Little-endian')+' · B3 es el byte más significativo.</p>'
+ btn(host,'Cambiar a '+(big?'little-endian':'big-endian'),()=>{big=!big;render();host.querySelector('button').focus()},'pill')
+ }render()
+}
 function communication(host,kind){
  if(kind==='sendMatrix'){
  host.innerHTML='<table class="matrix"><caption>¿Cuándo retorna send?</caption><tr><th></th><th>Bloqueante</th><th>No bloqueante</th></tr><tr><th>Síncrono</th><td>Al llegar el ACK</td><td>Al iniciar la copia. ACK posterior</td></tr><tr><th>Asíncrono</th><td>Al terminar la copia local</td><td>Al iniciar la copia. Sin ACK</td></tr></table>'
@@ -193,7 +260,10 @@ function detail(p){
  const parts=c.text.replace(/\*([^*]+)\*/g,'<strong>$1</strong>').split('|')
  article.innerHTML='<small>Tema '+(p[0]+1)+' · '+parent.t+' · '+pageLabel(c.pg)+'</small><h2>'+c.t+'</h2><div id="answer"><p>'+parts[0]+'</p>'+(parts.length>1?'<ul>'+parts.slice(1).map(x=>'<li>'+x+'</li>').join('')+'</ul>':'')+'<div id="scheme"></div></div><div>'+keys.map(k=>'<span class="tag">'+k+'</span>').join('')+'</div><div class="row" id="actions"></div><div class="row" id="pager"></div>'
  const scheme=$('#scheme')
- if(['R','RR','RRA','sendMatrix'].includes(c.flow))communication(scheme,c.flow)
+ if(Object.hasOwn(examples,c.flow)){const pre=document.createElement('pre');pre.textContent=examples[c.flow];scheme.append(pre)}
+ else if(c.flow==='endian')bytes(scheme)
+ else if(c.flow==='transport')scheme.innerHTML='<table class="matrix"><tr><th></th><th>UDP</th><th>TCP</th></tr><tr><th>Unidad</th><td>Datagrama</td><td>Flujo</td></tr><tr><th>Entrega</th><td>No fiable</td><td>Fiable</td></tr><tr><th>Servidor</th><td>DatagramSocket</td><td>ServerSocket y Socket</td></tr><tr><th>Operaciones</th><td>send y receive</td><td>writeUTF y readUTF en el ejemplo</td></tr></table>'
+ else if(['R','RR','RRA','sendMatrix'].includes(c.flow))communication(scheme,c.flow)
  else if(['network','copies','layers','events','broker'].includes(c.flow))illustrate(scheme,c.flow)
  else if(c.flow)scheme.innerHTML=c.flow.split('|').map(f=>{let stack=f.includes(' / ');return '<div class="flow '+(stack?'stack':'')+'"><b>'+f.split(stack?' / ':' > ').join(stack?'</b><b>':'</b> → <b>')+'</b></div>'}).join('')
  const toggle=btn($('#actions'),'Ocultar para repasar',()=>{let a=$('#answer');a.hidden=!a.hidden;toggle.textContent=a.hidden?'Mostrar respuesta':'Ocultar para repasar'},'pill')
