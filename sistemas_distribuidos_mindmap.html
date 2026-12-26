@@ -24,6 +24,7 @@ code{font:600 .96em Consolas,'Courier New',monospace;color:#16587b}
 #pager .recall{background:#16587b;color:white;border-color:#16587b;font-weight:600}
 #pager .recall:hover{background:#2f4156}
 @media(max-width:470px){#pager button{font-size:12px;padding:7px 5px}#pager{gap:3px}}
+.model{padding:5px;width:100%;border-radius:8px;overflow-wrap:anywhere}.model[aria-pressed=true]{background:#16587b;color:white}
 </style>
 <header><button onclick="go([])">◈　Sistemas Distribuidos</button><input id="query" type="search" placeholder="Buscar en los cinco temas…" aria-label="Buscar conceptos"></header>
 <nav></nav><div id="results"></div><main></main><footer><span id="hint"></span><button class="pill" onclick="go([])">⌂　Vista general</button></footer>
@@ -153,7 +154,27 @@ card('Código móvil en formularios','91–92','El servidor envía código que s
 card('Agentes móviles','93–94','Programas que se desplazan por la red para completar una tarea, como buscar información o notificar eventos.|Conservan su *estado*, deciden el destino de forma *autónoma* y pueden replicarse para trabajar en paralelo.|Sustituir invocaciones remotas por locales evita grandes transferencias de datos.|El acceso a recursos locales puede amenazar al nodo. Restringirlo demasiado puede impedir que el agente cumpla su función.','agent'),
 card('Interfaz descargable','95','El servidor ofrece una interfaz de servicio *dinámica*. El cliente descarga el software de interfaz del repositorio del servidor y lo utiliza para comunicarse con él.|No necesita software de interfaz preinstalado y puede adaptarse a cambios del servidor. Sigue ejecutando código ajeno.','Repositorio del servidor > Descarga > Interacción'),
 card('Barreras de seguridad','92–96','Los ficheros de políticas de seguridad limitan el acceso a *recursos locales*, como ficheros, sockets y permisos de red.|Las máquinas virtuales y los contenedores del sistema operativo permiten ejecutar el código en *dominios restringidos*. Ejemplos de contenedores citados en clase son LXC y OpenVZ.'))]
-const root={t:'Sistemas Distribuidos',kids:titles.map((t,i)=>({t,kids:i===0?lessons:i===1?topic2:index[i].map(t=>({t,pending:true}))}))}
+const topic3=[
+group(index[2][0],'RPC, RMI y lenguajes de definición de interfaces',
+card('RPC y RMI','3–4','Los dos modelos amplían mecanismos de programación para invocaciones remotas.|RPC (Remote Procedure Call) extiende la llamada a un *procedimiento*.|RMI (Remote Method Invocation) extiende la invocación de un *método* de un objeto.','Aplicaciones / RMI · RPC · Eventos / Protocolo petición-respuesta / Empaquetado / Sistema operativo local'),
+card('Papel del middleware','4–5','Ofrece transparencia frente al sistema operativo local. El programador no necesita conocer la *ubicación* del objeto o procedimiento.|Homogeneiza la *representación* de los datos en la red.|Usa un lenguaje de definición de interfaces (IDL) para estandarizar la interfaz de procedimientos o métodos.'),
+card('Contrato IDL','6','Un IDL declara los *métodos* o procedimientos de la interfaz y los tipos o clases que necesitan.|Al no haber *memoria compartida*, no se usan variables compartidas en la interfaz. Para leer o cambiar una variable de otro nodo se invocan GET o SET.|Los parámetros pueden ser de entrada, salida o entrada y salida. Pasar una estructura por referencia obligaría al servidor a pedir al cliente que manipulase su contenido.'),
+card('Ejemplos de IDL','7','La interfaz describe cómo interactúan las partes.|CORBA. Estándar del OMG independiente del *lenguaje*, con sintaxis similar a C++.|SUN XDR. IDL para RPC en C.|Java RMI. Define interfaces de objetos remotos en Java.|WSDL. Describe la interacción cliente-servidor en *servicios web* mediante RPC.'),
+group('CORBA','Representación y ejemplo de interfaz',
+card('CORBA CDR','7–8','CORBA significa Common Object Request Broker Architecture. CDR (Common Data Representation) define una *representación común*.|Contempla 15 tipos primitivos, como short, unsigned short y long, y tipos estructurados como secuencias, cadenas, arrays, estructuras, enumeraciones y uniones.|El compilador *idlj* genera las funciones Java de marshalling y unmarshalling.'),
+card('Ejemplo · Persona.idl','9','Person agrupa nombre, lugar y año. PersonList declara las operaciones disponibles.|El atributo de solo lectura listname implica una operación get_listname.|En getPerson, el nombre entra como *in* y la persona se devuelve como *out*.','person'))),
+group(index[2][1],'Identidad, semántica y transparencia',
+card('Ventajas del modelo','11–12','Los objetos actúan como componentes que se relacionan invocando métodos. También pueden pasarse como parámetros a un objeto remoto.|*Reutilización* mediante interfaces, clases abstractas, herencia y polimorfismo. Java añade recolección automática de basura.|*Encapsulación* y ocultación de la información.|El middleware resuelve la heterogeneidad de implementaciones en distintos lenguajes.'),
+card('Identidad, interfaz y estado','12–13','Cada objeto remoto necesita una *identificación* y una interfaz conocida por los demás mediante IDL.|El estado se representa en el nodo donde se ubica el objeto. Las diapositivas mencionan propuestas experimentales que distribuían ese estado.','IP > Puerto > Fecha > ID local'),
+card('Creación de objetos remotos','13–14','Al crearse, un objeto pertenece al contexto del *proceso* que lo crea. Una invocación remota puede provocar la creación de un nuevo objeto en otra máquina.','objects'),
+group('Semántica de invocación','¿Se reenvía la petición? ¿Puede repetirse la operación?',
+card('Maybe','15','La operación se ejecuta una vez o ninguna. Ante un fallo *no se reintenta*.|Puede perderse la petición o la respuesta, o fallar el servidor antes o después de ejecutar.|Si llega respuesta hay éxito. Si no llega, se devuelve un error o excepción y el cliente desconoce si se realizó el servicio.'),
+card('At-least-once','16','Se usa un *timeout* para reenviar la petición hasta obtener respuesta o agotar los intentos. En ese caso se devuelve error o excepción.|Si la respuesta se pierde o el servidor falla antes de enviarla, la operación puede *repetirse*.|No sirve para operaciones no idempotentes.'),
+card('At-most-once','17–18','La operación se ejecuta una vez o ninguna. Se usan números de *secuencia* y un *log* de respuestas.|Al expirar el plazo se reenvía la petición. Si el servidor detecta un duplicado, devuelve la respuesta guardada sin repetir la operación.|Permite operaciones no idempotentes. Si se agotan los intentos, hay error o excepción. Java RMI y CORBA usan esta semántica.'),
+card('Comparar las tres semánticas','15–18','Supón que el servidor ya ejecutó la operación y la primera *respuesta se pierde*. Cambia de modelo para ver qué hace cada extremo.','semantics')),
+card('Límites de la transparencia','19','Idealmente una invocación remota se parecería a una local. En la práctica hay tres diferencias.|En Java los objetos remotos implementan la interfaz *Remote*.|Se accede a ellos mediante *proxies* locales que se crean de forma distinta a los objetos locales convencionales.|Hay que tratar excepciones derivadas de fallos de *red*.')),
+...index[2].slice(2).map(t=>({t,pending:true}))]
+const root={t:'Sistemas Distribuidos',kids:titles.map((t,i)=>({t,kids:i===0?lessons:i===1?topic2:i===2?topic3:index[i].map(t=>({t,pending:true}))}))}
 const $=s=>document.querySelector(s),main=$('main'),dlg=$('dialog'),q=$('input'),res=$('#results')
 let path=[]
 const at=p=>p.reduce((a,i)=>a.kids[i],root)
@@ -170,7 +191,7 @@ function draw(p){
  a.kids.forEach((c,i)=>{
  let sub=!p.length?index[i].slice(0,2).join(' · '):c.sub||''
  let label=!p.length?'Tema '+(i+1):c.kids||c.pending?'Sección '+[...p,i].map(n=>n+1).join('.'):pageLabel(c.pg)
- btn(sides[+(i>=Math.ceil(a.kids.length/2))],'<i>'+(c.pending?'·':c.kids?'↗':'＋')+'</i><small>'+label+'</small><b>'+c.t+'</b><span>'+sub+'</span>',()=>openNode([...p,i]),'card'+(!p.length&&i<2?' ready':''))
+ btn(sides[+(i>=Math.ceil(a.kids.length/2))],'<i>'+(c.pending?'·':c.kids?'↗':'＋')+'</i><small>'+label+'</small><b>'+c.t+'</b><span>'+sub+'</span>',()=>openNode([...p,i]),'card'+(!p.length&&i<3?' ready':''))
  })
  $('#hint').textContent=a.kids[0].pending?'Desarrollo pendiente':p.length?'':'Elige un tema para ver sus apartados.'
  formatAPI(main)
@@ -260,7 +281,38 @@ function groupDiagram(host,kind){
  btn(host,step===captions.length-1?'Reiniciar':'Siguiente paso →',()=>{step=(step+1)%captions.length;paint();host.querySelector('button').focus()},'pill')
  }paint()
 }
+function remoteDiagram(host,kind){
+ if(kind==='semantics'){
+ const cases=[
+ ['Maybe','No','No','El cliente no reintenta. Recibe un error y no sabe si el servicio se ejecutó.'],
+ ['At-least-once','Sí','No','El cliente reenvía la petición. El servidor puede volver a ejecutar la operación.'],
+ ['At-most-once','Sí','Sí','El cliente reenvía la petición con el mismo número. El servidor recupera del log la respuesta anterior.']]
+ host.innerHTML='<table class="matrix"><caption>Selecciona una semántica</caption><thead><tr><th>Modelo</th><th>Reenvío</th><th>N.º de secuencia</th></tr></thead><tbody></tbody></table><p aria-live="polite"></p>'
+ const body=host.querySelector('tbody')
+ cases.forEach(([name,retry,seq,result])=>{
+ const row=body.insertRow(),button=btn(row.insertCell(),name,()=>{
+ for(const b of body.querySelectorAll('button'))b.setAttribute('aria-pressed',b===button)
+ host.querySelector('p').textContent=result
+ },'model')
+ row.insertCell().textContent=retry;row.insertCell().textContent=seq
+ })
+ body.querySelector('button').click()
+ }else if(kind==='objects'){
+ host.innerHTML='<svg viewBox="0 0 460 185" role="img" aria-label="El objeto 1 invoca al objeto 2 en el proceso remoto, que crea otro objeto"><g fill="#e2eff7" stroke="#84b3ce" stroke-dasharray="6 4"><rect x="4" y="6" width="128" height="173" rx="22"/><rect x="265" y="6" width="190" height="173" rx="22"/></g><text x="68" y="32">Proceso</text><text x="360" y="32">Proceso remoto</text><path d="M92 75H335m-9 -6l9 6 -9 6M360 96v28m-6 -8l6 8 6 -8" fill="none" stroke="#16587b" stroke-width="2"/><text x="202" y="65">Invocación</text><text x="311" y="115">Crea</text><g fill="#16587b"><circle cx="68" cy="75" r="24"/><circle cx="360" cy="75" r="24"/></g><text x="68" y="81" fill="white">1</text><text x="360" y="81" fill="white">2</text><ellipse cx="360" cy="148" rx="76" ry="20" fill="#f5eedd" stroke="#ba641a"/><text x="360" y="154">Objeto nuevo</text></svg>'
+ }
+}
 const examples={
+person:`struct Person {
+  string name;
+  string place;
+  short year;
+};
+interface PersonList {
+  readonly attribute string listname;
+  void addPerson(in Person p);
+  void getPerson(in string name, out Person p);
+  long number();
+};`,
 multiJava:`// Cliente
 MulticastSocket socket = new MulticastSocket(4446);
 InetAddress address = InetAddress.getByName("224.2.2.3");
@@ -332,7 +384,7 @@ function communication(host,kind){
  plot(false)
 }
 function formatAPI(root){
- const pattern=/\b(?:DataInputStream|DataOutputStream|DatagramPacket|DatagramSocket|InetAddress|InterruptedIOException|MulticastSocket|ObjectInputStream|ObjectOutputStream|PortUnreachableException|ServerSocket|SocketException|Socket|Serializable|Connection|Msend|Receive|Send|accept|close|connect|getAddress|getByAddress|getByName|getData|getHostName|getInputStream|getLocalHost|getOutputStream|joinGroup|leaveGroup|readObject|readUTF|receive|send|setData|setLength|setSoTimeout|setTimeToLive|writeObject|writeUTF|MPI_\w+)\b(?:\([^()]*\))?/g
+ const pattern=/\b(?:Remote|PersonList|Person|getPerson|addPerson|get_listname|idlj|DataInputStream|DataOutputStream|DatagramPacket|DatagramSocket|InetAddress|InterruptedIOException|MulticastSocket|ObjectInputStream|ObjectOutputStream|PortUnreachableException|ServerSocket|SocketException|Socket|Serializable|Connection|Msend|Receive|Send|accept|close|connect|getAddress|getByAddress|getByName|getData|getHostName|getInputStream|getLocalHost|getOutputStream|joinGroup|leaveGroup|readObject|readUTF|receive|send|setData|setLength|setSoTimeout|setTimeToLive|writeObject|writeUTF|MPI_\w+)\b(?:\([^()]*\))?/g
  const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT)
  const nodes=[]
  while(walker.nextNode())nodes.push(walker.currentNode)
@@ -355,7 +407,8 @@ function detail(p){
  const parts=c.text.replace(/\*([^*]+)\*/g,'<strong>$1</strong>').split('|')
  article.innerHTML='<small>Tema '+(p[0]+1)+' · '+parent.t+' · '+pageLabel(c.pg)+'</small><h2>'+c.t+'</h2><div id="answer"><p>'+parts[0]+'</p>'+(parts.length>1?'<ul>'+parts.slice(1).map(x=>'<li>'+x+'</li>').join('')+'</ul>':'')+'<div id="scheme"></div></div><div>'+keys.map(k=>'<span class="tag">'+k+'</span>').join('')+'</div><div class="row" id="pager"></div>'
  const scheme=$('#scheme')
- if(['order','agent','multicast'].includes(c.flow))groupDiagram(scheme,c.flow)
+ if(['semantics','objects'].includes(c.flow))remoteDiagram(scheme,c.flow)
+ else if(['order','agent','multicast'].includes(c.flow))groupDiagram(scheme,c.flow)
  else if(Object.hasOwn(examples,c.flow)){const pre=document.createElement('pre');pre.textContent=examples[c.flow];scheme.append(pre)}
  else if(c.flow==='endian')bytes(scheme)
  else if(c.flow==='transport')scheme.innerHTML='<table class="matrix"><tr><th></th><th>UDP</th><th>TCP</th></tr><tr><th>Unidad</th><td>Datagrama</td><td>Flujo</td></tr><tr><th>Entrega</th><td>No fiable</td><td>Fiable</td></tr><tr><th>Servidor</th><td>DatagramSocket</td><td>ServerSocket y Socket</td></tr><tr><th>Operaciones</th><td>send y receive</td><td>writeUTF y readUTF en el ejemplo</td></tr></table>'
@@ -369,7 +422,7 @@ function detail(p){
    answer.hidden=!answer.hidden
    toggle.textContent=answer.hidden?'Mostrar':'Ocultar'
  },'pill recall')
- pager.insertBefore(toggle,pager.lastElementChild.previousElementSibling)
+ pager.insertBefore(toggle,pager.children[1])
  formatAPI(article)
  dlg.showModal();dlg.scrollTop=0
 }
