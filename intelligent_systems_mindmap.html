@@ -173,7 +173,9 @@ dialog{width:min(810px,96vw);padding:clamp(16px,3vw,32px)}article small{display:
 article h2,article summary,article strong{color:var(--link)}article p{margin:12px 0}
 summary{cursor:pointer;font-weight:650;padding:9px 0}details{border-top:1px solid var(--line);margin:14px 0}
 .playbox{background:var(--tint);padding:15px;border-radius:14px;margin:17px 0}
-.playbox svg{width:100%;max-height:230px;display:block;fill:currentColor;text-anchor:middle;font:bold 16px Georgia}
+.diagram{width:100%;display:block;fill:currentColor;text-anchor:middle;font:16px "Segoe UI",sans-serif}
+.diagram .node-label{font-size:14px;font-weight:700}
+.playbox .diagram{max-height:230px;font:bold 16px Georgia}
 article button{padding:7px 12px;border-radius:10px;border:1px solid var(--line);background:var(--surface);font-size:14px}
 article button.primary,article button.primary:hover{background:#3d634d;color:#fff}article button:disabled{opacity:.42;cursor:default}
 .tools{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:10px 0}.tools output{margin-left:auto;font:13px Consolas,monospace}
@@ -246,8 +248,8 @@ function demo(label,...frames){return {label,frames}}
 function steps(label,...s){
  return demo(label,...s.map((_,i)=>'<ol class="ideas">'+s.slice(0,i+1).map((v,j)=>'<li class="'+(j===i?'rule':'')+'">'+v+'</li>').join('')+'</ol>'))
 }
-function svg(body,h=210){return '<svg viewBox="0 0 480 '+h+'">'+body+'</svg>'}
-function dot(x,y,t,on=false){return '<circle cx="'+x+'" cy="'+y+'" r="20" fill="'+(on?'#f4c783':'#3d634d')+'"/><text x="'+x+'" y="'+(y+5)+'" style="fill:'+(on?'#272928':'white')+'">'+t+'</text>'}
+function svg(body,h=210){return '<svg class="diagram" viewBox="0 0 480 '+h+'">'+body+'</svg>'}
+function dot(x,y,t,on=false){return '<circle cx="'+x+'" cy="'+y+'" r="20" fill="'+(on?'#f4c783':'#3d634d')+'"/><text class="node-label" x="'+x+'" y="'+y+'" dominant-baseline="central" style="fill:'+(on?'#272928':'white')+'">'+t+'</text>'}
 function line(x,y,a,b){return '<path d="M'+x+' '+y+' L'+a+' '+b+'" stroke="currentColor" opacity=".55" stroke-width="2"/>'}
 function puzzle(){
  return demo('Slide the tiles',...['123456_78','1234567_8','12345678_'].map((s,i)=>{
