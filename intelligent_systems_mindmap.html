@@ -1,0 +1,795 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Intelligent Systems · Algorithm notebook</title>
+<script>
+(()=>{
+ const root=document.documentElement
+ const key='map-theme-intelligent_systems_mindmap'
+ let dark=false
+ try{dark=localStorage.getItem(key)==='dark'}catch{}
+ root.classList.toggle('dark',dark)
+ document.addEventListener('DOMContentLoaded',()=>{
+   const button=document.getElementById('appearance')
+   function update(){
+     const label=dark?'Light mode':'Dark mode'
+     button.title=label
+     button.setAttribute('aria-label',label)
+     button.querySelector('span').textContent=label
+   }
+   button.addEventListener('click',()=>{
+     dark=!dark
+     root.classList.toggle('dark',dark)
+     try{localStorage.setItem(key,dark?'dark':'light')}catch{}
+     update()
+   })
+   update()
+ })
+})()
+</script>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#272928;font:16px/1.5 "Segoe UI",sans-serif;background:#f3ecda linear-gradient(#85a68b24 1px,transparent 1px) 0 0/24px 24px}body:before{content:"";position:fixed;inset:0;background:linear-gradient(90deg,#85a68b24 1px,transparent 1px) 0 0/24px 24px;z-index:-1}
+button,input{font:inherit;color:inherit}button{border:none;background:none;cursor:pointer;text-align:left}button:hover{color:#3d634d}button:focus-visible,input:focus-visible{outline:3px solid #d79347}header,nav,.row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header{background:#272928;color:white;padding:15px 4vw}header button{color:white;font-weight:700;font-size:18px}header button:hover{color:#d2dacb}input{margin-left:auto;border:1px solid #85a68b;background:#fff;color:#272928;padding:8px 15px;border-radius:20px;width:min(315px,100%)}
+nav{margin:16px 4vw;font-size:14px;color:#45677b}nav button,.pill{background:white;border:1px solid #b5cddb;padding:6px 13px;border-radius:20px}
+.hub{background:#3d634d;color:white;padding:29px 18px;text-align:center;border-radius:36px 16px;box-shadow:6px 7px #d2dacb}
+h1,h2{font-family:Georgia,serif;line-height:1.13;margin:13px 0;letter-spacing:-.7px;text-wrap:balance}h1{font-size:clamp(23px,2.4vw,36px)}h2{font-size:31px;color:#3d634d}small{font:700 11px/1.5 Consolas,monospace;letter-spacing:1px;text-transform:uppercase;color:#466d84}.hub small{color:#d9ecf6}.hub svg{display:block;margin:auto;width:126px}
+.card{background:#fff;border:1px solid #85a68b;border-left:5px solid #85a68b;border-radius:14px 21px 14px 19px;padding:15px 17px;box-shadow:3px 4px #d2dacb78;transition:.15s}
+.card:hover,.pill:hover,nav button:hover{background:#eef7ff;border-color:#3d634d;transform:translateY(-2px)}.card b{display:block;font-size:clamp(16px,1.35vw,20px);line-height:1.24;margin:6px 0}.card span{font-size:13px;color:#486172;display:block}.card.ready{border-left-color:#3d634d}.card i{float:right;font-style:normal;color:#3d634d}
+dialog{border:1px solid #85a68b;width:min(650px,95vw);max-height:90dvh;padding:clamp(19px,4vw,36px);border-radius:22px;color:inherit;background:#fff;box-shadow:0 12px 50px #19344a38}dialog::backdrop{background:#19344a70;backdrop-filter:blur(3px)}#close{float:right;font-size:22px;padding:0 10px;background:#e6f0f7;border-radius:50%}strong{background:linear-gradient(transparent 54%,#bce3f6 54%);color:#124f73}li{margin:8px 0}li::marker{color:#3d634d}ul{padding-left:22px}.tag{display:inline-block;background:#f5eedd;padding:4px 11px;border-radius:14px;margin:4px 5px 0 0;font-size:14px;font-weight:600}.row{margin-top:20px;justify-content:space-between}.result{display:block;width:100%;border-bottom:1px solid #d2dacb;padding:12px}#results{width:min(800px,92vw);margin:auto;background:white}button:disabled{opacity:.4;cursor:default}
+.flow{margin:18px 0;background:#f3f8fb;border-radius:14px;padding:14px;display:flex;align-items:center;justify-content:center;gap:8px;text-align:center;color:#3d634d;font-size:14px}.flow b{padding:9px;border-radius:9px;background:#d2dacb;flex:1}.flow b:nth-of-type(2){background:#f5eedd}.stack{flex-direction:column;align-items:stretch}.stack b{flex:auto}
+@media(max-width:760px){header input{width:100%}.flow{flex-wrap:wrap;font-size:12px;padding:7px}}
+.matrix{width:100%;border-collapse:collapse;font-size:14px;table-layout:fixed;overflow-wrap:anywhere}.matrix th,.matrix td{border:2px solid white;padding:8px;background:#edf5fa}.matrix th{background:#d2dacb}.matrix caption{font-weight:bold;margin:10px}
+#scheme svg{width:100%;text-anchor:middle;fill:#3d634d;font:600 16px Segoe UI,sans-serif}
+pre{background:#272928;color:#f5eedd;padding:16px;border-radius:12px;overflow:auto;font:14px/1.6 Consolas,monospace}.bytes{display:flex;gap:4px}.bytes b{background:#d2dacb;flex:1;padding:12px;text-align:center;border-radius:6px}.bytes .msb{background:#3d634d;color:white}article{overflow-wrap:anywhere}
+.delivery{display:grid;grid-template-columns:20px repeat(5,1fr);gap:5px;align-items:center;margin:14px 0}.delivery span{text-align:center;border-radius:10px;padding:8px 0}.first,.pill[aria-pressed=true]{background:#3d634d;color:white}.second{background:#f5eedd}
+code{font:600 .96em Consolas,'Courier New',monospace;color:#3d634d}
+#pager{display:grid;grid-template-columns:1fr auto 1fr;gap:6px}
+#pager button{justify-self:start;white-space:nowrap}
+#pager button:last-child{justify-self:end}
+#pager .recall{background:#3d634d;color:white;border-color:#3d634d;font-weight:600}
+#pager .recall:hover{background:#272928}
+@media(max-width:470px){#pager button{font-size:12px;padding:7px 5px}#pager{gap:3px}}
+.model.pill{width:auto;padding:6px 10px}.model{padding:5px;width:100%;border-radius:8px;overflow-wrap:anywhere}.model[aria-pressed=true]{background:#3d634d;color:white}
+#scheme details{padding:10px;border-bottom:1px solid #d2dacb}summary{cursor:pointer;color:#3d634d;font-weight:600}select{font:inherit;padding:5px 12px;border:1px solid #85a68b;border-radius:10px;color:#3d634d}#scheme .row{margin-bottom:14px}
+#appearance{background:transparent;display:inline-flex;align-items:center;justify-content:center;flex:none;gap:8px;min-height:40px;padding:7px 14px;border:1px solid currentColor;border-radius:22px;color:inherit;font:600 14px "Segoe UI",sans-serif}
+#appearance:hover{background:#ffffff14}
+#appearance svg{height:20px;width:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+#appearance .sun,html.dark #appearance .moon{display:none}
+html.dark #appearance .sun{display:block}
+@media(max-width:540px){#appearance{padding:9px}#appearance span{display:none}}
+html.dark{color-scheme:dark;scrollbar-color:var(--rim) var(--base);background:var(--base)}
+html.dark ::selection{background:var(--accent);color:var(--base)}
+@media(max-width:760px){header input{order:3}#appearance{margin-left:auto}}
+@media(max-width:380px){header button:first-child{font-size:15px}}
+html.dark{--base:#101613;--paper:#1d2923;--raise:#273a30;--rim:#486453;--accent:#92c8e5;--text:#c5d5de;--muted:#9bb5c7;--sand:#342d25;--gold:#e4b987}
+.dark body{background-color:var(--base);color:var(--text);background-image:linear-gradient(#85a68b0c 1px,transparent 1px)}
+.dark input::placeholder{color:var(--muted)}
+.dark body:before{background-image:linear-gradient(90deg,#85a68b0c 1px,transparent 1px)}
+.dark header{background:#101f2e;color:var(--text);border-bottom:1px solid #203546}
+.dark :is(header button,button,input,dialog){color:inherit}
+.dark :is(nav,small,.card span,input::placeholder){color:var(--muted)}
+.dark :is(input,nav button,.pill,.card,#results,select,dialog){background:var(--paper);border-color:var(--rim);color:var(--text);box-shadow:none}
+.dark .card{border-left-color:#4c7996}
+.dark .card.ready{background:#142736;border-left-color:#c49c71}
+.dark .hub{background:#103148;box-shadow:5px 6px #09151f;border:1px solid #29516a;color:#c2dbe8}
+.dark :is(h2,code,.card i,.hub small,summary,button:hover){color:var(--accent)}
+.dark #lines path{stroke:#699bb6}
+.dark :is(.card:hover,nav button:hover,.pill:hover,.result:hover,#close){background:var(--raise);color:var(--accent);border-color:var(--accent)}
+.dark dialog::backdrop{background:#010609b8}
+.dark dialog{box-shadow:0 12px 50px #0006}
+.dark strong{color:#abd8ee;background:linear-gradient(transparent 55%,#234559 55%)}
+.dark :is(.tag,.second,.flow b:nth-of-type(2)){background:var(--sand);color:var(--gold)}
+.dark :is(.result,.matrix td,.matrix th,#scheme details){border-color:var(--rim)}
+.dark :is(.matrix td,.flow,pre){background:#0b1722;color:var(--text)}
+.dark :is(.matrix th,.flow b,.bytes b){background:var(--raise);color:var(--text)}
+.dark :is(.bytes .msb,.model[aria-pressed=true],.pill[aria-pressed=true],.first,#pager .recall){background:#23536e;color:#d0e4ef;border-color:#457898}
+.dark #scheme svg{fill:var(--accent);background:#0c1822!important}
+.dark #scheme svg text{fill:#bdd7e5}
+.dark #scheme svg text[fill=white]{fill:#e2eef3}
+.dark #scheme svg text[fill="#ba641a"]{fill:var(--gold)}
+.dark #scheme svg :is([fill="#d2dacb"],[fill="#e0edf5"],[fill="#e2eff7"],[fill="#fff"]){fill:#213e53}
+.dark #scheme svg [fill="#f5eedd"]{fill:#413124}
+.dark #scheme svg [fill="#85a68b"]{fill:#122837}
+.dark #scheme svg [stroke="#3d634d"],.dark #scheme svg [stroke="#567c8d"]{stroke:#72aac9}
+.dark #scheme svg [stroke="#ba641a"]{stroke:#d69e68}
+.dark #scheme svg marker path{fill:#91bad0}
+.dark #scheme svg [stroke="#d2dacb"]{stroke:#324556}
+.tx-options{justify-content:flex-start;gap:8px}.tx-options button{min-width:44px;min-height:40px}.tx-strip{display:flex;align-items:center;gap:4px;flex-wrap:wrap;margin:15px 0}.tx-strip code{padding:5px;border-radius:8px}.tx-strip .first{color:#fff}.tx-strip .second{color:#744622}.dark .tx-strip .second{color:var(--gold)}#scheme details table{margin-top:12px}
+#scheme svg.net-figure{display:block;background:#f3f8fb;border-radius:16px;margin:12px auto;max-width:510px}
+.dark #scheme .net-figure marker[id="net-gold"] path{fill:var(--gold)}
+.dark #scheme .net-figure [fill="#567c8d"]{fill:#92c8e5}
+.dark #scheme svg.net-figure rect[fill="#fff"]{fill:#1d2923}
+.dark #scheme svg.net-figure rect[fill="#3d634d"]{fill:#74aac9}
+.dark #scheme svg.net-figure path[stroke="#3d634d"]{stroke:#89bddb}
+/* Navegación y lienzo */
+:root{--surface:#fff;--line:#d2dacb;--tint:#e6efdf;--link:#3d634d;--panel-width:266px}
+html.dark{--surface:#1d2923;--line:#415749;--tint:#2c4436;--link:#acd7b1}
+body{height:100dvh;display:flex;flex-direction:column;overflow:hidden}
+header{padding:12px 20px;gap:14px}
+#menu{display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:#ffffff12;border:1px solid #ffffff36}
+#menu:hover{background:#ffffff24}
+.brand{font-size:18px;font-weight:700}
+#layout{position:relative;display:flex;flex:1;min-height:0}
+#sidebar{width:var(--panel-width);flex:none;overflow:auto;background:var(--surface);border-right:1px solid var(--line);padding:22px 14px;scrollbar-width:thin}
+#sidebar[hidden],#shade[hidden]{display:none}
+#sidebar>small{display:block;margin:0 10px 14px}
+#sidebar button{width:100%;display:flex;align-items:baseline;gap:10px;border-radius:10px;padding:12px 10px;font-size:14px;font-weight:600;line-height:1.35}
+#sidebar button+button{margin-top:4px}
+#sidebar button span{font:600 13px Consolas,monospace;color:var(--link)}
+#sidebar button:hover,#sidebar button.chosen{background:var(--tint);color:var(--link)}
+#sidebar .sub{padding:9px 5px 9px 12px;font-weight:400;font-size:13px;border-left:2px solid var(--line);border-radius:0 8px 8px 0;margin-left:17px;width:calc(100% - 17px)}
+#sidebar .sub.chosen{border-color:var(--link)}
+#sidebar .sub span{font-size:11px}
+#sidebar .sidehelp{font-size:13px;border-top:1px solid var(--line);padding:18px 8px;margin:20px 4px;color:var(--link)}
+#workspace{min-width:0;flex:1;position:relative;display:flex;flex-direction:column}
+nav{flex-wrap:nowrap;overflow-x:auto;margin:0;padding:12px 16px;flex:none;scrollbar-width:none;gap:6px;white-space:nowrap;min-height:60px}
+nav button{flex:none;font-size:13px}
+nav button[aria-current]{background:var(--tint);color:var(--link)}
+main{flex:1;min-height:0;position:relative;isolation:isolate;overflow:hidden;touch-action:none;cursor:grab;user-select:none;outline-offset:-4px}
+main.moving,main.moving button{cursor:grabbing}
+#world{position:absolute;transform-origin:0 0;left:0;top:0;width:0;height:0}
+#lines{display:block;position:absolute;overflow:visible;left:0;top:0;width:1px;height:1px;pointer-events:none}
+#world .card,#world .hub{position:absolute;left:0;top:0;width:286px;transition:background-color .2s,border-color .2s,box-shadow .2s,filter .25s}
+#world .hub{padding:22px 14px;width:256px}
+#world .hub h1{font-size:29px}
+#world .card{padding:13px 15px}
+#world .card b{font-size:17px;line-height:1.24}
+#world .card span{line-height:1.35}
+#world .card:hover,#world .card:focus-visible{border-color:var(--link);box-shadow:0 4px 14px #3d634d22}
+#world .card[aria-expanded=true]{background:var(--tint);border-color:#718860}
+#world .context:not(:hover):not(:focus-visible){filter:opacity(.55)}
+#world .card.active{outline:2px solid var(--link);outline-offset:3px}
+#world .card i{font-style:normal;font-size:17px;line-height:1}
+#zoom{display:flex;align-items:center;gap:2px;margin:10px 16px 16px auto;padding:3px;background:var(--surface);border:1px solid var(--line);border-radius:24px;box-shadow:0 3px 12px #16304712}
+#zoom button{font-size:20px;padding:0 10px;height:36px;border-radius:18px;text-align:center;min-width:36px}
+#zoom button:hover{background:var(--tint)}
+#zoom #fit{font-size:13px;font-weight:600}
+#scale{font:13px Consolas,monospace;min-width:48px;text-align:center}
+#results{position:absolute;top:0;right:12px;z-index:5;max-height:90%;overflow:auto;width:min(560px,calc(100% - 24px));border-radius:15px;box-shadow:0 10px 40px #08172340}
+#results:empty{display:none}
+#results:not(:empty){border:1px solid var(--line);padding:10px}
+#results button:hover{background:var(--tint)}
+@media(max-width:900px){
+ #sidebar{position:absolute;inset:0 auto 0 0;z-index:9;width:min(300px,85vw)}
+ #shade{position:absolute;inset:0;background:#030d1866;z-index:8}
+}
+@media(min-width:901px){#shade{display:none}}
+@media(max-width:760px){
+ header{padding:8px 12px;gap:8px}.brand{font-size:15px}header input{padding:6px 12px}
+ #world .hub{padding:10px}#world .hub h1{font-size:22px;margin:4px}#world .hub svg{display:none}
+ nav{padding:8px;min-height:48px}#zoom{margin:5px auto 10px}
+}
+main.narrow #world .card{padding:9px 12px}
+main.narrow #world .card b{font-size:16px;margin:2px 0}
+main.narrow #world .card span{display:none}
+main.narrow #world .hub svg{display:none}
+@media(prefers-reduced-motion:no-preference){dialog[open]{animation:appear .18s ease-out}@keyframes appear{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}}
+header,.dark header{background:#203b30;color:#fff9e8}.brand,#world b{font-family:Georgia,serif}
+html.dark{--text:#e2ebde;--accent:#afd9b9;--muted:#bad0c0;--paper:#1d2923;--base:#101613;--raise:#293e31}
+html:not(.dark) body{background:#f3ecda radial-gradient(#8a704136 1px,transparent 1px) 0 0/19px 19px}
+body:before{display:none}#sidebar{background:var(--surface)}.dark #world .hub,#world .hub{background:#3d634d;color:#fff7de;outline:1px solid #efdeb0;outline-offset:-7px}
+#world .hub :is(small,h1){color:#fff7de}#world .card.ready{background:var(--surface);border-left-color:#bd784a}
+#world .card{border-radius:5px 20px 5px 5px}#world .card i,nav,small,.card span{color:var(--link)}
+#world .card:hover,.dark nav button:hover{background:var(--tint)}#world .card b{font-size:19px}
+dialog{width:min(810px,96vw);padding:clamp(16px,3vw,32px)}article small{display:block;padding-right:36px}
+article h2,article summary,article strong{color:var(--link)}article p{margin:12px 0}
+summary{cursor:pointer;font-weight:650;padding:9px 0}details{border-top:1px solid var(--line);margin:14px 0}
+.playbox{background:var(--tint);padding:15px;border-radius:14px;margin:17px 0}
+.playbox svg{width:100%;max-height:230px;display:block;fill:currentColor;text-anchor:middle;font:bold 16px Georgia}
+article button{padding:7px 12px;border-radius:10px;border:1px solid var(--line);background:var(--surface);font-size:14px}
+article button.primary,article button.primary:hover{background:#3d634d;color:#fff}article button:disabled{opacity:.42;cursor:default}
+.tools{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:10px 0}.tools output{margin-left:auto;font:13px Consolas,monospace}
+.notes{display:flex;justify-content:space-between;margin-top:22px}
+.cells{display:flex;gap:4px;flex-wrap:wrap;margin:10px 0}.cells span{background:var(--surface);min-width:28px;padding:5px;text-align:center;border-radius:6px;font:600 14px/1.5 Consolas,monospace}
+.cells .hot,mark{color:#302416;background:#f4c783;border-radius:4px}
+table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:5px;text-align:center;border-bottom:1px solid var(--line)}th{background:var(--tint)}.scroll{overflow:auto}
+pre,.dark pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#182a22;color:#e5efdf}
+#frame{min-height:110px}.rule{margin:9px 0;border-left:3px solid #c7804a;padding:6px 12px;background:var(--surface)}
+@media(max-width:600px){article button{padding:6px 8px}article h2{font-size:25px}.playbox{padding:9px}td,th{padding:3px;font-size:12px}}
+</style>
+<header><button type="button" id="menu" aria-label="Toggle syllabus" aria-controls="sidebar" title="Syllabus"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M2 4H18M2 10H18M2 16H18"/></svg></button><span class="brand">Intelligent Systems</span><input id="query" type="search" placeholder="Find an algorithm or problem…" aria-label="Search"><button id="appearance" type="button">
+<svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>
+<svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 13A9 9 0 0 1 11 3a8 8 0 0 0 10 10Z"/></svg>
+<span></span></button></header>
+<div id="layout">
+<aside id="sidebar" aria-label="Syllabus"></aside><div id="shade" hidden></div>
+<div id="workspace">
+<nav aria-label="Breadcrumbs"></nav>
+<div id="results" aria-label="Results"></div>
+<main aria-label="Map of Intelligent Systems">
+ <div id="world"><svg id="lines" aria-hidden="true"></svg>
+ <div class="hub"><svg viewBox="0 0 140 70" aria-hidden="true"><g stroke="#f3ecda" stroke-width="2" fill="none" stroke-linecap="round"><path d="M55 3v8m15-8v8m15-8v8M55 59v8m15-8v8m15-8v8M31 22h9m-9 13h9m-9 13h9m60-26h9m-9 13h9m-9 13h9"/><rect x="40" y="11" width="60" height="48" rx="8"/><path d="M52 24L70 20 88 35 70 50 52 24M52 46L70 20M52 46L70 50M52 46L70 35 88 35M52 24L70 35" opacity=".65"/></g><g fill="#f3ecda"><circle cx="52" cy="24" r="4"/><circle cx="52" cy="46" r="4"/><circle cx="70" cy="20" r="4"/><circle cx="70" cy="35" r="4"/><circle cx="70" cy="50" r="4"/><circle cx="88" cy="35" r="5" fill="#f4c783"/></g></svg><small>Field notes · 03</small><h1>Intelligent Systems</h1><small>10 units</small></div>
+ </div>
+</main>
+<div id="zoom" role="group" aria-label="Zoom"><button id="minus" aria-label="Zoom out">−</button><output id="scale"></output><button id="plus" aria-label="Zoom in">+</button><button id="fit" title="Fit branch">Fit</button></div>
+</div></div>
+<dialog><button id="close" aria-label="Close">×</button><article></article></dialog>
+
+<script>
+const pseudo={"4.21": "function Minimax-Decision(state)\n  v ← Max-Value(state)\n  return an action maximizing Min-Value(Result(state,a))\nfunction Max-Value(state)\n  if Terminal-Test(state) then return Utility(state)\n  v ← −∞\n  for a in Actions(state)\n    v ← max(v, Min-Value(Result(state,a)))\n  return v\nfunction Min-Value(state)\n  if Terminal-Test(state) then return Utility(state)\n  v ← +∞\n  for a in Actions(state)\n    v ← min(v, Max-Value(Result(state,a)))\n  return v", "2.41": "function Tree-Search( )\n  open ← CreateNode(Initial-State)\n  while open ≠ ∅ do\n    node ← Extract(open)\n    if TestGoal(node.STATE) then\n      return RecoverPath(node)\n    successors ← Expand(node)\n    for each successor in successors do\n      Insert(successor, open)\n  return failure", "2.42": "function Expand(node)\n  successors ← ∅\n  for each action in PossibleActions(node.STATE) do\n    newState ← ApplyAction(node.STATE,action)\n    newNode ← CreateNode(newState)\n    newNode.PARENT ← node\n    newNode.ACTION ← action\n    newNode.DEPTH ← node.DEPTH +1\n    newNode.COST ← node.COST + Cost(node, action)\n    successors ← successors ∪ newNode\n  return successors", "2.43": "function RecoverPath(node)\n  path ← [∅]\n  while node.STATE ≠ Initial-State do\n    path ← path ∪ node.ACTION\n    node ← node.PARENT\n  return path", "2.47": "function Graph-Search( )\n  open ← CreateNode(Initial-State)\n  explored ← ∅\n  while open ≠ ∅ do\n    node ← Extract(open)\n    if node.STATE ∉ explored then\n      if TestGoal(node.STATE) then\n        return RecoverPath(node)\n      successors ← Expand(node)\n      for each successor in successors do\n        Insert(successor, open)\n      Insert(node.STATE, explored)\n  return failure", "2.55": "function Breadth-First-Search\n  open ← new FIFO-Queue(CreateNode(Initial-State))\n  explored ← ∅\n  while open ≠ ∅ do\n    node ← Extract(open)\n    if node.STATE ∉ explored then\n      if TestGoal(node.STATE) then\n        return RecoverPath(node)\n      successors ← Expand(node)\n      for each successor in successors do\n        Insert(successor, open)\n      Insert(node.STATE, explored)\n  return failure", "2.60": "function Uniform-Cost-Search\n  open ← new Priority-Queue(CreateNode(Initial-State))\n  explored ← ∅\n  while open ≠ ∅ do\n    node ← Extract(open)\n    if node.STATE ∉ explored then\n      if TestGoal(node.STATE) then\n        return RecoverPath(node)\n      successors ← Expand(node)\n      for each successor in successors do\n        Insert(successor, open)\n      Insert(node.STATE, explored)\n  return failure", "2.65": "function Depth-First-Search\n  open ← new LIFO-Queue(CreateNode(Initial-State))\n  explored ← ∅\n  while open ≠ ∅ do\n    node ← Extract(open)\n    if node.STATE ∉ explored then\n      if TestGoal(node.STATE) then\n        return RecoverPath(node)\n      successors ← Expand(node)\n      for each successor in successors do\n        Insert(successor, open)\n      Insert(node.STATE, explored)\n  return failure", "2.70": "function Depth-Limited-Search(limit)\n  return Recursive-DLS(CreateNode(INITIAL-STATE),limit)\n\nfunction Recursive-DLS(node,limit)\n  if GoalTest(node.STATE) then return RecoverPath(node)\n  else if limit = 0 then return cutoff\n  cutoff occurred ← false\n  successors ← Expand(node)\n  for each successor in successors do\n    result ← Recursive-DLS(successor, limit-1)\n    if result = cutoff then cutoff occurred ← true\n    else if result ≠ failure then return result\n  if cutoff occurred then return cutoff else return failure", "2.71": "function Iterative-Deepening-Search\n  for depth=0 to ∞ do\n    result ← Depth-Limited-Search(depth)\n    if result ≠ cutoff then return result", "3.44": "function A*-Graph-Search\n  open ← CreateNode(Initial-State)\n  explored ← ∅\n  while open ≠ ∅ do\n    node ← Extract(open)\n    if node.STATE ∉ explored or node.PATH-COST < BestCost(node.STATE, explored) then\n      if TestGoal(node.STATE) then\n        return RecoverPath(node)\n      successors ← Expand(node)\n      for each successor in successors do\n        Insert(successor, open)\n      Update(explored, node.STATE, node.PATH-COST)\n  return failure", "4.33": "function Alpha-Beta-Search(state)\n  v ← Max-Value(state,−∞, +∞)\n  return the action in Actions(state) with value v\nfunction Max-Value(state, α, β)\n  if Terminal-Test(state) then return Utility(state)\n  v ← −∞\n  for each a in Actions(state) do\n    v ← Max(v, Min-Value(Result(state,a), α, β))\n    α ← Max(α,v)\n    if α ≥ β then return v\n  return v\nfunction Min-Value(state, α, β)\n  if Terminal-Test(state) then return Utility(state)\n  v ←∞\n  for each a in Actions(state) do\n    v ← Min(v, Max-Value(Result(state,a), α, β))\n    β ← Min(β,v)\n    if α ≥ β then return v\n  return v", "5.36": "function PolicyIteration(MDP< S ∪ F, A, T , R, γ >, ϵ)\n  π ′ ← RandomInit(S)\n  repeat\n    π ← π′\n    U ← PolicyEvaluation(MDP, π, ϵ)\n    π ′ ← PolicyImprovement(MDP, U)\n  until π = π ′\n  return π ′", "7.14": "function HillClimbing(initialSolution)\n  currentSolution ← initialSolution\n  currentScore ← Evaluate(currentSolution)\n  improves ← True\n  while improves = True do\n    improves ← False\n    neighbours ← GenerateNeighbours(currentSolution)\n    for each neighbour in neighbours do\n      score ← Evaluate(neighbour)\n      if score > currentScore then\n        currentSolution ← neighbour\n        currentScore ← score\n        improves ← True\n  return currentSolution", "7.28": "function StochasticHillClimbing(initialSolution, q, MaxIters)\n  currentSolution ← initialSolution\n  bestSolution ← currentSolution\n  bestScore ← Evaluate(bestSolution)\n  for iter ← 1 to maxIters do\n    neighbours ← GenerateNeighbours(currentSolution)\n    if Random(0, 1) ≤ q then\n      currentSolution ← Best(neighbours)\n    else\n      currentSolution ← RandomChoice(neighbours)\n    currentScore ← Evaluate(currentSolution)\n    if currentScore > bestScore then\n      bestSolution ← currentSolution\n      bestScore ← currentScore\n  return bestSolution", "7.32": "function RandomizedLocalSearch( )\n  x ← GenerateRandomConfiguration( )\n  solution ← HillClimbing(x)\n  iter ← 1\n  while iter < MaxIters do\n    x ← GenerateRandomConfiguration( )\n    x ′ ← HillClimbing(x)\n    if f (x ′ ) > f (solution) then\n      solution ← x ′\n    iter ← iter + 1\n  return solution", "7.47": "function VariableNeighbourhoodSearch(initialSolution, maxNeighbourhood)\n  x ← initialSolution\n  bestSolution ← x\n  while the stopping condition is not satisfied do\n    k ←1\n    while k ≤ maxNeighbourhood do\n      x ′ ← BestNeighbour(x, Nk )\n      if f (x ′ ) > f (x) then\n        x ← x′\n        if f (x) > f (bestSolution) then\n          bestSolution ← x\n        k ←1\n      else\n        k ←k +1\n  return bestSolution", "7.51": "function SimulatedAnnealing(initialSolution, T0 , Tmin , α, L)\n  x ← initialSolution\n  bestSolution ← x\n  T ← T0\n  while T ≥ Tmin and the budget is not exhausted do\n    for i ← 1 to L do\n      Generate a random x ′ ∈ N (x)\n      ∆ ← f (x ′ ) − f (x)\n      if ∆ ≤ 0 or Random(0, 1) < exp(−∆/T ) then\n        x ← x′\n        if f (x) < f (bestSolution) then\n          bestSolution ← x\n    T ← αT\n  return bestSolution", "10.23": "ConstructTree(T , C , A)\n  1. Create one ROOT node for the tree.\n  2. If all the examples/cases/instances in T belong to the same class value Ci , then return the node ROOT with label Ci .\n  3. If A = ∅, then return the node ROOT with label Ci , where Ci is the majority class in T .\n  4. Asel ← the attribute within the set A which BEST classifies T .\n  5. Label ROOT with Asel .\n  6. For each value vi ∈ Asel do\n    6.1 Add a new branch below ROOT with the test condition Asel = vi .\n    6.2 Let Ti be the subset within T in which Asel = vi .\n    6.3 If Ti = ∅, leaf with the majority class of T ; else ConstructTree(Ti , C , A \\ Asel ).\n  7. Return ROOT"}
+const titles=['Introduction to AI','Uninformed search','Heuristic search','Adversarial search','Reinforcement learning','Combinatorial optimization','Local search','Genetic algorithms','Machine learning','Supervised classification']
+const topics=titles.map(()=>[])
+let unit
+function branch(i,t,sub){unit=i;topics[i-1].push({t,sub,kids:[]})}
+function note(t,pg,text,run='',code='',quiz=''){
+ topics[unit-1].at(-1).kids.push({t,pg,text,run,code,quiz,sub:run?'▶  '+run.label:quiz?'Practice · reveal answer':''})
+}
+const index=topics.map(()=>[])
+function table(rows){return '<div class="scroll"><table>'+rows.map((r,i)=>'<tr>'+r.map(v=>i?'<td>'+v+'</td>':'<th>'+v+'</th>').join('')+'</tr>').join('')+'</table></div>'}
+function cells(s,k=-1){return '<div class="cells">'+s.split(' ').map((v,i)=>'<span class="'+(i===k?'hot':'')+'">'+v+'</span>').join('')+'</div>'}
+function demo(label,...frames){return {label,frames}}
+function steps(label,...s){return demo(label,...s.map((v,i)=>cells(s.map((_,j)=>j+1).join(' '),i)+'<div class="rule">'+v+'</div>'))}
+function svg(body,h=210){return '<svg viewBox="0 0 480 '+h+'">'+body+'</svg>'}
+function dot(x,y,t,on=false){return '<circle cx="'+x+'" cy="'+y+'" r="20" fill="'+(on?'#f4c783':'#3d634d')+'"/><text x="'+x+'" y="'+(y+5)+'" style="fill:'+(on?'#272928':'white')+'">'+t+'</text>'}
+function line(x,y,a,b){return '<path d="M'+x+' '+y+' L'+a+' '+b+'" stroke="currentColor" opacity=".55" stroke-width="2"/>'}
+function search(mode){
+ const edges={S:[['A',5],['B',1]],A:[['G',3]],B:[['C',1],['D',6]],C:[['G',2]],D:[['G',1]]}
+ const pos={S:[40,100],A:[177,38],B:[177,162],C:[308,104],D:[308,185],G:[438,44]},h={S:4,A:1,B:3,C:2,D:1,G:0}
+ const frames=[],dfs=['DFS','DLS','IDS'].includes(mode)
+ for(const limit of mode==='IDS'?[0,1,2]:[mode==='DLS'?1:99]){
+ let open=[['S',0]],closed={},order=[]
+ const rank=([p,g])=>mode==='A*'?g+h[p.at(-1)]:mode==='Greedy'?h[p.at(-1)]:mode==='UCS'?g:p.length-1
+ while(open.length){
+ let [p,g]=open.shift(),v=p.at(-1),goal=v==='G',cut=p.length-1===limit&&!goal
+ order.push(v)
+ if(!goal&&!cut){
+ closed[v]=g
+ let kids=edges[v].map(([w,c])=>[p+w,g+c])
+ open=dfs?kids.concat(open):open.concat(kids).sort((a,b)=>rank(a)-rank(b))
+ }
+ let graph=''
+ for(let a in edges)for(let [b,w] of edges[a]){
+ let [x,y]=pos[a],[u,z]=pos[b]
+ graph+=line(x,y,u,z)+'<text x="'+((x+u)/2)+'" y="'+((y+z)/2-5)+'">'+w+'</text>'
+ }
+ for(let a in pos)graph+=dot(...pos[a],a,v===a)
+ frames.push(svg(graph)+'<b>'+(limit<99?'Limit '+limit+' · ':'')+(goal?'Goal found':cut?'Cutoff':'Expand '+v)+'</b> · '+p.split('').join(' → ')+' · g = '+g+'<br>OPEN · next first '+cells(open.map(n=>n[0].at(-1)+'('+rank(n)+')').join(' ')||'∅',0)+'Extracted · '+order.join(' → ')+(cut&&!open.length?' · limit reached':''))
+ if(goal)break
+ }
+ }
+ return demo('Trace '+mode,...frames)
+}
+branch(1,'What counts as intelligence?','Agents and rational behaviour')
+note('The Turing test','10–13','Can a person distinguish a machine from a human through conversation? The test examines observable behaviour. There is no universally accepted measure of intelligence.')
+note('Two approaches to AI','14–16',table([['Approach','Starting point'],['Connectionist','How the brain works'],['Symbolic','Rational behaviour through symbolic processing']])+'A rational agent perceives and acts to achieve the best expected outcome under uncertainty.')
+branch(2,'Model a search problem','From a statement to states and actions')
+note('Agent and environment · PEAS','5–12','Specify the task before selecting the search method.'+table([['PEAS','Vacuum example'],['Performance','Keep locations clean'],['Environment','Two locations, clean or dirty'],['Actuators','Move left, move right, suck'],['Sensors','Location and local dirt']]),'','','How many states are possible?|Two positions × two cleanliness values for each location = 8 states.')
+note('The complete formulation','14–27','For the 8-puzzle, a state must determine which moves are legal.'+table([['Element','8-puzzle'],['States','Arrangements of 8 tiles and one blank'],['Initial state','Given board'],['Actions','Legal moves of the blank'],['Result(s,a)','Swap blank and adjacent tile'],['Goal test','Board equals target'],['Path cost','Sum of unit moves']]),demo('Move the blank',...['123456_78','1234567_8','12345678_'].map((s,i)=>table([['Move',i,'→'],...[0,3,6].map(k=>s.slice(k,k+3).split(''))])+'Cost = '+i)))
+note('Tree search','29–43','A node stores a state, parent, action and cumulative path cost. Different paths can reach the same state.',steps('Recover a solution','Expand S into A and B. Store S as parent.','Expand A into G. G points to A.','Follow G → A → S and reverse the actions to return S → A → G.'),pseudo['2.41']+'\n\n'+pseudo['2.42']+'\n\n'+pseudo['2.43'])
+note('Graph search','44–47','Record expanded states. A repeated state can still be waiting in OPEN. Test the goal when extracting a valid node.',steps('Skip a duplicate','S generates A, B.','A generates B again. OPEN = B, B.','Expand the first B and record it. Skip the second B when extracted.'),'2.47')
+branch(2,'Compare the frontier','FIFO, stack, cost or depth limit')
+const legend=' All arcs point right. Start at S, goal G. Edge labels are costs. Ties follow insertion order. OPEN shows priority in parentheses.'
+for(const [m,t,p,desc] of [['BFS','Breadth-first search','55','FIFO takes the shallowest node. Optimal for equal costs. Here the shallow goal costs 8.'],['UCS','Uniform-cost search','60','Extract the lowest g. With positive costs bounded away from zero, the first goal extracted is optimal.'],['DFS','Depth-first search','65','LIFO dives into one branch. Push right to left to visit A first. Cycles can trap tree search.'],['DLS','Depth-limited search','70','Stop at depth 1. Cutoff means a deeper solution may exist.'],['IDS','Iterative deepening','71','Repeat depth-limited search from zero. Restart only after cutoff.']])note(m+' · '+t,p,desc+legend+' Priority = '+(m==='UCS'?'g.':'depth.'),search(m),'2.'+p)
+note('Exam checklist','51–73','State tree or graph search, successor order, goal test and ties. Separate nodes extracted from the returned path.'+table([['Tree search','Time','Space'],['BFS','O(bᵈ⁺¹)','O(bᵈ⁺¹)'],['DFS','O(bᵐ)','O(bm)'],['DLS','O(bˡ)','O(bl)'],['IDS','O(bᵈ)','O(bd)']])+'b = branching factor, d = shallowest goal, m = maximum depth, l = depth limit. Keeping explored states can require extra memory.','','','June 2022 · Q1 style. Why can BFS and UCS disagree?|BFS minimizes depth. UCS minimizes cumulative cost. On our graph the paths cost 8 and 4.')
+branch(3,'Estimate the remaining cost','Greedy versus A*')
+const heur=' h(S,A,B,C,D,G) = (4,1,3,2,1,0).'
+note('Greedy best-first','13–20','Priority = h. Ignore cost already paid. A looks close but costs 5 to reach.'+heur+legend,search('Greedy'),'Graph-Search with OPEN ordered by increasing h(n)')
+note('A* graph search','25–44','Priority = g + h. Reopen an expanded state when the new path is cheaper. Stop on extraction.'+heur+legend,search('A*'),'3.44')
+note('Admissible or consistent?','40–52','Admissible means h(n) ≤ true remaining cost. Consistency requires h(n) ≤ c(n,m) + h(m) on every edge, with h(goal) = 0.',steps('Check two bounds','B → C → G costs 3. h(B) = 3 is admissible at B.','B → C costs 1. Check 3 ≤ 1 + 2. Equality holds.','Lower h(C) to 0. Both estimates remain admissible, but 3 > 1 + 0. Reopening may matter.'))
+note('Build a heuristic','5–11','Relax a constraint. For the 8-puzzle count misplaced numbered tiles, or sum their Manhattan distances to their targets. Exclude the blank.','','','A tile moves from (1,1) to (3,2). Its contribution?|One misplaced tile, but |3−1| + |2−1| = 3 Manhattan moves.')
+
+function game(prune=false,chance=false){
+ const v=chance?['?','?','?',3,5,2,9]:['?','?','?',3,5,2,9],xy=[[240,25],[120,98],[360,98],[65,180],[175,180],[305,180],[415,180]],f=[]
+ function show(i,msg){
+ let g=''
+ for(let k=1;k<7;k++)g+=line(...xy[(k-1)>>1],...xy[k])
+ v.forEach((a,k)=>g+=dot(...xy[k],a,k===i))
+ f.push(svg(g)+'<b>MAX → '+(chance?'CHANCE':'MIN')+' → payoff</b><div class="rule">'+msg+'</div>')
+ }
+ show(0,'Read left to right. '+(chance?'Outcomes are equally likely.':'Start with α = −∞ and β = +∞.'))
+ show(3,'Read 3. '+(chance?'Contribution = 1.5.':'The left MIN can hold MAX to at most 3.'))
+ v[1]=chance?4:3
+ show(1,chance?'Left expectation = ½(3 + 5) = 4.':'Left MIN returns min(3,5) = 3. MAX can guarantee 3.')
+ show(5,chance?'Right outcome 2 contributes 1.':'Right MIN sees 2. Its value cannot exceed 2.')
+ v[2]=chance?5.5:2
+ if(prune)v[6]='×'
+ show(2,prune?'α = 3 ≥ β = 2. Skip the last leaf. The bound is enough.':chance?'Right expectation = ½(2 + 9) = 5.5.':'Right MIN returns min(2,9) = 2.')
+ v[0]=chance?5.5:3
+ show(0,chance?'Choose right. Expected utility is 5.5.':'Choose left. MAX secures 3.')
+ return demo('Back up the tree',...f)
+}
+branch(4,'Model a game','Players, turns and utilities')
+note('Game formulation','5–20',table([['Element','Tic-tac-toe'],['Initial state','Empty board, X starts'],['Player(s)','Side to move'],['Actions(s)','Empty squares'],['Result(s,a)','Place mark and switch turn'],['Terminal test','Line or full board'],['Utility for X','Win +1, draw 0, loss −1']])+'A strategy prescribes a response to each possible opponent move. In a zero-sum game the utilities are opposite.')
+note('Minimax','21–26','MAX chooses the largest backed-up utility. MIN chooses the smallest. Both play optimally. Time O(bᵐ), depth-first space O(bm).',game(),'4.21')
+note('Alpha–beta pruning','32–44','α is MAX’s best guarantee so far. β is MIN’s upper bound. Cross out a branch as soon as α ≥ β. Good ordering can reduce work to O(bᵐᐟ²).',game(true),'4.33','What if MIN visits 9 before 2 on the right?|9 exceeds α. You must still inspect 2. The decision stays the same.')
+branch(4,'Limited time and chance','Evaluation, expectation and rollouts')
+note('Cutoff and evaluation','47–51','Replace deep recursion with Eval(s) = Σ wᵢ fᵢ(s). The horizon effect hides consequences beyond the cutoff. Forward pruning discards actions and can change the answer.',steps('Score two positions','Weights are 3 for material and 1 for mobility.','L has features (2,1). Eval = 3×2 + 1 = 7.','R has features (1,3). Eval = 6. MAX prefers L at the cutoff.'),'Alpha-Beta-CutOff-Search(state)\n  Max-Value(state, −∞, +∞, 1)\nIn both Max-Value and Min-Value\n  if Cutoff-Test(state, depth) then return Eval(state)\n  pass depth + 1 to each recursive call')
+note('Expectiminimax','53–58','At a chance node weight each child by its probability. Keep MAX and MIN for deliberate decisions.',game(false,true),'Terminal → Utility(s)\nMAX → max child value\nMIN → min child value\nCHANCE → Σᵣ P(r) Expectiminimax(Result(s,r))')
+note('Monte Carlo tree search','63–67','Sample play when a full game tree is impractical.',steps('One rollout','Selection · follow the tree policy to a node with an unexplored move.','Expansion · add one child.','Simulation · play to an outcome, here a win.','Backpropagation · update visits and rewards along the sampled path.'),'repeat within budget\n  select → expand → simulate → backpropagate\nchoose a root action')
+branch(5,'Known model · MDP','Bellman updates and policies')
+note('Model a decision process','12–27',table([['Symbol','Meaning'],['S, F','Nonterminal and terminal states'],['A(s)','Available actions'],['T(s,a,s′)','Probability of the next state'],['R(s,a), R(f)','Immediate and terminal rewards'],['γ','Discount on future utility'],['π(s)','Action selected in state s']])+'Maximize expected discounted return. A small γ favours immediate rewards. Keep U(f) = R(f).')
+const mdp='A can stop for 2 at a zero terminal or go to B for 0. B finishes for 4 at a zero terminal. γ = 0.9.'
+function utilities(policy){
+ const rows=policy?[[0,0,'Start with stop at A.'],[2,4,'Evaluate stop and finish. The next sweep is unchanged.'],[2,4,'Improve A. Go gives 0 + 0.9 × 4 = 3.6 > 2.'],[3.6,4,'Evaluate go and finish. No further policy change.']]:[[0,0,'Initialize both utilities at zero.'],[2,4,'Use old B = 0. A takes max(2,0). δ = 4.'],[3.6,4,'Now B = 4. A takes max(2,3.6). δ = 1.6.'],[3.6,4,'δ = 0. Stop. Choose go at A and finish at B.']]
+ return demo('Compare sweeps',...rows.map(([a,b,m])=>svg(line(70,50,240,50)+line(240,50,415,50)+dot(70,50,a,true)+dot(240,50,b)+dot(415,50,0)+'<text x="70" y="95">A</text><text x="240" y="95">B</text><text x="415" y="95">Terminal</text>',110)+m))
+}
+note('Value iteration','28–30',mdp+' Update all states from the previous sweep.',utilities(false),'Value-Iteration(MDP, ε)\nU(s) ← 0 for s ∈ S, U(f) ← R(f) for f ∈ F\nrepeat\n  δ ← 0, U′ ← U\n  for each s ∈ S\n    U′(s) ← maxₐ [R(s,a) + γ Σ T(s,a,s′)U(s′)]\n    δ ← max(δ, |U′(s) − U(s)|)\n  U ← U′\nuntil δ < ε\nreturn U')
+note('Policy iteration','33–36',mdp+' Evaluate only π(s), then compare every action to improve π.',utilities(true),pseudo['5.36']+'\nPolicyEvaluation: repeat synchronous sweeps until δ < ε\n  U′(s) ← R(s,π(s)) + γ Σ T(s,π(s),s′)U(s′)\nPolicyImprovement: for each s\n  π′(s) ← argmaxₐ [R(s,a) + γ Σ T(s,a,s′)U(s′)]')
+note('Stochastic transitions','19–28','Average possible outcomes of ONE action before comparing actions.',steps('Calculate the backup','A risky move costs 1. It reaches +10 with probability .8 and −5 otherwise.','Expected successor utility = .8×10 + .2×(−5) = 7.','γ = .9 gives −1 + .9×7 = 5.3. Prefer this over a sure return of 5.'))
+branch(5,'Unknown model · learn from samples','Q-learning versus SARSA')
+for(const on of [false,true]){
+ let name=on?'SARSA':'Q-learning'
+ note(name,on?'68–70':'44–67','Update only the visited pair. '+(on?'On-policy uses the next action actually selected.':'Off-policy uses the best next action even during exploration.'),steps('One TD update','Old Q(s,a) = 2, reward = 1, α = .5, γ = .9.','Next values are 4 and 1. Exploration picks the second action.',on?'Target = 1 + .9×1 = 1.9.':'Target = 1 + .9×4 = 4.6.',on?'New Q = .5×2 + .5×1.9 = 1.95.':'New Q = .5×2 + .5×4.6 = 3.3.'),name+'(environment, α, γ, ε, N)\nInitialize Q to 0\nfor each episode\n  s ← Reset(environment)'+(on?'\n  a ← EpsilonGreedy(Q,s,ε)':'')+'\n  repeat'+(on?'':'\n    a ← EpsilonGreedy(Q,s,ε)')+'\n    (s′,r,terminal) ← Step(environment,a)\n    if terminal then target ← r + γR(s′)\n    else '+(on?'a′ ← EpsilonGreedy(Q,s′,ε)\n         target ← r + γQ(s′,a′)':'target ← r + γ maxₐ′ Q(s′,a′)')+'\n    Q(s,a) ← (1−α)Q(s,a) + α target\n    s ← s′'+(on?', a ← a′ if nonterminal':'')+'\n  until terminal or step limit\nreturn π(s) = argmaxₐ Q(s,a)')
+}
+note('Exploration and terminal rewards','50–70','ε-greedy chooses a random action with probability ε and otherwise exploits a maximum. α controls how much new evidence replaces the old estimate.','','','With r = −.05, γ = .9, R(f) = 1 and α = 1, what is the final update?|Use the slides’ separate terminal reward. Q becomes −.05 + .9×1 = .85. Do not maximize over terminal actions.')
+branch(6,'Choose an encoding','Representation, evaluation and direction')
+note('Formulation checklist','15–20','Write one complete candidate, its domain and feasibility rules. Define a numeric evaluation and state whether to minimize or maximize. The path to the candidate is usually irrelevant.')
+note('SAT and MaxSAT','21–27','Use one bit per variable. SAT requires every clause to be true. MaxSAT maximizes the number satisfied.',steps('Evaluate a bit string','(x ∨ y) ∧ (¬x ∨ y). Start with x=1, y=0.','First clause true, second false. Score 1 of 2.','Flip y. Both clauses hold. Score 2 of 2.'))
+note('Graph colouring','28–31','One colour per vertex, each from 1 to r. Minimize monochromatic edges. A zero score gives a valid colouring.',demo('Repair a triangle',...[['R','R','B'],['R','G','B']].map(([a,b,c],i)=>svg(line(240,30,135,160)+line(135,160,345,160)+line(345,160,240,30)+dot(240,30,a)+dot(135,160,b,true)+dot(345,160,c))+'Conflicts = '+(1-i))))
+note('Travelling salesperson','32–38','A permutation visits each city once. Minimize the sum of consecutive distances including the edge back to the start. Use swaps or reversals that keep every city.',steps('Close a tour','Tour A → B → C → D.','Edges cost 3 + 2 + 4 = 9.','Return D → A costs 5. Total = 14.'))
+note('Parameter configuration','39–43','Use one coordinate per parameter with its own range. Score the complete setting by running the system. Keep the objective direction explicit.')
+branch(6,'Design a solver','From an encoding to a move')
+note('Balance two processors','54–55','One bit per job selects its processor. Minimize the absolute difference in total loads. A one-bit flip transfers one job.',steps('Try a move','Durations 6, 4, 2. Encoding 001 gives loads 10 and 2. Gap 8.','Flip the second bit to 011. Loads become 6 and 6.','Gap 0 is globally optimal because an absolute difference cannot be negative.'))
+note('Intensification vs diversification','45–51','Exploit a promising area by improving nearby candidates. Explore another region through a restart, a perturbation or population diversity. Choose operators that respect the representation.')
+
+branch(7,'Read the landscape','Moves, local optima and plateaus')
+note('Define N(x)','6–12','A neighbour is reachable by one legal move. Specify the move before discussing optimality.'+table([['Encoding','Move','Distinct neighbours'],['n bits','Flip one bit','n'],['n different cities','Swap two positions','n(n−1)/2'],['n vertices, r colours','Recolour one','n(r−1)']])+'A local optimum has no improving move in the selected neighbourhood.')
+function hill(...frames){
+ let y=[1,4,6,3,5,9,4]
+ return demo('Follow the landscape',...frames.map(([x,msg])=>svg('<polyline fill="none" stroke="currentColor" stroke-width="2" points="'+y.map((v,i)=>(40+i*66)+','+(165-v*15)).join(' ')+'"/>'+y.map((v,i)=>dot(40+i*66,165-v*15,v,x===i)+'<text x="'+(40+i*66)+'" y="195">'+i+'</text>').join(''))+'x = '+x+' · f = '+y[x]+'<div class="rule">'+msg+'</div>'))
+}
+const land='Maximize the label at each point. Neighbours are one position away unless specified.'
+note('Hill climbing','14–27',land+' Inspect the whole neighbourhood. First improvement instead accepts the first strictly better candidate.',hill([0,'Start here.'],[1,'4 beats 1.'],[2,'6 beats both 4 and 3. Stop at a local maximum. The global maximum is 9.']),'7.14')
+note('Stochastic hill climbing','27–29',land+' With probability q choose the best neighbour, otherwise a random one. Keep the best separately.',hill([2,'q = .8. Best seen = 6.'],[3,'Draw .9. A random move drops to 3. Best remains 6.'],[4,'Another random move reaches 5.'],[5,'Draw .2. Take the best neighbour, score 9.']),'7.28')
+branch(7,'Escape a local optimum','Restarts, perturbations and cooling')
+note('Randomized local search · RLS','32–38',land+' Restart independently.',hill([1,'First random start.'],[2,'Hill climbing returns 6.'],[6,'Fresh random start.'],[5,'Second climb returns 9. Keep 9.']),'7.32')
+note('Iterated local search · ILS','39–45',land+' Perturb the last local optimum. Keep a separate best-ever solution.',hill([2,'First climb ends at score 6.'],[4,'Perturb by +2 positions.'],[5,'Climb again. Record 9 and perturb from here next.']),'IteratedLocalSearch()\nx ← HillClimbing(GenerateRandomConfiguration())\nsolution ← x, iter ← 1\nwhile iter < MaxIters\n  xp ← Perturbate(x)\n  x′ ← HillClimbing(xp)\n  if f(x′) > f(solution) then solution ← x′\n  x ← x′, iter ← iter + 1\nreturn solution')
+note('Variable neighbourhood search · VNS','46–47',land+' Let Nₖ contain positions exactly k steps away.',hill([2,'k = 1. Neither adjacent score exceeds 6.'],[2,'k = 2 gives 1 and 5. Increase k.'],[5,'k = 3 reaches 9. Reset k to 1 after improvement.']),'7.47')
+note('Simulated annealing','48–53','Minimize here. Δ = new cost − current cost. Always accept Δ ≤ 0. For a worse move compare a uniform draw with exp(−Δ/T).',steps('Replay the same proposal','Current cost 8, proposal 10. Δ = 2. Draw = .4.','At T = 5, exp(−.4) ≈ .670. Accept 10, but retain best 8.','Replay from 8 at T = 1. Probability ≈ .135. Reject 10.','Cool after L trials. Lower T makes uphill moves less likely.'),'7.51')
+note('Gradient descent','54–59','For a differentiable objective, step against the gradient to minimize. The step size matters.',steps('Minimize x²','x = 4, η = .25, derivative = 8.','x ← 4 − .25×8 = 2.','x ← 2 − .25×4 = 1. Costs fall from 16 to 4 to 1.'),'repeat until stopping condition\n  x ← x − η∇f(x)')
+branch(8,'Evolve a population','Selection, crossover and replacement')
+function genes(label,...a){return demo(label,...a.map(([s,t])=>cells(s.split('').join(' '))+'<div class="rule">'+t+'</div>'))}
+note('Basic genetic algorithm','18–26','One chromosome encodes one candidate. A gene is one coordinate. Evaluate before selection and after variation.',genes('Maximize the number of ones',['1100','Population 1100, 0011, 1000, 0000. Scores 2, 2, 1, 0.'],['0011','Two tournaments select 1100 and 0011.'],['1111','Cut after position 2. Children 1111 and 0000.'],['0100','Flip bit 2 of the second child. Its score rises to 1.'],['1111','Keep the best four from parents and children. Scores 4, 2, 2, 1.']),'P ← GeneratePopulation()\nEvaluate(P), xbest ← best individual of P\nwhile stopCondition = false\n  P′ ← SelectPopulation(P)\n  Crossover(P′)\n  Mutation(P′)\n  Evaluate(P′)\n  P ← Combine(P ∪ P′)\n  if best of P is better than xbest then xbest ← best of P\nreturn xbest')
+note('Roulette, rank and tournament','27–32','Maximize scores A=6, B=3, C=1. Roulette uses nonnegative scores with positive sum. For minimization, invert the ordering or use a minimum tournament.',steps('Select a parent','Roulette intervals A [0,.6), B [.6,.9), C [.9,1). Draw .72 selects B.','Rank weights 3,2,1. A now has probability 3/6 instead of 6/10.','Tournament draws B and C. B wins. Larger tournaments usually increase pressure.'),'Roulette: pᵢ = fᵢ / Σ fⱼ\nRank: pᵢ = 2(N − posᵢ + 1) / (N² + N)\nTournament: sample k and return the best')
+note('Binary crossover and mutation','33–37','Use a suffix, a segment or a mask to choose the contributing parent. Mutation changes individual genes.',genes('Combine 111111 and 000000',['111000','One point after 3.'],['110011','Two points after 2 and 4.'],['101010','Uniform mask chooses alternating parents.'],['101110','Flip the fourth bit of the last child.']),'Choose one parent per position using the cut points or mask.\nFor each bit, flip with probability pₘ.')
+note('Replacement','45–47','Parents score 7,5,9,2. Children score 8,7,5,3.',steps('Which scores survive?','Generational replacement keeps 8,7,5,3. The best parent disappears.','Elitism preserves 9 in place of the weakest child.','Best four from the union give 9,8,7,7.'))
+branch(8,'Keep permutations valid','2PCX versus PMX')
+const parents='Parents 123456789 and 937826514. Cut positions 4–7 inclusive. A simple segment exchange could duplicate cities.'
+note('2PCX · centre crossover','39–43',parents,genes('Reorder the centre',['123····89','Keep the outside from parent 1.'],['···4567··','The missing set is {4,5,6,7}.'],['···7654··','Read these symbols in parent 2 order.'],['123765489','Insert this order. Check that each symbol appears once.']),'Copy outside from P1\nFilter P2 to the symbols inside P1’s segment\nFill the centre from left to right')
+note('PMX · partially mapped crossover','40–43',parents,genes('Repair the mapping',['···4567··','Keep parent 1’s segment.'],['···4567·8','Parent 2 brings 8 at position 4. The displaced 4 occurs at position 9 in parent 2.'],['··24567·8','For 2 follow 5 → 7 → position 3.'],['932456718','Copy remaining values from parent 2.']),'Copy P1[a..b]\nFor each missing P2[i] in the segment\n  j ← i\n  while j inside segment: j ← position of P1[j] in P2\n  child[j] ← P2[i]\nFill empty positions from P2')
+note('Eight queens','49–52','Use one row number per column. Maximize the number of nonattacking pairs out of 8×7/2 = 28. Check equal rows and equal absolute row and column differences.','','','Rows 2 and 4 in columns 1 and 3. Do they attack?|Yes. Both differences equal 2, so the queens share a diagonal.')
+note('Compare algorithms fairly','62–71','No Free Lunch cautions against a universal winner. Repeat runs with recorded paired seeds, equal evaluation budgets and several instances. Report variability alongside central tendency.')
+branch(9,'Learn from examples','Targets, features and generalization')
+note('Choose a paradigm','5–9',table([['Evidence','Task','Example'],['Numeric target','Regression','Delivery time'],['Class label','Classification','Phishing'],['No target','Clustering','Student groups'],['Reward signal','Reinforcement','Robot policy']])+'An instance becomes a vector of features. A hypothesis maps that representation to an output. Inductive bias guides choices beyond the observed data.')
+note('Underfit or overfit?','10–15','Compare errors on training and unseen data. In this illustrative plot, complexity increases to the right.'+svg('<path d="M50 20V170H455M52 30Q180 154 440 166" stroke="#719e76" stroke-width="4" fill="none"/><path d="M52 28Q260 260 440 35" stroke="#c88249" stroke-width="4" fill="none"/><text x="347" y="48">Validation</text><text x="380" y="145">Training</text><text x="245" y="198">Complexity →</text>'),'','','Training error is zero. Is deployment safe?|No. A flexible model can memorize training cases. Estimate performance on fresh representative data and monitor distribution shift.')
+note('PAC sample bound','16–22','For finite H, independent examples from the same distribution and a consistent learner, require error at most ε with confidence at least 1−δ.',steps('How many examples?','ε = .10, δ = .05, |H| = 100. Confidence = .95.','ln 100 + ln 20 ≈ 7.6009. Divide by .10.','N ≥ 76.009… Round up to 77. This is sufficient, not a measured error.'),'N ≥ (ln |H| + ln(1/δ)) / ε')
+branch(9,'From data to deployment','CRISP-DM and monitoring')
+note('CRISP-DM','17–20','The phases are iterative. If evaluation exposes missing data, revisit preparation.',steps('Phishing example','Business understanding · reduce missed phishing messages.','Data understanding · check labels and class balance.','Preparation · derive features available at prediction time.','Modelling · fit a classifier.','Evaluation · inspect mistakes on held-out mail.','Deployment · monitor new vocabulary and error rates.'))
+note('Distribution shift','15–20','A model learned on old email may encounter new tactics. Compare incoming feature distributions and performance once new labels arrive. Associations alone do not establish causes.')
+
+const students=['H D lot Y','L N some N','H N little Y','L D lot Y','H D some Y','L N little N','L D little N','H N lot Y','L D some Y','H D little Y','L N lot N','H N some Y']
+const mail=['K new long H N','U new short W Y','U old long W N','K old long H N','K new short H Y','K old long W N','U old short W N','U new short W Y','K old long H N','K new long W N','U old short H N','K new long W N','K old short H Y','K new short W Y','K new short H Y','K old short W Y','K new short H Y','U new short W Y']
+function dataset(strings,names){
+ const rows=strings.map((s,i)=>({x:s.split(' ').slice(0,-1),y:s.at(-1),id:i+1}))
+ const attrs=names.slice(0,-1),yes=r=>r.filter(v=>v.y==='Y').length
+ const chart=table([['ID',...names],...rows.map(r=>[r.id,...r.x,r.y])])
+ function summary(r){
+ let a=yes(r),b=r.length-a
+ return {a,b,p:a>=b?'Y':'N',err:Math.min(a,b)}
+ }
+ function split(r,k){
+ let groups=[...new Set(rows.map(v=>v.x[k]))].map(value=>{
+ let part=r.filter(v=>v.x[k]===value)
+ return {value,part,...summary(part)}
+ })
+ return {k,groups,error:groups.reduce((s,g)=>s+g.err,0)}
+ }
+ function compare(r,ks){
+ let choices=ks.map(k=>split(r,k))
+ let best=choices.reduce((a,b)=>a.error<=b.error?a:b)
+ return {best,view:table([['Test','Value → vote (Y/N)','Errors'],...choices.map(c=>[attrs[c.k],c.groups.map(g=>g.value+' → '+(g.part.length?g.p:summary(r).p)+' ('+g.a+'/'+g.b+')').join('<br>'),c.groups.map(g=>g.err).join(' + ')+' = '+c.error])])}
+ }
+ const ks=attrs.map((_,i)=>i),first=compare(rows,ks),frames=[],rules=[]
+ function build(r,keys,path,parent){
+ let s=summary(r),trail=path.join(' → ')||'Root'
+ let title='<b>'+trail+'</b>'+cells(r.map(v=>v.id).join(' ')||'∅')+'YES '+s.a+' · NO '+s.b
+ if(!s.err||!keys.length){
+ let p=r.length?s.p:parent
+ rules.push([trail,p,s.err])
+ frames.push(title+'<div class="rule">'+(!r.length?'Empty branch. Inherit parent majority.':!s.err?'Pure subset. Stop.':'Attributes exhausted. Use majority.')+' Leaf = '+p+'</div>')
+ return
+ }
+ let {best,view}=compare(r,keys),k=best.k
+ frames.push(title+view+'<div class="rule">Split on '+attrs[k]+'. Lowest error = '+best.error+'/'+r.length+'.</div>')
+ best.groups.forEach(g=>build(g.part,keys.filter(j=>j!==k),path.concat(attrs[k]+' = '+g.value),s.p))
+ }
+ build(rows,ks,[],'Y')
+ frames.push(table([['IF','THEN','Errors'],...rules])+'Training errors = '+rules.reduce((s,r)=>s+r[2],0)+'/'+rows.length)
+ const zero=summary(rows),wrong=first.best.groups.flatMap(g=>g.part.filter(v=>v.y!==g.p).map(v=>v.id))
+ return {chart,tree:demo('Grow the tree',...frames),zero:steps('Count the class labels','Ignore every input column. Count '+rows.length+' targets.','YES = '+zero.a+', NO = '+zero.b+'. Always predict '+zero.p+'.','Correct = '+(rows.length-zero.err)+'/'+rows.length+'.'),one:demo('Compare attributes',...first.best.groups.map(g=>cells(g.part.map(r=>r.id).join(' '))+'For '+attrs[first.best.k]+' = '+g.value+', count '+g.a+' YES and '+g.b+' NO. Predict '+g.p+'. Errors = '+g.err+'.'),first.view+'Choose '+attrs[first.best.k]+'. Wrong IDs = '+wrong.join(', ')+'.')}
+}
+const student=dataset(students,['Attendance','Labs','Study','Pass']),email=dataset(mail,['Author','Subject','Length','Place','Read'])
+const datasetView=(data)=>'<details><summary>Inspect the original rows · abbreviated</summary>'+data.chart+'</details>'
+const desc='H/L = high/low attendance. D/N = labs done/not done. Study is a lot, some or little. Predict Pass (Y/N).'+datasetView(student)
+branch(10,'01 · Start with one row','Predictors, labels and simple rules')
+note('What am I predicting?','5–7, 43','Each row is a student. The ID identifies the example. Exclude it and the target from your predictors. '+desc,steps('Read row 3','Inputs x = (high, not done, little).','The known training label is YES. Use it to learn a rule.','For a new student only x is given. The classifier must predict the missing label.'))
+note('ZeroR','9, 43–44','Predict the most frequent class for everyone. '+desc,student.zero,'Count examples by class\nReturn the majority class for every input')
+note('OneR','10, 43–44','Try each attribute independently. For each value predict the local majority. Add the minority counts. Pick the lowest total. Ties here favour YES and then the first listed attribute. '+desc,student.one,'for each attribute A\n  for each value v of A\n    predict majority(T where A = v)\n  count all mistakes for A\nreturn rules for the attribute with fewest mistakes','Why is OneR still wrong on two students?|Rows 4 and 9 pass despite low attendance. OneR cannot use Labs to separate them after choosing Attendance.')
+note('Confusion matrix','12–13, 44','Rows are actual classes. Columns are predictions. YES is positive. Accuracy = (TP + TN)/N. Error = 1 − accuracy.',demo('Compare classifiers',...[[8,0,4,0,'ZeroR'],[6,2,0,4,'OneR'],[8,0,0,4,'Tree']].map(([a,b,c,d,t])=>'<b>'+t+'</b>'+table([['Actual ↓','Predict Y','Predict N'],['Y','TP '+a,'FN '+b],['N','FP '+c,'TN '+d]])+'Accuracy = '+(a+d)+'/12 · Error = '+(b+c)+'/12')))
+branch(10,'02 · Learn a decision tree','Count errors and recurse on a subset')
+const criterion='Use classification error. Each value contributes min(YES, NO). Add these counts before dividing by the size of the current subset. For ties use the first listed attribute. The numbered chips identify rows still in play.'
+note('ConstructTree · student exercise','23–34, 43–44',criterion+' '+desc,student.tree,'10.23')
+note('Read the final tree','15–17, 44','Read one path as an AND rule. Stop at a leaf.'+svg(line(210,24,90,90)+line(210,24,310,90)+line(310,90,225,155)+line(310,90,405,155)+line(225,155,100,225)+line(225,155,225,225)+line(225,155,340,225)+dot(210,24,'Att')+dot(90,90,'Y',true)+dot(310,90,'Lab')+dot(225,155,'Hrs')+dot(405,155,'N',true)+dot(100,225,'Y',true)+dot(225,225,'Y',true)+dot(340,225,'N',true)+'<text x="127" y="46">high</text><text x="282" y="46">low</text><text x="227" y="111">done</text><text x="412" y="111">not done</text><text x="123" y="189">a lot</text><text x="195" y="198">some</text><text x="333" y="189">little</text>',255),'','','Low attendance, labs done, some study. Predict?|YES. Follow low → done → some. Perfect training accuracy does not guarantee performance on new students.')
+note('June 2022 · Q5 · email','23–34','Use the 18 emails from the exam. Author K/U = known/unknown. Place H/W = home/work. Predict Read. '+criterion+datasetView(email),email.tree,'10.23','What must appear in the written answer?|Give each candidate error, the selected variable, labelled branches, class counts and the stopping reason. Never split on the example ID.')
+branch(10,'03 · Prune from the bottom','Laplace estimates and generalization')
+function prune(rows){
+ let N=rows.reduce((s,[a,b])=>s+a+b,0),A=rows.reduce((s,[a])=>s+a,0),leaf=(Math.min(A,N-A)+1)/(N+2),sub=rows.reduce((s,[a,b])=>s+(a+b)/N*(Math.min(a,b)+1)/(a+b+2),0)
+ return demo('Compare estimated errors',table([['YES','NO','Laplace error'],...rows.map(([a,b])=>[a,b,(Math.min(a,b)+1)+'/'+(a+b+2)])]),'Weight by the number of cases in each leaf.<div class="rule">'+rows.map(([a,b])=>(a+b)+'/'+N+' × '+(Math.min(a,b)+1)+'/'+(a+b+2)).join(' + ')+' = '+sub.toFixed(4)+'</div>','Pool counts ('+A+', '+(N-A)+'). Replacement error = '+(Math.min(A,N-A)+1)+'/'+(N+2)+' = '+leaf.toFixed(4)+'.','Leaf '+leaf.toFixed(4)+(leaf<=sub?' ≤ ':' > ')+'subtree '+sub.toFixed(4)+'. '+(leaf<=sub?'Prune to the majority class.':'Keep the subtree.'))
+}
+const lap='For k classes, N cases and n in the majority, E = (N − n + k − 1)/(N + k). Compare the pooled leaf against the weighted child errors.'
+note('Subtree replacement','35–41',lap+' Here k = 2. Start at the deepest internal node.',prune([[6,0],[9,0],[0,1]]),'Visit internal nodes bottom-up\nE(subtree) ← Σ (Nᵢ/N) E(childᵢ)\nif E(leaf) ≤ E(subtree) then replace by majority leaf')
+note('Exercise 2.3 · prune or keep?','44','Low attendance, labs done. Study leaves are (18,1), (5,0), (0,1). '+lap,prune([[18,1],[5,0],[0,1]]))
+function paperSearch(m){
+ const E={A:{B:3,D:1},B:{D:2,E:1,F:2},C:{E:5,F:4,G:3,H:3},D:{C:2},E:{D:3,F:3},F:{},G:{},H:{F:5}}
+ const h={A:5,B:5,C:5,D:7,E:3,F:3,G:0,H:3}
+ const pos={A:[62,29],B:[240,29],C:[240,255],D:[62,142],E:[240,142],F:[418,142],G:[62,255],H:[418,255]}
+ let base='<defs><marker id="tip" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#ad7947"/></marker></defs>'
+ for(const a in E)for(const b in E[a]){
+ let [x,y]=pos[a],[u,v]=pos[b],l=Math.hypot(u-x,v-y)
+ base+=line(x,y,u-22*(u-x)/l,v-22*(v-y)/l).replace('opacity=".55"','marker-end="url(#tip)"')+'<text x="'+((x+u)/2+11)+'" y="'+((y+v)/2-6)+'">'+E[a][b]+'</text>'
+ }
+ const frames=[],seen=new Set(),graph=m==='BFS'||m==='Greedy'
+ let open=[{p:'A',g:0,id:1}],id=1,expanded=0,order=[]
+ function rank({p,g}){return m==='A*'?g+h[p.at(-1)]:m==='Greedy'?h[p.at(-1)]:m==='DFS'?1-p.length:p.length-1}
+ while(open.length){
+ let {p,g,id:n}=open.shift(),s=p.at(-1),repeat=graph&&seen.has(s),goal=s==='G',loop=m==='DFS'&&p.slice(0,-1).includes(s)
+ order.push(s)
+ let msg='Expand '+s
+ if(loop)msg='D repeats on the same path. D → C → E → D repeats forever. No finite solution trace.'
+ else if(goal)msg='Return '+p.split('').join(' → ')+'. Depth '+(p.length-1)+', cost '+g+'.'
+ else if(repeat)msg='Skip repeated state '+s+'. No expansion.'
+ else{
+ seen.add(s);expanded++
+ for(const b in E[s])open.push({p:p+b,g:g+E[s][b],id:++id})
+ open.sort((a,b)=>rank(a)-rank(b)||a.id-b.id)
+ }
+ frames.push(svg(base+Object.keys(pos).map(a=>dot(...pos[a],a,a===s)).join(''),285)+'<b>#'+n+' · '+msg+'</b><br>Extracted '+order.join(' → ')+'<br>Generated '+id+' · Expanded '+expanded+' · Extracted '+order.length+'<br>OPEN · ID and state (priority)'+cells(open.map(a=>a.id+':'+a.p.at(-1)+'('+rank(a)+')').join(' ')||'∅',0))
+ if(goal||loop)break
+ }
+ return demo('June 2022 · Q1 · '+m,...frames)
+}
+branch(2,'June 2022 · Q1','Graph BFS versus tree DFS')
+const exam='Start A, goal G. Generate alphabetically, oldest tie first. Counts include the root and count a goal as extracted but not expanded. '
+note('BFS · exam graph','55',exam+'Order by depth.',paperSearch('BFS'),'2.55')
+note('DFS · exam tree','63–65',exam+'Priority = negative depth. Do not remove duplicates in tree search.',paperSearch('DFS'),'Tree-Search with deepest node first, oldest tie first')
+branch(3,'June 2022 · Q1','Heuristic search under exam rules')
+const est='h(A…H) = 5, 5, 5, 7, 3, 3, 0, 3.'
+note('Greedy · exam graph','13',exam+est+' Priority = h.',paperSearch('Greedy'),'Graph-Search with priority h')
+note('A* · exam tree','25–44',exam+est+' Priority = g + h.',paperSearch('A*'),'Tree-Search with priority g + h','Is this heuristic admissible?|No. C → G costs 3 but h(C) = 5. D → C → G costs 5 but h(D) = 7. The zero heuristic is admissible here.')
+function wheel(){
+ const frames=[],Q=Array.from({length:6},()=>[0,0])
+ function show(s,msg){
+ let pts=Q.map((_,i)=>[240+95*Math.cos((i-2)*Math.PI/3),123+95*Math.sin((i-2)*Math.PI/3)])
+ frames.push(svg(pts.map((p,i)=>line(...p,...pts[(i+1)%6])).join('')+pts.map((p,i)=>dot(...p,i+1,i===s)).join(''),248)+msg+table([['State',1,2,3,4,5,6],...['R','C'].map((a,j)=>[a,...Q.map((q,i)=>i===3?'—':q[j])])]))
+ }
+ show(0,'Start with zero estimates. The terminal state has no actions.')
+ for(let ep=1;ep<=3;ep++){
+ let s=0
+ while(s!==3){
+ let a=Q[s][0]>=Q[s][1]?0:1,t=(s+(a?5:1))%6,old=Q[s][a],u=t===3?5:Math.max(...Q[t])
+ Q[s][a]=.5*old+.5*(-1+u)
+ show(t,'Episode '+ep+' · '+(s+1)+' → '+(t+1)+'<br>Q('+(s+1)+','+'RC'[a]+') = .5 × '+old+' + .5 × (−1 + '+u+') = '+Q[s][a]+(t===3?' · terminal':''))
+ s=t
+ }
+ }
+ show(0,'Greedy policy for states 1…6 · '+Q.map(([r,c],i)=>i===3?'end':r>=c?'R':'C').join(' · ')+'. A greedy policy from three episodes has no general optimality guarantee.')
+ return demo('Three complete episodes',...frames)
+}
+branch(5,'Exam practice','Episodes and exploration')
+note('June 2022 · Q3 · six states','49–50','Start at 1. R moves clockwise, C counterclockwise. Prefer R on ties. α = .5, γ = 1, ε = 0. Use the lecture convention of −1 per move plus terminal utility 5 at state 4. Carry Q across episodes.',wheel(),'Choose greedy action, favour R on ties\nU ← 5 if terminal, otherwise max Q(s′,·)\nQ(s,a) ← .5 Q(s,a) + .5 (−1 + U)')
+note('Optimistic exploration','65–66','Use an optimistic score for actions tried fewer than Nₑ times. The Q-learning update still uses the greedy target.',steps('Count visits','Q = (.8,.4,.1). Visits = (10,1,2).','R⁺ = 1 and Nₑ = 3. Replace underexplored scores by 1.','Scores (.8,1,1) make actions two and three tie for selection.'),'f(u,n) = R⁺ if n < Nₑ, otherwise u\na ← argmaxₐ f(Q(s,a), N(s,a))')
+branch(7,'Continuous variables','Bounded random steps')
+note('Generate 2n neighbours','58–59','Both coordinates lie in [0,10]. With k=.1 the step is 1. Start every move from (.5,7).',steps('Clip to the range','Increase x by .2 → (.7,7).','Decrease x by .9 → (0,7) after clipping.','Increase y by .6 → (.5,7.6).','Decrease y by .3 → (.5,6.7).'),'stepᵢ ← k(maxᵢ − minᵢ)\nFor each coordinate i, generate two copies\n  xᵢ ← min(xᵢ + rand(0,stepᵢ), maxᵢ)\n  xᵢ ← max(xᵢ − rand(0,stepᵢ), minᵢ)')
+branch(8,'Design exercise','Graph colouring with k colours')
+note('Seven design decisions','18–26, 75','One possible design for the exercise.'+table([['Decision','Choice'],['Representation','One colour per vertex'],['Fitness','Minimize equal-colour edges'],['Initialize','Random valid colour labels'],['Select','Lowest conflicts in a tournament'],['Crossover','One cut between vertices'],['Mutate','Recolour one vertex'],['Replace','Children plus an elite']])+'Stop at zero conflicts or the evaluation budget.','','','Does swap mutation work?|It preserves valid labels but cannot change the colour counts. Recolouring can introduce an unused colour.')
+
+topics.forEach((v,i)=>index[i]=v.map(x=>x.t))
+
+const root={t:'Intelligent Systems',kids:titles.map((t,i)=>({t,kids:topics[i]}))}
+const $=s=>document.querySelector(s),main=$('main'),dlg=$('dialog'),q=$('input'),res=$('#results')
+let path=[]
+const at=p=>p.reduce((a,i)=>a.kids[i],root)
+function btn(parent,label,fn,cls=''){let b=document.createElement('button');b.innerHTML=label;b.onclick=fn;b.className=cls;parent.append(b);return b}
+const world=$('#world'),links=$('#lines'),sidebar=$('#sidebar'),menu=$('#menu')
+const compact=matchMedia('(max-width:900px)'),reduced=matchMedia('(prefers-reduced-motion: reduce)')
+const key=p=>p.join('/')
+const records=new Map()
+let camera={x:0,y:0,z:1},target=[],frame=0,narrow=false,initialized=false
+const hub={p:[],el:$('.hub'),x:0,y:0,alpha:1}
+records.set('',hub)
+function sidebarOpen(value){
+ sidebar.hidden=!value
+ sidebar.inert=!value
+ $('#shade').hidden=!value
+ menu.setAttribute('aria-expanded',String(value))
+}
+sidebarOpen(!compact.matches)
+menu.onclick=()=>{clearSearch();sidebarOpen(sidebar.hidden)}
+$('#shade').onclick=()=>sidebarOpen(false)
+compact.onchange=()=>sidebarOpen(!compact.matches)
+function navigation(){
+ const nav=$('nav')
+ nav.replaceChildren()
+ btn(nav,'⌂ Overview',()=>go([]))
+ if(path.length)btn(nav,'← Back',()=>go(path.slice(0,-1)))
+ for(let i=1;i<=path.length;i++){
+  const part=path.slice(0,i)
+  btn(nav,at(part).t,()=>go(part))
+ }
+ nav.lastElementChild.setAttribute('aria-current','location')
+ nav.scrollLeft=0
+ sidebar.innerHTML='<small>Syllabus · 10 units</small>'
+ function add(c,p){
+  const current=p.every((v,i)=>v===path[i])
+  const b=btn(sidebar,'<span>'+p.map(x=>x+1).join('.')+'</span>'+c.t,()=>go(p),p.length>1?'sub':'')
+  b.classList.toggle('chosen',current)
+  if(current&&p.length===path.length)b.setAttribute('aria-current','location')
+  if(current)c.kids.forEach((v,i)=>{if(v.kids)add(v,[...p,i])})
+ }
+ root.kids.forEach((c,i)=>add(c,[i]))
+ const help=document.createElement('div')
+ help.className='sidehelp'
+ help.textContent='Open a branch, drag to move, scroll or pinch to zoom. Use Esc to return.'
+ sidebar.append(help)
+ const active=sidebar.querySelector('[aria-current]')
+ if(active&&active.offsetTop+active.offsetHeight>sidebar.scrollTop+sidebar.clientHeight)sidebar.scrollTop=active.offsetTop-52
+}
+function clearSearch(){q.value='';res.replaceChildren()}
+function go(p){
+ clearSearch()
+ if(compact.matches)sidebarOpen(false)
+ if(location.hash.slice(1)!==key(p))location.hash=key(p)
+ draw(p)
+}
+function pageLabel(pg){return (pg.includes('–')?'pp. ':'p. ')+pg}
+function openNode(p){
+ const c=at(p)
+ if(c.kids){go(p);return}
+ const parent=p.slice(0,-1)
+ if(key(parent)!==key(path)||q.value)go(parent)
+ detail(p)
+}
+function record(c,p,parent){
+ const id=key(p)
+ let item=records.get(id)
+ if(!item){
+  const label=p.length===1?'Unit '+(p[0]+1):c.kids?'Section '+p.map(n=>n+1).join('.'):pageLabel(c.pg)
+  const sub=p.length===1?index[p[0]].slice(0,2).join(' · '):c.sub||''
+  const el=btn(world,'<i aria-hidden="true"></i><small>'+label+'</small><b>'+c.t+'</b><span>'+sub+'</span>',()=>{
+   if(c.kids&&key(path)===id)go(p.slice(0,-1))
+   else openNode(p)
+  },'card'+(p.length===1?' ready':''))
+
+  const edge=document.createElementNS('http://www.w3.org/2000/svg','path')
+  edge.setAttribute('fill','none');edge.setAttribute('stroke','#85a68b');edge.setAttribute('stroke-width','2.8')
+  links.append(edge)
+  item={p,el,parent,edge,x:parent.x,y:parent.y,alpha:0}
+  records.set(id,item)
+ }
+ const active=p.every((v,i)=>path[i]===v)
+ item.el.classList.toggle('active',id===key(path))
+ if(c.kids)item.el.setAttribute('aria-expanded',String(active))
+ item.el.querySelector('i').textContent=c.kids?(active?'−':'+'):'↗'
+ return item
+}
+function position(){
+ narrow=main.clientWidth<670
+ main.classList.toggle('narrow',narrow)
+ records.forEach(n=>n.keep=false)
+ function measure(n){
+  n.keep=true;n.el.hidden=false;n.el.inert=false
+  n.w=n.el.offsetWidth;n.h=n.el.offsetHeight
+ }
+ measure(hub);hub.tx=hub.ty=0
+ let parent=hub,below=hub.h/2
+ for(let depth=0;depth<=path.length;depth++){
+  const children=at(parent.p).kids.map((c,i)=>record(c,[...parent.p,i],parent))
+  children.forEach(measure)
+  if(narrow){
+   // Insert descendants immediately below their parent on tall displays.
+   const delta=children.reduce((sum,n)=>sum+n.h+16,0)
+   for(const n of records.values()){
+    if(n.keep&&n.p.length<=depth&&n.ty>parent.ty)n.ty+=delta
+   }
+   below=parent.ty+parent.h/2
+   for(const n of children){
+    n.tx=parent.tx+30;n.ty=below+16+n.h/2
+    below=n.ty+n.h/2
+   }
+  }else{
+   const side=path[0]<5?-1:1
+   const column=(list,direction)=>{
+    const gap=20
+    let y=parent.ty-(list.reduce((s,n)=>s+n.h,0)+(list.length-1)*gap)/2
+    for(const n of list){
+     n.tx=parent.tx+direction*(parent.w/2+n.w/2+84)
+     n.ty=y+n.h/2;y+=n.h+gap
+    }
+   }
+   if(depth)column(children,side)
+   else{column(children.slice(0,5),-1);column(children.slice(5),1)}
+  }
+  if(depth===path.length)target=[parent,...children]
+  else parent=children[path[depth]]
+ }
+ records.forEach(n=>{n.el.classList.toggle('context',!target.includes(n));if(!n.keep){n.el.inert=true;n.el.hidden=true;n.edge.style.display='none';n.alpha=0}})
+}
+function fit(){
+ let left=Math.min(...target.map(n=>n.tx-n.w/2)),right=Math.max(...target.map(n=>n.tx+n.w/2))
+ let top=Math.min(...target.map(n=>n.ty-n.h/2)),bottom=Math.max(...target.map(n=>n.ty+n.h/2))
+ const w=main.clientWidth,h=main.clientHeight,pad=narrow?16:36
+ const z=Math.max(.22,Math.min((w-2*pad)/(right-left),(h-2*pad)/(bottom-top),path.length?1.32:1.04))
+ return {x:w/2-z*(left+right)/2,y:h/2-z*(top+bottom)/2,z}
+}
+function transform(){
+ world.style.transform='translate3d('+camera.x+'px,'+camera.y+'px,0) scale('+camera.z+')'
+ $('#scale').textContent=Math.round(camera.z*100)+'%'
+}
+function paint(n){
+ n.el.style.transform='translate3d('+(n.x-n.w/2)+'px,'+(n.y-n.h/2)+'px,0)'
+ n.el.style.opacity=n.alpha
+ if(!n.parent)return
+ const a=n.parent,m=(a.x+n.x)/2
+ n.edge.style.display=''
+ n.edge.style.opacity=n.alpha
+ const d=narrow?'M'+a.x+' '+a.y+'H'+(n.x-n.w/2-20)+'V'+n.y+'H'+n.x:
+ 'M'+a.x+' '+a.y+'C'+m+' '+a.y+' '+m+' '+n.y+' '+n.x+' '+n.y
+ n.edge.setAttribute('d',d)
+}
+function travel(end,smooth=true){
+ cancelAnimationFrame(frame)
+ const start=performance.now(),from={...camera}
+ const visible=Array.from(records.values()).filter(n=>n.keep)
+ for(const n of visible){
+  if(!n.alpha&&n.parent){n.x=n.parent.tx;n.y=n.parent.ty}
+  n.origin=[n.x,n.y,n.alpha]
+ }
+ function tick(now){
+  const t=smooth&&!reduced.matches?Math.min(1,Math.max(0,(now-start)/430)):1
+  const ease=t*t*(3-2*t)
+  const mix=(a,b)=>a+(b-a)*ease
+  for(const n of visible){
+   n.x=mix(n.origin[0],n.tx);n.y=mix(n.origin[1],n.ty);n.alpha=mix(n.origin[2],1);paint(n)
+  }
+  camera={x:mix(from.x,end.x),y:mix(from.y,end.y),z:mix(from.z,end.z)}
+  transform()
+  frame=t<1?requestAnimationFrame(tick):0
+ }
+ tick(start)
+}
+function settle(){
+ if(!frame)return
+ cancelAnimationFrame(frame);frame=0
+ records.forEach(n=>{if(n.keep){n.x=n.tx;n.y=n.ty;n.alpha=1;paint(n)}})
+}
+function draw(p){
+ path=p;navigation();position();travel(fit(),initialized);initialized=true
+}
+let lastSize=''
+new ResizeObserver(()=>{
+ const size=main.clientWidth+'x'+main.clientHeight
+ if(initialized&&size!==lastSize){position();travel(fit(),false)}
+ lastSize=size
+}).observe(main)
+function zoom(factor,x=main.clientWidth/2,y=main.clientHeight/2,smooth=false){
+ settle()
+ const z=Math.min(2.6,Math.max(.18,camera.z*factor)),r=z/camera.z
+ const end={x:x+(camera.x-x)*r,y:y+(camera.y-y)*r,z}
+ if(smooth)travel(end)
+ else{camera=end;transform()}
+}
+$('#plus').onclick=()=>zoom(1.25,undefined,undefined,true)
+$('#minus').onclick=()=>zoom(.8,undefined,undefined,true)
+$('#fit').onclick=()=>travel(fit())
+main.addEventListener('wheel',e=>{
+ e.preventDefault()
+ const rect=main.getBoundingClientRect()
+ zoom(Math.exp(-Math.max(-120,Math.min(120,e.deltaY*(e.deltaMode?16:1)))*.002),e.clientX-rect.left,e.clientY-rect.top)
+},{passive:false})
+const fingers=new Map()
+let dragged=false
+function gesture(){
+ const [a,b]=fingers.values()
+ if(!b)return a
+ return {x:(a.x+b.x)/2,y:(a.y+b.y)/2,d:Math.max(1,Math.hypot(a.x-b.x,a.y-b.y))}
+}
+main.onpointerdown=e=>{
+ if(e.button!==0)return
+ if(!fingers.size)dragged=false
+ fingers.set(e.pointerId,{x:e.clientX,y:e.clientY})
+ if(fingers.size>1)dragged=true
+}
+main.onpointermove=e=>{
+ const last=fingers.get(e.pointerId)
+ if(!last||(!dragged&&Math.hypot(last.x-e.clientX,last.y-e.clientY)<5))return
+ dragged=true;settle();main.classList.add('moving')
+ main.setPointerCapture(e.pointerId)
+ const before=gesture()
+ fingers.set(e.pointerId,{x:e.clientX,y:e.clientY})
+ const after=gesture(),rect=main.getBoundingClientRect()
+ camera.x+=after.x-before.x;camera.y+=after.y-before.y
+ if(before.d)zoom(after.d/before.d,after.x-rect.left,after.y-rect.top)
+ else transform()
+}
+function release(e){
+ fingers.delete(e.pointerId)
+ if(!fingers.size)main.classList.remove('moving')
+}
+window.addEventListener('pointerup',release)
+window.addEventListener('pointercancel',release)
+main.addEventListener('click',e=>{if(dragged&&e.detail)e.stopPropagation()},true)
+document.addEventListener('keydown',e=>{
+ if(dlg.open)return
+ if(e.key==='Escape'){
+  if(q.value){clearSearch();q.blur()}
+  else if(compact.matches&&!sidebar.hidden)sidebarOpen(false)
+  else if(path.length)go(path.slice(0,-1))
+ }
+ if(e.target===q||e.ctrlKey||e.metaKey)return
+ if(e.key==='+'||e.key==='=')zoom(1.25)
+ if(e.key==='-')zoom(.8)
+ if(e.key==='0')travel(fit())
+})
+let timer
+const cards=[]
+function collect(node,p=[]){
+ if(node.kids)node.kids.forEach((v,i)=>collect(v,p.concat(i)))
+ else cards.push(p)
+}
+collect(root)
+function detail(p){
+ clearInterval(timer)
+ const node=at(p),a=$('article'),i=cards.findIndex(v=>key(v)===key(p))
+ a.innerHTML='<small>Unit '+(p[0]+1)+' · '+at(p.slice(0,-1)).t+' · '+pageLabel(node.pg)+'</small><h2>'+node.t+'</h2><section>'+node.text+'</section><div class="notes"></div>'
+ let body=a.querySelector('section')
+ if(node.run){
+ let j=0,f=node.run.frames
+ let box=document.createElement('div')
+ box.className='playbox'
+ box.innerHTML='<small>'+node.run.label+'</small><div class="tools"></div><div id="frame" aria-live="polite"></div>'
+ body.append(box)
+ let tools=box.querySelector('.tools')
+ function stop(){clearInterval(timer);play.textContent='▶ Play'}
+ function update(){
+ box.querySelector('#frame').innerHTML=f[j]
+ prev.disabled=!j;next.disabled=j===f.length-1
+ counter.textContent=(j+1)+' / '+f.length
+ if(next.disabled)stop()
+ }
+ const prev=btn(tools,'←',()=>{stop();j--;update()})
+ const play=btn(tools,'▶ Play',()=>{
+ if(play.textContent.includes('Pause'))return stop()
+ if(j===f.length-1)j=0
+ update();play.textContent='Ⅱ Pause'
+ timer=setInterval(()=>{j++;update()},2800)
+ },'primary')
+ const next=btn(tools,'→',()=>{stop();j++;update()})
+ prev.ariaLabel='Previous step';next.ariaLabel='Next step'
+ btn(tools,'Reset',()=>{stop();j=0;update()})
+ const counter=document.createElement('output');tools.append(counter);update()
+ }
+ if(node.code){
+ const d=document.createElement('details')
+ d.innerHTML='<summary>Pseudocode · '+(pseudo[node.code]?'lecture algorithm':'study version')+'</summary><pre></pre>'
+ d.querySelector('pre').textContent=pseudo[node.code]||node.code
+ body.append(d)
+ }
+ if(node.quiz){
+ let [question,answer]=node.quiz.split('|')
+ body.insertAdjacentHTML('beforeend','<p><strong>Try it</strong> · '+question+'</p><details><summary>Check answer</summary>'+answer+'</details>')
+ }
+ const tools=a.querySelector('.notes')
+ btn(tools,'← Previous',()=>openNode(cards[i-1])).disabled=i===0
+ const hide=btn(tools,'Hide',()=>{clearInterval(timer);body.hidden=!body.hidden;hide.textContent=body.hidden?'Show':'Hide';const b=body.querySelector('.primary');if(b)b.textContent='▶ Play'},'primary')
+ btn(tools,'Next →',()=>openNode(cards[i+1])).disabled=i===cards.length-1
+ if(!dlg.open)dlg.showModal()
+ dlg.scrollTop=0
+}
+dlg.onclose=()=>clearInterval(timer)
+
+const norm=x=>x.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')
+q.oninput=()=>{res.replaceChildren();let v=norm(q.value.trim());if(!v)return;if(compact.matches)sidebarOpen(false)
+function find(a,p){a.kids?.forEach((c,i)=>{let z=[...p,i];if(norm(c.t+' '+(c.text||'')).includes(v))btn(res,'<small>Unit '+(z[0]+1)+' · '+a.t+'</small><br>'+c.t,()=>openNode(z),'result');find(c,z)})}find(root,[]);if(!res.childElementCount)res.textContent='No matches'}
+document.addEventListener('pointerdown',e=>{if(q.value&&e.target!==q&&!res.contains(e.target))clearSearch()})
+$('#close').onclick=()=>dlg.close();dlg.onclick=e=>{if(e.target===dlg)dlg.close()}
+function route(){let p=location.hash.slice(1).split('/').filter(Boolean).map(Number);try{if(!at(p).kids)throw Error()}catch{p=[]}draw(p)}
+onhashchange=()=>{if(location.hash.slice(1)!==path.join('/'))route()};route()
+</script></html>
