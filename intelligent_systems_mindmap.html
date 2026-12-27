@@ -250,7 +250,7 @@ function steps(label,...s){
 }
 function svg(body,h=210){return '<svg class="diagram" viewBox="0 0 480 '+h+'">'+body+'</svg>'}
 function dot(x,y,t,on=false){return '<circle cx="'+x+'" cy="'+y+'" r="20" fill="'+(on?'#f4c783':'#3d634d')+'"/><text class="node-label" x="'+x+'" y="'+y+'" dominant-baseline="central" style="fill:'+(on?'#272928':'white')+'">'+t+'</text>'}
-function line(x,y,a,b){return '<path d="M'+x+' '+y+' L'+a+' '+b+'" stroke="currentColor" opacity=".55" stroke-width="2"/>'}
+function line(x,y,a,b){return '<path d="M'+x+' '+y+' L'+a+' '+b+'" stroke="currentColor" opacity="0.55" stroke-width="2"/>'}
 function puzzle(){
  return demo('Slide the tiles',...['123456_78','1234567_8','12345678_'].map((s,i)=>{
  const board=(v,live)=>'<div class="puzzle">'+[...v].map(c=>'<div class="'+(c==='_'?'blank':live&&Number(c)===6+i?'moved':'')+'">'+(c==='_'?(live&&i<2?'→':''):c)+'</div>').join('')+'</div>'
@@ -275,7 +275,7 @@ function qGrid(){
  const fmt=x=>String(Math.round((x+1e-10)*1000)/1000)
  const episodes=[[[0,1,2],[2,0,3],[3,1,5]],[[0,0,1],[1,1,3],[3,1,5]],[[0,2,0],[0,3,0],[0,0,1],[1,1,3],[3,1,2]]]
  episodes.forEach((ep,e)=>ep.forEach(([s,a,t],i)=>{
- const old=q[s][a],future=t===5?1:Math.max(...q[t]),next=.5*old+.5*(-.05+future),arrow='↑→↓←'[a]
+ const old=q[s][a],future=t===5?1:Math.max(...q[t]),next=0.5*old+0.5*(-0.05+future),arrow='↑→↓←'[a]
  q[s][a]=Number(fmt(next))
  let grid='<div class="qgrid">'+[1,3,5,0,2,4].map(k=>{
  let v='<div class="state '+(k===t?'dest':'')+'"><b>s'+k+'</b>'
@@ -289,7 +289,7 @@ function qGrid(){
 function mdpGraph(){
  let g='<defs><marker id="mdpEnd" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#8ca278"/></marker></defs>'
  for(const [d,x,y,t] of [
- ['M79 112Q97 22 217 31',116,24,'a₁ · .9'],['M51 137C2 139 16 213 68 155',55,210,'a₁ · .1'],['M223 48Q185 124 94 129',145,80,'a₁ · .9'],['M240 55V184',280,121,'a₁ · .1'],['M90 146Q143 216 218 206',129,222,'a₂ · 1'],['M263 31Q380 22 399 108',334,21,'a₂ · 1'],['M263 207Q375 210 396 151',329,171,'a₃ · .5'],['M245 229C291 265 318 207 263 215',342,241,'a₃ · .5']])
+ ['M79 112Q97 22 217 31',116,24,'a₁ · 0.9'],['M51 137C2 139 16 213 68 155',55,210,'a₁ · 0.1'],['M223 48Q185 124 94 129',145,80,'a₁ · 0.9'],['M240 55V184',280,121,'a₁ · 0.1'],['M90 146Q143 216 218 206',129,222,'a₂ · 1'],['M263 31Q380 22 399 108',334,21,'a₂ · 1'],['M263 207Q375 210 396 151',329,171,'a₃ · 0.5'],['M245 229C291 265 318 207 263 215',342,241,'a₃ · 0.5']])
  g+='<path d="'+d+'" stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#mdpEnd)"/><text x="'+x+'" y="'+y+'">'+t+'</text>'
  return svg(g+dot(72,134,'s₁')+dot(240,32,'s₂')+dot(240,207,'s₃')+dot(405,130,'s₄',true),260)
 }
@@ -297,16 +297,16 @@ function sweeps(){
  let history=[[0,0,0,1]],frames=[]
  const f=x=>+x.toFixed(5)
  for(let n=1;n<=5;n++){
- let [a,b,c]=history.at(-1),v=[f(Math.max(.1*a+.9*b,c)),1,f(.5*c+.5),1]
+ let [a,b,c]=history.at(-1),v=[f(Math.max(0.1*a+0.9*b,c)),1,f(0.5*c+0.5),1]
  history.push(v)
- frames.push(mdpGraph()+table([['U',...history.map((_,j)=>j)],...v.map((_,k)=>['s'+(k+1),...history.map((r,j)=>j===n?'<mark>'+r[k]+'</mark>':r[k])])])+'<div class="rule"><b>Sweep '+n+' · read column '+(n-1)+'</b><br>s₁ → max(.1 × '+a+' + .9 × '+b+', '+c+') = '+v[0]+'<br>s₂ → max('+f(.9*a+.1*c)+', 1) = 1<br>s₃ → .5 × '+c+' + .5 × 1 = '+v[2]+'</div>'+(n===5?'Greedy policy · s₁ takes a₁, s₂ takes a₂, s₃ takes a₃.':''))
+ frames.push(mdpGraph()+table([['U',...history.map((_,j)=>j)],...v.map((_,k)=>['s'+(k+1),...history.map((r,j)=>j===n?'<mark>'+r[k]+'</mark>':r[k])])])+'<div class="rule"><b>Sweep '+n+' · read column '+(n-1)+'</b><br>s₁ → max(0.1 × '+a+' + 0.9 × '+b+', '+c+') = '+v[0]+'<br>s₂ → max('+f(0.9*a+0.1*c)+', 1) = 1<br>s₃ → 0.5 × '+c+' + 0.5 × 1 = '+v[2]+'</div>'+(n===5?'Greedy policy · s₁ takes a₁, s₂ takes a₂, s₃ takes a₃.':''))
  }
  return demo('Five Bellman sweeps',...frames)
 }
 function cliff(){
  return demo('Compare routes around the cliff',...[0,1,2].map(k=>{
  let g=''
- for(let i=0;i<48;i++)g+='<rect x="'+(6+i%12*39)+'" y="'+(5+Math.floor(i/12)*39)+'" width="38" height="38" rx="3" fill="'+(i>36&&i<47?'#cc795a':'#83a689')+'" opacity=".45"/>'
+ for(let i=0;i<48;i++)g+='<rect x="'+(6+i%12*39)+'" y="'+(5+Math.floor(i/12)*39)+'" width="38" height="38" rx="3" fill="'+(i>36&&i<47?'#cc795a':'#83a689')+'" opacity="0.45"/>'
  if(k!==1)g+='<path d="M25 140V102H454V140" fill="none" stroke="#c67b2f" stroke-width="5"/>'
  if(k!==0)g+='<path d="M25 140V24H454V140" fill="none" stroke="#62966e" stroke-width="5" stroke-dasharray="10 4"/>'
  return svg(g+'<text x="25" y="148">S</text><text x="454" y="148">G</text><text x="240" y="147">CLIFF · −100</text>',170)+['Q-learning · 13 steps. The shortest greedy path runs right beside the cliff.','SARSA · 17 steps. The longer path leaves room for exploratory moves.','A downward slip from the orange path sends the agent back to Start. SARSA accounts for this risk in its target.'][k]
@@ -407,15 +407,15 @@ branch(5,'Known model · MDP','Bellman updates and policies')
 note('Model a decision process','12–27',table([['Symbol','Meaning'],['S, F','Nonterminal and terminal states'],['A(s)','Available actions'],['T(s,a,s′)','Probability of the next state'],['R(s,a), R(f)','Immediate and terminal rewards'],['γ','Discount on future utility'],['π(s)','Action selected in state s']])+'Maximize expected discounted return. A small γ favours immediate rewards. Keep U(f) = R(f).')
 const mdp='The four-state example uses zero move rewards, γ = 1 and terminal utility U(s₄) = 1. Each edge gives the action and its probability.'
 note('Value iteration','28–30',mdp+' Update all states from the previous sweep. Values are shown to five decimal places.',sweeps(),'Value-Iteration(MDP, ε)\nU(s) ← 0 for s ∈ S, U(f) ← R(f) for f ∈ F\nrepeat\n  δ ← 0, U′ ← U\n  for each s ∈ S\n    U′(s) ← maxₐ [R(s,a) + γ Σ T(s,a,s′)U(s′)]\n    δ ← max(δ, |U′(s) − U(s)|)\n  U ← U′\nuntil δ < ε\nreturn U')
-note('Policy iteration','33–36',mdp+' Evaluate only π(s), then compare every action to improve π.',demo('Evaluate and improve',...['Start with a₂ at s₁, a₂ at s₂ and a₃ at s₃.','Evaluate until convergence. U₃ = .5 U₃ + .5 gives U₃ = 1. Then U₁ = U₃ = 1 and U₂ = 1.','Improve. Both choices at s₁ and s₂ now give 1. Keep the current action on ties. The policy is stable.'].map(x=>mdpGraph()+'<div class="rule">'+x+'</div>')),pseudo['5.36']+'\nPolicyEvaluation: repeat synchronous sweeps until δ < ε\n  U′(s) ← R(s,π(s)) + γ Σ T(s,π(s),s′)U(s′)\nPolicyImprovement: for each s\n  π′(s) ← argmaxₐ [R(s,a) + γ Σ T(s,a,s′)U(s′)]')
-note('Stochastic transitions','19–28','Average possible outcomes of ONE action before comparing actions.',steps('Calculate the backup','A risky move costs 1. It reaches +10 with probability .8 and −5 otherwise.','Expected successor utility = .8×10 + .2×(−5) = 7.','γ = .9 gives −1 + .9×7 = 5.3. Prefer this over a sure return of 5.'))
+note('Policy iteration','33–36',mdp+' Evaluate only π(s), then compare every action to improve π.',demo('Evaluate and improve',...['Start with a₂ at s₁, a₂ at s₂ and a₃ at s₃.','Evaluate until convergence. U₃ = 0.5 U₃ + 0.5 gives U₃ = 1. Then U₁ = U₃ = 1 and U₂ = 1.','Improve. Both choices at s₁ and s₂ now give 1. Keep the current action on ties. The policy is stable.'].map(x=>mdpGraph()+'<div class="rule">'+x+'</div>')),pseudo['5.36']+'\nPolicyEvaluation: repeat synchronous sweeps until δ < ε\n  U′(s) ← R(s,π(s)) + γ Σ T(s,π(s),s′)U(s′)\nPolicyImprovement: for each s\n  π′(s) ← argmaxₐ [R(s,a) + γ Σ T(s,a,s′)U(s′)]')
+note('Stochastic transitions','19–28','Average possible outcomes of ONE action before comparing actions.',steps('Calculate the backup','A risky move costs 1. It reaches +10 with probability 0.8 and −5 otherwise.','Expected successor utility = 0.8×10 + 0.2×(−5) = 7.','γ = 0.9 gives −1 + 0.9×7 = 5.3. Prefer this over a sure return of 5.'))
 branch(5,'Unknown model · learn from samples','Q-learning versus SARSA')
 for(const on of [false,true]){
  let name=on?'SARSA':'Q-learning'
- note(name,on?'68–72':'50–53','Update only the visited pair. '+(on?'On-policy uses the next action actually selected. Each step costs 1. Falling costs 100 and returns the agent to S. The routes use ε = .1.':'Off-policy uses the best next action even during exploration. Each move costs .05 with α = .5 and γ = 1. Read the four Q values by direction. The arrow shows the attempted action. Round each update to three decimals as in the slides.'),on?cliff():qGrid(),name+'(environment, α, γ, ε, N)\nInitialize Q to 0\nfor each episode\n  s ← Reset(environment)'+(on?'\n  a ← EpsilonGreedy(Q,s,ε)':'')+'\n  repeat'+(on?'':'\n    a ← EpsilonGreedy(Q,s,ε)')+'\n    (s′,r,terminal) ← Step(environment,a)\n    if terminal then target ← r + γR(s′)\n    else '+(on?'a′ ← EpsilonGreedy(Q,s′,ε)\n         target ← r + γQ(s′,a′)':'target ← r + γ maxₐ′ Q(s′,a′)')+'\n    Q(s,a) ← (1−α)Q(s,a) + α target\n    s ← s′'+(on?', a ← a′ if nonterminal':'')+'\n  until terminal or step limit\nreturn π(s) = argmaxₐ Q(s,a)')
+ note(name,on?'68–72':'50–53','Update only the visited pair. '+(on?'On-policy uses the next action actually selected. Each step costs 1. Falling costs 100 and returns the agent to S. The routes use ε = 0.1.':'Off-policy uses the best next action even during exploration. Each move costs 0.05 with α = 0.5 and γ = 1. Read the four Q values by direction. The arrow shows the attempted action. Round each update to three decimals as in the slides.'),on?cliff():qGrid(),name+'(environment, α, γ, ε, N)\nInitialize Q to 0\nfor each episode\n  s ← Reset(environment)'+(on?'\n  a ← EpsilonGreedy(Q,s,ε)':'')+'\n  repeat'+(on?'':'\n    a ← EpsilonGreedy(Q,s,ε)')+'\n    (s′,r,terminal) ← Step(environment,a)\n    if terminal then target ← r + γR(s′)\n    else '+(on?'a′ ← EpsilonGreedy(Q,s′,ε)\n         target ← r + γQ(s′,a′)':'target ← r + γ maxₐ′ Q(s′,a′)')+'\n    Q(s,a) ← (1−α)Q(s,a) + α target\n    s ← s′'+(on?', a ← a′ if nonterminal':'')+'\n  until terminal or step limit\nreturn π(s) = argmaxₐ Q(s,a)')
 }
-note('SARSA vs Q-learning · one update','68–71','Use the same transition for both methods. Old Q = 2, reward = 1, α = .5 and γ = .9.',demo('Compare the targets',...['The next state offers two actions. Exploration chooses the second.','Q-learning takes the maximum. Target = 1 + .9 × 4 = 4.6. New Q = 3.3.','SARSA uses the selected action. Target = 1 + .9 × 1 = 1.9. New Q = 1.95.'].map((m,i)=>cells('4 1',i===1?0:1)+m)))
-note('Exploration and terminal rewards','50–70','ε-greedy chooses a random action with probability ε and otherwise exploits a maximum. α controls how much new evidence replaces the old estimate.','','','With r = −.05, γ = .9, R(f) = 1 and α = 1, what is the final update?|Use the slides’ separate terminal reward. Q becomes −.05 + .9×1 = .85. Do not maximize over terminal actions.')
+note('SARSA vs Q-learning · one update','68–71','Use the same transition for both methods. Old Q = 2, reward = 1, α = 0.5 and γ = 0.9.',demo('Compare the targets',...['The next state offers two actions. Exploration chooses the second.','Q-learning takes the maximum. Target = 1 + 0.9 × 4 = 4.6. New Q = 3.3.','SARSA uses the selected action. Target = 1 + 0.9 × 1 = 1.9. New Q = 1.95.'].map((m,i)=>cells('4 1',i===1?0:1)+m)))
+note('Exploration and terminal rewards','50–70','ε-greedy chooses a random action with probability ε and otherwise exploits a maximum. α controls how much new evidence replaces the old estimate.','','','With r = −0.05, γ = 0.9, R(f) = 1 and α = 1, what is the final update?|Use the slides’ separate terminal reward. Q becomes −0.05 + 0.9×1 = 0.85. Do not maximize over terminal actions.')
 branch(6,'Choose an encoding','Representation, evaluation and direction')
 note('Formulation checklist','15–20','Write one complete candidate, its domain and feasibility rules. Define a numeric evaluation and state whether to minimize or maximize. The path to the candidate is usually irrelevant.')
 note('SAT and MaxSAT','21–27','Use one bit per variable. SAT requires every clause to be true. MaxSAT maximizes the number satisfied.',steps('Evaluate a bit string','(x ∨ y) ∧ (¬x ∨ y). Start with x=1, y=0.','First clause true, second false. Score 1 of 2.','Flip y. Both clauses hold. Score 2 of 2.'))
@@ -434,17 +434,17 @@ function hill(...frames){
 }
 const land='Maximize the label at each point. Neighbours are one position away unless specified.'
 note('Hill climbing','14–27',land+' Inspect the whole neighbourhood. First improvement instead accepts the first strictly better candidate.',hill([0,'Start here.'],[1,'4 beats 1.'],[2,'6 beats both 4 and 3. Stop at a local maximum. The global maximum is 9.']),'7.14')
-note('Stochastic hill climbing','27–29',land+' With probability q choose the best neighbour, otherwise a random one. Keep the best separately.',hill([2,'q = .8. Best seen = 6.'],[3,'Draw .9. A random move drops to 3. Best remains 6.'],[4,'Another random move reaches 5.'],[5,'Draw .2. Take the best neighbour, score 9.']),'7.28')
+note('Stochastic hill climbing','27–29',land+' With probability q choose the best neighbour, otherwise a random one. Keep the best separately.',hill([2,'q = 0.8. Best seen = 6.'],[3,'Draw 0.9. A random move drops to 3. Best remains 6.'],[4,'Another random move reaches 5.'],[5,'Draw 0.2. Take the best neighbour, score 9.']),'7.28')
 branch(7,'Escape a local optimum','Restarts, perturbations and cooling')
 note('Randomized local search · RLS','32–38',land+' Restart independently.',hill([1,'First random start.'],[2,'Hill climbing returns 6.'],[6,'Fresh random start.'],[5,'Second climb returns 9. Keep 9.']),'7.32')
 note('Iterated local search · ILS','39–45',land+' Perturb the last local optimum. Keep a separate best-ever solution.',hill([2,'First climb ends at score 6.'],[4,'Perturb by +2 positions.'],[5,'Climb again. Record 9 and perturb from here next.']),'IteratedLocalSearch()\nx ← HillClimbing(GenerateRandomConfiguration())\nsolution ← x, iter ← 1\nwhile iter < MaxIters\n  xp ← Perturbate(x)\n  x′ ← HillClimbing(xp)\n  if f(x′) > f(solution) then solution ← x′\n  x ← x′, iter ← iter + 1\nreturn solution')
 note('Variable neighbourhood search · VNS','46–47',land+' Let Nₖ contain positions exactly k steps away.',hill([2,'k = 1. Neither adjacent score exceeds 6.'],[2,'k = 2 gives 1 and 5. Increase k.'],[5,'k = 3 reaches 9. Reset k to 1 after improvement.']),'7.47')
-note('Simulated annealing','48–53','Minimize here. Δ = new cost − current cost. Always accept Δ ≤ 0. For a worse move compare a uniform draw with exp(−Δ/T).',steps('Replay the same proposal','Current cost 8, proposal 10. Δ = 2. Draw = .4.','At T = 5, exp(−.4) ≈ .670. Accept 10, but retain best 8.','Replay from 8 at T = 1. Probability ≈ .135. Reject 10.','Cool after L trials. Lower T makes uphill moves less likely.'),'7.51')
-note('Gradient descent','54–59','For a differentiable objective, step against the gradient to minimize. The step size matters.',steps('Minimize x²','x = 4, η = .25, derivative = 8.','x ← 4 − .25×8 = 2.','x ← 2 − .25×4 = 1. Costs fall from 16 to 4 to 1.'),'repeat until stopping condition\n  x ← x − η∇f(x)')
+note('Simulated annealing','48–53','Minimize here. Δ = new cost − current cost. Always accept Δ ≤ 0. For a worse move compare a uniform draw with exp(−Δ/T).',steps('Replay the same proposal','Current cost 8, proposal 10. Δ = 2. Draw = 0.4.','At T = 5, exp(−0.4) ≈ 0.670. Accept 10, but retain best 8.','Replay from 8 at T = 1. Probability ≈ 0.135. Reject 10.','Cool after L trials. Lower T makes uphill moves less likely.'),'7.51')
+note('Gradient descent','54–59','For a differentiable objective, step against the gradient to minimize. The step size matters.',steps('Minimize x²','x = 4, η = 0.25, derivative = 8.','x ← 4 − 0.25×8 = 2.','x ← 2 − 0.25×4 = 1. Costs fall from 16 to 4 to 1.'),'repeat until stopping condition\n  x ← x − η∇f(x)')
 branch(8,'Evolve a population','Selection, crossover and replacement')
 function genes(label,...a){return demo(label,...a.map(([s,t])=>cells(s.split('').join(' '))+'<div class="rule">'+t+'</div>'))}
 note('Basic genetic algorithm','18–26','One chromosome encodes one candidate. A gene is one coordinate. Evaluate before selection and after variation.',genes('Maximize the number of ones',['1100','Population 1100, 0011, 1000, 0000. Scores 2, 2, 1, 0.'],['0011','Two tournaments select 1100 and 0011.'],['1111','Cut after position 2. Children 1111 and 0000.'],['0100','Flip bit 2 of the second child. Its score rises to 1.'],['1111','Keep the best four from parents and children. Scores 4, 2, 2, 1.']),'P ← GeneratePopulation()\nEvaluate(P), xbest ← best individual of P\nwhile stopCondition = false\n  P′ ← SelectPopulation(P)\n  Crossover(P′)\n  Mutation(P′)\n  Evaluate(P′)\n  P ← Combine(P ∪ P′)\n  if best of P is better than xbest then xbest ← best of P\nreturn xbest')
-note('Roulette, rank and tournament','27–32','Maximize scores A=6, B=3, C=1. Roulette uses nonnegative scores with positive sum. For minimization, invert the ordering or use a minimum tournament.',steps('Select a parent','Roulette intervals A [0,.6), B [.6,.9), C [.9,1). Draw .72 selects B.','Rank weights 3,2,1. A now has probability 3/6 instead of 6/10.','Tournament draws B and C. B wins. Larger tournaments usually increase pressure.'),'Roulette: pᵢ = fᵢ / Σ fⱼ\nRank: pᵢ = 2(N − posᵢ + 1) / (N² + N)\nTournament: sample k and return the best')
+note('Roulette, rank and tournament','27–32','Maximize scores A=6, B=3, C=1. Roulette uses nonnegative scores with positive sum. For minimization, invert the ordering or use a minimum tournament.',steps('Select a parent','Roulette intervals A [0,0.6), B [0.6,0.9), C [0.9,1). Draw 0.72 selects B.','Rank weights 3,2,1. A now has probability 3/6 instead of 6/10.','Tournament draws B and C. B wins. Larger tournaments usually increase pressure.'),'Roulette: pᵢ = fᵢ / Σ fⱼ\nRank: pᵢ = 2(N − posᵢ + 1) / (N² + N)\nTournament: sample k and return the best')
 note('Binary crossover and mutation','33–37','Use a suffix, a segment or a mask to choose the contributing parent. Mutation changes individual genes.',genes('Combine 111111 and 000000',['111000','One point after 3.'],['110011','Two points after 2 and 4.'],['101010','Uniform mask chooses alternating parents.'],['101110','Flip the fourth bit of the last child.']),'Choose one parent per position using the cut points or mask.\nFor each bit, flip with probability pₘ.')
 note('Replacement','45–47','Parents score 7,5,9,2. Children score 8,7,5,3.',steps('Which scores survive?','Generational replacement keeps 8,7,5,3. The best parent disappears.','Elitism preserves 9 in place of the weakest child.','Best four from the union give 9,8,7,7.'))
 branch(8,'Keep permutations valid','2PCX versus PMX')
@@ -456,7 +456,7 @@ note('Compare algorithms fairly','62–71','No Free Lunch cautions against a uni
 branch(9,'Learn from examples','Targets, features and generalization')
 note('Choose a paradigm','5–9',table([['Evidence','Task','Example'],['Numeric target','Regression','Delivery time'],['Class label','Classification','Phishing'],['No target','Clustering','Student groups'],['Reward signal','Reinforcement','Robot policy']])+'An instance becomes a vector of features. A hypothesis maps that representation to an output. Inductive bias guides choices beyond the observed data.')
 note('Underfit or overfit?','10–15','Compare errors on training and unseen data. In this illustrative plot, complexity increases to the right.'+svg('<path d="M50 20V170H455M52 30Q180 154 440 166" stroke="#719e76" stroke-width="4" fill="none"/><path d="M52 28Q260 260 440 35" stroke="#c88249" stroke-width="4" fill="none"/><text x="347" y="48">Validation</text><text x="380" y="145">Training</text><text x="245" y="198">Complexity →</text>'),'','','Training error is zero. Is deployment safe?|No. A flexible model can memorize training cases. Estimate performance on fresh representative data and monitor distribution shift.')
-note('PAC sample bound','16–22','For finite H, independent examples from the same distribution and a consistent learner, require error at most ε with confidence at least 1−δ.',steps('How many examples?','ε = .10, δ = .05, |H| = 100. Confidence = .95.','ln 100 + ln 20 ≈ 7.6009. Divide by .10.','N ≥ 76.009… Round up to 77. This is sufficient, not a measured error.'),'N ≥ (ln |H| + ln(1/δ)) / ε')
+note('PAC sample bound','16–22','For finite H, independent examples from the same distribution and a consistent learner, require error at most ε with confidence at least 1−δ.',steps('How many examples?','ε = 0.10, δ = 0.05, |H| = 100. Confidence = 0.95.','ln 100 + ln 20 ≈ 7.6009. Divide by 0.10.','N ≥ 76.009… Round up to 77. This is sufficient, not a measured error.'),'N ≥ (ln |H| + ln(1/δ)) / ε')
 branch(9,'From data to deployment','CRISP-DM and monitoring')
 note('CRISP-DM','17–20','The phases are iterative. If evaluation exposes missing data, revisit preparation.',steps('Phishing example','Business understanding · reduce missed phishing messages.','Data understanding · check labels and class balance.','Preparation · derive features available at prediction time.','Modelling · fit a classifier.','Evaluation · inspect mistakes on held-out mail.','Deployment · monitor new vocabulary and error rates.'))
 note('Distribution shift','15–20','A model learned on old email may encounter new tactics. Compare incoming feature distributions and performance once new labels arrive. Associations alone do not establish causes.')
@@ -530,7 +530,7 @@ function paperSearch(m){
  let base='<defs><marker id="tip" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#ad7947"/></marker></defs>'
  for(const a in E)for(const b in E[a]){
  let [x,y]=pos[a],[u,v]=pos[b],l=Math.hypot(u-x,v-y)
- base+=line(x,y,u-22*(u-x)/l,v-22*(v-y)/l).replace('opacity=".55"','marker-end="url(#tip)"')+'<text x="'+((x+u)/2+11)+'" y="'+((y+v)/2-6)+'">'+E[a][b]+'</text>'
+ base+=line(x,y,u-22*(u-x)/l,v-22*(v-y)/l).replace('opacity="0.55"','marker-end="url(#tip)"')+'<text x="'+((x+u)/2+11)+'" y="'+((y+v)/2-6)+'">'+E[a][b]+'</text>'
  }
  const frames=[],seen=new Set(),graph=m==='BFS'||m==='Greedy'
  let open=[{p:'A',g:0,id:1}],id=1,expanded=0,order=[]
@@ -571,8 +571,8 @@ function wheel(){
  let s=0
  while(s!==3){
  let a=Q[s][0]>=Q[s][1]?0:1,t=(s+(a?5:1))%6,old=Q[s][a],u=t===3?5:Math.max(...Q[t])
- Q[s][a]=.5*old+.5*(-1+u)
- show(t,'Episode '+ep+' · '+(s+1)+' → '+(t+1)+'<br>Q('+(s+1)+','+'RC'[a]+') = .5 × '+old+' + .5 × (−1 + '+u+') = '+Q[s][a]+(t===3?' · terminal':''))
+ Q[s][a]=0.5*old+0.5*(-1+u)
+ show(t,'Episode '+ep+' · '+(s+1)+' → '+(t+1)+'<br>Q('+(s+1)+','+'RC'[a]+') = 0.5 × '+old+' + 0.5 × (−1 + '+u+') = '+Q[s][a]+(t===3?' · terminal':''))
  s=t
  }
  }
@@ -580,10 +580,10 @@ function wheel(){
  return demo('Three complete episodes',...frames)
 }
 branch(5,'Exam practice','Episodes and exploration')
-note('June 2022 · Q3 · six states','49–50','Start at 1. R moves clockwise, C counterclockwise. Prefer R on ties. α = .5, γ = 1, ε = 0. Use the lecture convention of −1 per move plus terminal utility 5 at state 4. Carry Q across episodes.',wheel(),'Choose greedy action, favour R on ties\nU ← 5 if terminal, otherwise max Q(s′,·)\nQ(s,a) ← .5 Q(s,a) + .5 (−1 + U)')
-note('Optimistic exploration','65–66','Use an optimistic score for actions tried fewer than Nₑ times. The Q-learning update still uses the greedy target.',steps('Count visits','Q = (.8,.4,.1). Visits = (10,1,2).','R⁺ = 1 and Nₑ = 3. Replace underexplored scores by 1.','Scores (.8,1,1) make actions two and three tie for selection.'),'f(u,n) = R⁺ if n < Nₑ, otherwise u\na ← argmaxₐ f(Q(s,a), N(s,a))')
+note('June 2022 · Q3 · six states','49–50','Start at 1. R moves clockwise, C counterclockwise. Prefer R on ties. α = 0.5, γ = 1, ε = 0. Use the lecture convention of −1 per move plus terminal utility 5 at state 4. Carry Q across episodes.',wheel(),'Choose greedy action, favour R on ties\nU ← 5 if terminal, otherwise max Q(s′,·)\nQ(s,a) ← 0.5 Q(s,a) + 0.5 (−1 + U)')
+note('Optimistic exploration','65–66','Use an optimistic score for actions tried fewer than Nₑ times. The Q-learning update still uses the greedy target.',steps('Count visits','Q = (0.8,0.4,0.1). Visits = (10,1,2).','R⁺ = 1 and Nₑ = 3. Replace underexplored scores by 1.','Scores (0.8,1,1) make actions two and three tie for selection.'),'f(u,n) = R⁺ if n < Nₑ, otherwise u\na ← argmaxₐ f(Q(s,a), N(s,a))')
 branch(7,'Continuous variables','Bounded random steps')
-note('Generate 2n neighbours','58–59','Both coordinates lie in [0,10]. With k=.1 the step is 1. Start every move from (.5,7).',steps('Clip to the range','Increase x by .2 → (.7,7).','Decrease x by .9 → (0,7) after clipping.','Increase y by .6 → (.5,7.6).','Decrease y by .3 → (.5,6.7).'),'stepᵢ ← k(maxᵢ − minᵢ)\nFor each coordinate i, generate two copies\n  xᵢ ← min(xᵢ + rand(0,stepᵢ), maxᵢ)\n  xᵢ ← max(xᵢ − rand(0,stepᵢ), minᵢ)')
+note('Generate 2n neighbours','58–59','Both coordinates lie in [0,10]. With k=0.1 the step is 1. Start every move from (0.5,7).',steps('Clip to the range','Increase x by 0.2 → (0.7,7).','Decrease x by 0.9 → (0,7) after clipping.','Increase y by 0.6 → (0.5,7.6).','Decrease y by 0.3 → (0.5,6.7).'),'stepᵢ ← k(maxᵢ − minᵢ)\nFor each coordinate i, generate two copies\n  xᵢ ← min(xᵢ + rand(0,stepᵢ), maxᵢ)\n  xᵢ ← max(xᵢ − rand(0,stepᵢ), minᵢ)')
 branch(8,'Design exercise','Graph colouring with k colours')
 note('Seven design decisions','18–26, 75','One possible design for the exercise.'+table([['Decision','Choice'],['Representation','One colour per vertex'],['Fitness','Minimize equal-colour edges'],['Initialize','Random valid colour labels'],['Select','Lowest conflicts in a tournament'],['Crossover','One cut between vertices'],['Mutate','Recolour one vertex'],['Replace','Children plus an elite']])+'Stop at zero conflicts or the evaluation budget.','','','Does swap mutation work?|It preserves valid labels but cannot change the colour counts. Recolouring can introduce an unused colour.')
 
@@ -722,7 +722,7 @@ function fit(){
  let left=Math.min(...target.map(n=>n.tx-n.w/2)),right=Math.max(...target.map(n=>n.tx+n.w/2))
  let top=Math.min(...target.map(n=>n.ty-n.h/2)),bottom=Math.max(...target.map(n=>n.ty+n.h/2))
  const w=main.clientWidth,h=main.clientHeight,pad=narrow?16:36
- const z=Math.max(.22,Math.min((w-2*pad)/(right-left),(h-2*pad)/(bottom-top),path.length?1.32:1.04))
+ const z=Math.max(0.22,Math.min((w-2*pad)/(right-left),(h-2*pad)/(bottom-top),path.length?1.32:1.04))
  return {x:w/2-z*(left+right)/2,y:h/2-z*(top+bottom)/2,z}
 }
 function transform(){
@@ -777,18 +777,18 @@ new ResizeObserver(()=>{
 }).observe(main)
 function zoom(factor,x=main.clientWidth/2,y=main.clientHeight/2,smooth=false){
  settle()
- const z=Math.min(2.6,Math.max(.18,camera.z*factor)),r=z/camera.z
+ const z=Math.min(2.6,Math.max(0.18,camera.z*factor)),r=z/camera.z
  const end={x:x+(camera.x-x)*r,y:y+(camera.y-y)*r,z}
  if(smooth)travel(end)
  else{camera=end;transform()}
 }
 $('#plus').onclick=()=>zoom(1.25,undefined,undefined,true)
-$('#minus').onclick=()=>zoom(.8,undefined,undefined,true)
+$('#minus').onclick=()=>zoom(0.8,undefined,undefined,true)
 $('#fit').onclick=()=>travel(fit())
 main.addEventListener('wheel',e=>{
  e.preventDefault()
  const rect=main.getBoundingClientRect()
- zoom(Math.exp(-Math.max(-120,Math.min(120,e.deltaY*(e.deltaMode?16:1)))*.002),e.clientX-rect.left,e.clientY-rect.top)
+ zoom(Math.exp(-Math.max(-120,Math.min(120,e.deltaY*(e.deltaMode?16:1)))*0.002),e.clientX-rect.left,e.clientY-rect.top)
 },{passive:false})
 const fingers=new Map()
 let dragged=false
@@ -831,7 +831,7 @@ document.addEventListener('keydown',e=>{
  }
  if(e.target===q||e.ctrlKey||e.metaKey)return
  if(e.key==='+'||e.key==='=')zoom(1.25)
- if(e.key==='-')zoom(.8)
+ if(e.key==='-')zoom(0.8)
  if(e.key==='0')travel(fit())
 })
 let timer
