@@ -278,7 +278,7 @@ card('Orden de los bytes','62','Las máquinas pueden representar de forma difere
 card('Marshalling','63','El empaquetado convierte los datos a un *formato canónico* que todos entienden, también llamado representación externa de datos.|El emisor convierte, comprime y envía. El receptor descomprime y transforma a su *representación local*.','packing'),
 group('Serialización en Java','Qué se guarda, en qué orden y cómo se lee',
 card('Serializable','63–64','Interfaz *sin métodos* que señala la capacidad de convertir un objeto en una secuencia de bytes para enviarlo o guardarlo.|Los tipos básicos son serializables. Los objetos referenciados también deben serlo.|Se excluyen campos *static*, que pertenecen a la clase, y *transient*. La diapositiva muestra valores cero en la recepción.|Las referencias a recursos locales como ficheros o sockets impiden serializar esos recursos.'),
-card('Orden de serialización','65–66','Primero se escriben nombre de clase, versión e identificador del objeto (*handle*).|Después se registra el número de campos de instancia, sus tipos y nombres, y a continuación sus valores.|Se serializan también los objetos referenciados. Si ya están en la secuencia, solo se escribe su identificador.|En el ejemplo, el objeto P tiene el identificador h0 y referencia un objeto R con identificador h1.','Clase, versión y handle / Número, tipos y nombres de campos / Valores y referencias'),
+card('Orden de serialización','65–66','Primero se escriben nombre de clase, versión e identificador del objeto (*handle*).|Después se registra el número de campos de instancia, sus tipos y nombres, y a continuación sus valores.|Se serializan también los objetos referenciados. Si ya están en la secuencia, solo se escribe su identificador.','serialization'),
 card('Flujos de objetos','67','ObjectOutputStream usa *writeObject* para enviar un objeto por el flujo.|ObjectInputStream usa *readObject* para recuperarlo.|Ambas clases ofrecen operaciones para datos básicos.')),
 group('Intercambio de texto','Estructura, validación y presentación',
 card('XML','68–70','La serialización Java limita el intercambio a aplicaciones Java. XML y JSON estructuran texto para mejorar la *interoperabilidad*.|XML (eXtensible Markup Language), definido por el W3C, permite estructurar documentos y definir campos nuevos. Es legible y *extensible*, aunque poco eficiente para transmitir.|Lo emplean SOAP, WSDL, WS-BPEL y WS-CDL. Entre sus editores están Emacs, Oxygen XML, Code Browser y Notepad++.'),
@@ -715,6 +715,23 @@ function illustrate(host,kind){
  const disk=(x,y)=>`<g transform="translate(${x} ${y})"><path d="M-24 0v28a24 8 0 0 0 48 0V0" fill="#c8d9e6"/><ellipse rx="24" ry="8" fill="white"/>${line('M-24 14a24 8 0 0 0 48 0')}</g>`
  function draw(title,body,height=210){
  host.innerHTML=`<svg role="img" aria-label="${title}" viewBox="0 0 460 ${height}" style="width:100%;background:#f4f9fc;border-radius:16px;margin-top:12px;font:600 16px Segoe UI,sans-serif;text-anchor:middle"><defs>${[ink,gold].map((c,i)=>`<marker id="${i?'amber':'blue'}" orient="auto" markerWidth="7" markerHeight="7" refX="6" refY="3"><path d="M0 0L6 3L0 6Z" fill="${c}"/></marker>`).join('')}</defs><g stroke="${ink}" stroke-linejoin="round" stroke-width="2">${body}</g></svg>`
+ }
+ if(kind==='serialization'){
+  const box=(x,y,w,h,fill='#fff')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="7" fill="${fill}"/>`
+  const field=(x,y,w,t,highlight=false)=>box(x,y,w,34,highlight?'#f5eedd':'#fff')+label(x+w/2,y+23,t,highlight?gold:ink)
+  draw('p de clase P tiene x igual a 2, c igual a a y una referencia h1 a r de clase R, cuyo campo u vale 1. Se escribe primero p y después r.',
+   box(18,16,160,132)+box(282,16,160,84)+
+   label(98,41,'p : P   ·   h0')+label(362,41,'r : R   ·   h1',gold)+
+   line('M18 53H178 M282 53H442')+
+   label(98,77,'int x = 2')+label(98,105,"char c = ‘a’")+label(98,133,'R o = h1',gold)+
+   label(362,82,'int u = 1')+line('M154 127H222Q232 127 232 117V68Q232 58 242 58H280',gold,true)+
+   label(341,133,'o apunta a r',gold)+
+   label(230,181,'Secuencia de bytes  →')+
+   field(12,196,124,'P · versión · h0')+field(141,196,190,'3 · int x · char c · R o')+
+   field(336,196,62,'2 · ‘a’')+field(403,196,45,'h1',true)+
+   line('M425 231V244H81V258',gold,true)+
+   field(12,262,138,'R · versión · h1',true)+field(155,262,116,'1 · int u')+field(276,262,44,'1'),312)
+  return
  }
  if(kind==='network'){
  draw('Tres unidades interconectadas se perciben como un único computador',
@@ -1202,7 +1219,7 @@ function detail(p){
  else if(c.flow==='endian')bytes(scheme)
  else if(c.flow==='transport')scheme.innerHTML='<table class="matrix"><tr><th></th><th>UDP</th><th>TCP</th></tr><tr><th>Unidad</th><td>Datagrama</td><td>Flujo</td></tr><tr><th>Entrega</th><td>No fiable</td><td>Fiable</td></tr><tr><th>Servidor</th><td>DatagramSocket</td><td>ServerSocket y Socket</td></tr><tr><th>Operaciones</th><td>send y receive</td><td>writeUTF y readUTF en el ejemplo</td></tr></table>'
  else if(['R','RR','RRA','sendMatrix'].includes(c.flow))communication(scheme,c.flow)
- else if(['network','copies','layers','events','broker'].includes(c.flow))illustrate(scheme,c.flow)
+ else if(['network','copies','layers','events','broker','serialization'].includes(c.flow))illustrate(scheme,c.flow)
  else if(c.flow)scheme.innerHTML=c.flow.split('|').map(f=>{let stack=f.includes(' / ');return '<div class="flow '+(stack?'stack':'')+'"><b>'+f.split(stack?' / ':' > ').join(stack?'</b><b>':'</b> → <b>')+'</b></div>'}).join('')
  const pager=$('#pager')
  for(const dir of [-1,1]){let j=i+dir;let b=btn(pager,dir<0?'← Anterior':'Siguiente →',()=>{dlg.close();openNode([...p.slice(0,-1),j])},'pill');b.disabled=!parent.kids[j]}
