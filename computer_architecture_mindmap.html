@@ -1,0 +1,773 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Computer Architecture · Study map</title>
+<script>
+(()=>{
+ const root=document.documentElement
+ const key='map-theme-computer_architecture_mindmap'
+ let dark=false
+ try{dark=localStorage.getItem(key)==='dark'}catch{}
+ root.classList.toggle('dark',dark)
+ document.addEventListener('DOMContentLoaded',()=>{
+   const button=document.getElementById('appearance')
+   function update(){
+     const label=dark?'Light mode':'Dark mode'
+     button.title=label
+     button.setAttribute('aria-label',label)
+     button.querySelector('span').textContent=label
+   }
+   button.addEventListener('click',()=>{
+     dark=!dark
+     root.classList.toggle('dark',dark)
+     try{localStorage.setItem(key,dark?'dark':'light')}catch{}
+     update()
+   })
+   update()
+ })
+})()
+</script>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#272928;font:16px/1.5 "Segoe UI",sans-serif;background:#f3ecda linear-gradient(#a58cf424 1px,transparent 1px) 0 0/24px 24px}body:before{content:"";position:fixed;inset:0;background:linear-gradient(90deg,#a58cf424 1px,transparent 1px) 0 0/24px 24px;z-index:-1}
+button,input{font:inherit;color:inherit}button{border:none;background:none;cursor:pointer;text-align:left}button:hover{color:#433075}button:focus-visible,input:focus-visible{outline:3px solid #d79347}header,nav,.row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header{background:#272928;color:white;padding:15px 4vw}header button{color:white;font-weight:700;font-size:18px}header button:hover{color:#d7cdef}input{margin-left:auto;border:1px solid #a58cf4;background:#fff;color:#272928;padding:8px 15px;border-radius:20px;width:min(315px,100%)}
+nav{margin:16px 4vw;font-size:14px;color:#45677b}nav button,.pill{background:white;border:1px solid #b5cddb;padding:6px 13px;border-radius:20px}
+.hub{background:#433075;color:white;padding:29px 18px;text-align:center;border-radius:36px 16px;box-shadow:6px 7px #d7cdef}
+h1,h2{font-family:Georgia,serif;line-height:1.13;margin:13px 0;letter-spacing:-.7px;text-wrap:balance}h1{font-size:clamp(23px,2.4vw,36px)}h2{font-size:31px;color:#433075}small{font:700 11px/1.5 Consolas,monospace;letter-spacing:1px;text-transform:uppercase;color:#466d84}.hub small{color:#d9ecf6}.hub svg{display:block;margin:auto;width:126px}
+.card{background:#fff;border:1px solid #a58cf4;border-left:5px solid #a58cf4;border-radius:14px 21px 14px 19px;padding:15px 17px;box-shadow:3px 4px #d7cdef78;transition:.15s}
+.card:hover,.pill:hover,nav button:hover{background:#eef7ff;border-color:#433075;transform:translateY(-2px)}.card b{display:block;font-size:clamp(16px,1.35vw,20px);line-height:1.24;margin:6px 0}.card span{font-size:13px;color:#486172;display:block}.card.ready{border-left-color:#433075}.card i{float:right;font-style:normal;color:#433075}
+dialog{border:1px solid #a58cf4;width:min(650px,95vw);max-height:90dvh;padding:clamp(19px,4vw,36px);border-radius:22px;color:inherit;background:#fff;box-shadow:0 12px 50px #19344a38}dialog::backdrop{background:#19344a70;backdrop-filter:blur(3px)}#close{float:right;font-size:22px;padding:0 10px;background:#e6f0f7;border-radius:50%}strong{color:#433075}li{margin:8px 0}li::marker{color:#433075}ul{padding-left:22px}.tag{display:inline-block;background:#f5eedd;padding:4px 11px;border-radius:14px;margin:4px 5px 0 0;font-size:14px;font-weight:600}.row{margin-top:20px;justify-content:space-between}.result{display:block;width:100%;border-bottom:1px solid #d7cdef;padding:12px}#results{width:min(800px,92vw);margin:auto;background:white}button:disabled{opacity:.4;cursor:default}
+.flow{margin:18px 0;background:#f3f8fb;border-radius:14px;padding:14px;display:flex;align-items:center;justify-content:center;gap:8px;text-align:center;color:#433075;font-size:14px}.flow b{padding:9px;border-radius:9px;background:#d7cdef;flex:1}.flow b:nth-of-type(2){background:#f5eedd}.stack{flex-direction:column;align-items:stretch}.stack b{flex:auto}
+@media(max-width:760px){header input{width:100%}.flow{flex-wrap:wrap;font-size:12px;padding:7px}}
+.matrix{width:100%;border-collapse:collapse;font-size:14px;table-layout:fixed;overflow-wrap:anywhere}.matrix th,.matrix td{border:2px solid white;padding:8px;background:#edf5fa}.matrix th{background:#d7cdef}.matrix caption{font-weight:bold;margin:10px}
+#scheme svg{width:100%;text-anchor:middle;fill:#433075;font:600 16px Segoe UI,sans-serif}
+pre{background:#272928;color:#f5eedd;padding:16px;border-radius:12px;overflow:auto;font:14px/1.6 Consolas,monospace}.bytes{display:flex;gap:4px}.bytes b{background:#d7cdef;flex:1;padding:12px;text-align:center;border-radius:6px}.bytes .msb{background:#433075;color:white}article{overflow-wrap:anywhere}
+.delivery{display:grid;grid-template-columns:20px repeat(5,1fr);gap:5px;align-items:center;margin:14px 0}.delivery span{text-align:center;border-radius:10px;padding:8px 0}.first,.pill[aria-pressed=true]{background:#433075;color:white}.second{background:#f5eedd}
+code{font:600 .96em Consolas,'Courier New',monospace;color:#433075}
+#pager{display:grid;grid-template-columns:1fr auto 1fr;gap:6px}
+#pager button{justify-self:start;white-space:nowrap}
+#pager button:last-child{justify-self:end}
+#pager .recall{background:#433075;color:white;border-color:#433075;font-weight:600}
+#pager .recall:hover{background:#272928}
+@media(max-width:470px){#pager button{font-size:12px;padding:7px 5px}#pager{gap:3px}}
+.model.pill{width:auto;padding:6px 10px}.model{padding:5px;width:100%;border-radius:8px;overflow-wrap:anywhere}.model[aria-pressed=true]{background:#433075;color:white}
+#scheme details{padding:10px;border-bottom:1px solid #d7cdef}summary{cursor:pointer;color:#433075;font-weight:600}select{font:inherit;padding:5px 12px;border:1px solid #a58cf4;border-radius:10px;color:#433075}#scheme .row{margin-bottom:14px}
+#appearance{background:transparent;display:inline-flex;align-items:center;justify-content:center;flex:none;gap:8px;min-height:40px;padding:7px 14px;border:1px solid currentColor;border-radius:22px;color:inherit;font:600 14px "Segoe UI",sans-serif}
+#appearance:hover{background:#ffffff14}
+#appearance svg{height:20px;width:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+#appearance .sun,html.dark #appearance .moon{display:none}
+html.dark #appearance .sun{display:block}
+@media(max-width:540px){#appearance{padding:9px}#appearance span{display:none}}
+html.dark{color-scheme:dark;scrollbar-color:var(--rim) var(--base);background:var(--base)}
+html.dark ::selection{background:var(--accent);color:var(--base)}
+@media(max-width:760px){header input{order:3}#appearance{margin-left:auto}}
+@media(max-width:380px){header button:first-child{font-size:15px}}
+html.dark{--base:#101613;--paper:#1d2923;--raise:#273a30;--rim:#486453;--accent:#92c8e5;--text:#c5d5de;--muted:#9bb5c7;--sand:#342d25;--gold:#e4b987}
+.dark body{background-color:var(--base);color:var(--text);background-image:linear-gradient(#a58cf40c 1px,transparent 1px)}
+.dark input::placeholder{color:var(--muted)}
+.dark body:before{background-image:linear-gradient(90deg,#a58cf40c 1px,transparent 1px)}
+.dark header{background:#101f2e;color:var(--text);border-bottom:1px solid #203546}
+.dark :is(header button,button,input,dialog){color:inherit}
+.dark :is(nav,small,.card span,input::placeholder){color:var(--muted)}
+.dark :is(input,nav button,.pill,.card,#results,select,dialog){background:var(--paper);border-color:var(--rim);color:var(--text);box-shadow:none}
+.dark .card{border-left-color:#4c7996}
+.dark .card.ready{background:#142736;border-left-color:#c49c71}
+.dark .hub{background:#103148;box-shadow:5px 6px #09151f;border:1px solid #29516a;color:#c2dbe8}
+.dark :is(h2,code,.card i,.hub small,summary,button:hover){color:var(--accent)}
+.dark #lines path{stroke:#a58cf4}
+.dark :is(.card:hover,nav button:hover,.pill:hover,.result:hover,#close){background:var(--raise);color:var(--accent);border-color:var(--accent)}
+.dark dialog::backdrop{background:#010609b8}
+.dark dialog{box-shadow:0 12px 50px #0006}
+.dark strong{color:var(--link)}
+.dark :is(.tag,.second,.flow b:nth-of-type(2)){background:var(--sand);color:var(--gold)}
+.dark :is(.result,.matrix td,.matrix th,#scheme details){border-color:var(--rim)}
+.dark :is(.matrix td,.flow,pre){background:#0b1722;color:var(--text)}
+.dark :is(.matrix th,.flow b,.bytes b){background:var(--raise);color:var(--text)}
+.dark :is(.bytes .msb,.model[aria-pressed=true],.pill[aria-pressed=true],.first,#pager .recall){background:#23536e;color:#d0e4ef;border-color:#457898}
+.dark #scheme svg{fill:var(--accent);background:#0c1822!important}
+.dark #scheme svg text{fill:#bdd7e5}
+.dark #scheme svg text[fill=white]{fill:#e2eef3}
+.dark #scheme svg text[fill="#ba641a"]{fill:var(--gold)}
+.dark #scheme svg :is([fill="#d7cdef"],[fill="#e0edf5"],[fill="#e2eff7"],[fill="#fff"]){fill:#213e53}
+.dark #scheme svg [fill="#f5eedd"]{fill:#413124}
+.dark #scheme svg [fill="#a58cf4"]{fill:#122837}
+.dark #scheme svg [stroke="#433075"],.dark #scheme svg [stroke="#567c8d"]{stroke:#72aac9}
+.dark #scheme svg [stroke="#ba641a"]{stroke:#d69e68}
+.dark #scheme svg marker path{fill:#91bad0}
+.dark #scheme svg [stroke="#d7cdef"]{stroke:#324556}
+.tx-options{justify-content:flex-start;gap:8px}.tx-options button{min-width:44px;min-height:40px}.tx-strip{display:flex;align-items:center;gap:4px;flex-wrap:wrap;margin:15px 0}.tx-strip code{padding:5px;border-radius:8px}.tx-strip .first{color:#fff}.tx-strip .second{color:#744622}.dark .tx-strip .second{color:var(--gold)}#scheme details table{margin-top:12px}
+#scheme svg.net-figure{display:block;background:#f3f8fb;border-radius:16px;margin:12px auto;max-width:510px}
+.dark #scheme .net-figure marker[id="net-gold"] path{fill:var(--gold)}
+.dark #scheme .net-figure [fill="#567c8d"]{fill:#92c8e5}
+.dark #scheme svg.net-figure rect[fill="#fff"]{fill:#1d2923}
+.dark #scheme svg.net-figure rect[fill="#433075"]{fill:#74aac9}
+.dark #scheme svg.net-figure path[stroke="#433075"]{stroke:#89bddb}
+/* Navegación y lienzo */
+:root{--surface:#fff;--line:#d7cdef;--tint:#eee9ff;--link:#433075;--panel-width:266px}
+html.dark{--surface:#1d2923;--line:#415749;--tint:#2c4436;--link:#c3afff}
+body{height:100dvh;display:flex;flex-direction:column;overflow:hidden}
+header{padding:12px 20px;gap:14px}
+#menu{display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:#ffffff12;border:1px solid #ffffff36}
+#menu:hover{background:#ffffff24}
+.brand{font-size:18px;font-weight:700}
+#layout{position:relative;display:flex;flex:1;min-height:0}
+#sidebar{width:var(--panel-width);flex:none;overflow:auto;background:var(--surface);border-right:1px solid var(--line);padding:22px 14px;scrollbar-width:thin}
+#sidebar[hidden],#shade[hidden]{display:none}
+#sidebar>small{display:block;margin:0 10px 14px}
+#sidebar button{width:100%;display:flex;align-items:baseline;gap:10px;border-radius:10px;padding:12px 10px;font-size:14px;font-weight:600;line-height:1.35}
+#sidebar button+button{margin-top:4px}
+#sidebar button span{font:600 13px Consolas,monospace;color:var(--link)}
+#sidebar button:hover,#sidebar button.chosen{background:var(--tint);color:var(--link)}
+#sidebar .sub{padding:9px 5px 9px 12px;font-weight:400;font-size:13px;border-left:2px solid var(--line);border-radius:0 8px 8px 0;margin-left:17px;width:calc(100% - 17px)}
+#sidebar .sub.chosen{border-color:var(--link)}
+#sidebar .sub span{font-size:11px}
+#sidebar .sidehelp{font-size:13px;border-top:1px solid var(--line);padding:18px 8px;margin:20px 4px;color:var(--link)}
+#workspace{min-width:0;flex:1;position:relative;display:flex;flex-direction:column}
+nav{flex-wrap:nowrap;overflow-x:auto;margin:0;padding:12px 16px;flex:none;scrollbar-width:none;gap:6px;white-space:nowrap;min-height:60px}
+nav button{flex:none;font-size:13px}
+nav button[aria-current]{background:var(--tint);color:var(--link)}
+main{flex:1;min-height:0;position:relative;isolation:isolate;overflow:hidden;touch-action:none;cursor:grab;user-select:none;outline-offset:-4px}
+main.moving,main.moving button{cursor:grabbing}
+#world{position:absolute;transform-origin:0 0;left:0;top:0;width:0;height:0}
+#lines{display:block;position:absolute;overflow:visible;left:0;top:0;width:1px;height:1px;pointer-events:none}
+#world .card,#world .hub{position:absolute;left:0;top:0;width:286px;transition:background-color .2s,border-color .2s,box-shadow .2s,filter .25s}
+#world .hub{padding:22px 14px;width:256px}
+#world .hub h1{font-size:29px}
+#world .card{padding:13px 15px}
+#world .card b{font-size:17px;line-height:1.24}
+#world .card span{line-height:1.35}
+#world .card:hover,#world .card:focus-visible{border-color:var(--link);box-shadow:0 4px 14px #43307522}
+#world .card[aria-expanded=true]{background:var(--tint);border-color:#718860}
+#world .context:not(:hover):not(:focus-visible){filter:opacity(.55)}
+#world .card.active{outline:2px solid var(--link);outline-offset:3px}
+#world .card i{font-style:normal;font-size:17px;line-height:1}
+#zoom{display:flex;align-items:center;gap:2px;margin:10px 16px 16px auto;padding:3px;background:var(--surface);border:1px solid var(--line);border-radius:24px;box-shadow:0 3px 12px #16304712}
+#zoom button{font-size:20px;padding:0 10px;height:36px;border-radius:18px;text-align:center;min-width:36px}
+#zoom button:hover{background:var(--tint)}
+#zoom #fit{font-size:13px;font-weight:600}
+#scale{font:13px Consolas,monospace;min-width:48px;text-align:center}
+#results{position:absolute;top:0;right:12px;z-index:5;max-height:90%;overflow:auto;width:min(560px,calc(100% - 24px));border-radius:15px;box-shadow:0 10px 40px #08172340}
+#results:empty{display:none}
+#results:not(:empty){border:1px solid var(--line);padding:10px}
+#results button:hover{background:var(--tint)}
+@media(max-width:900px){
+ #sidebar{position:absolute;inset:0 auto 0 0;z-index:9;width:min(300px,85vw)}
+ #shade{position:absolute;inset:0;background:#030d1866;z-index:8}
+}
+@media(min-width:901px){#shade{display:none}}
+@media(max-width:760px){
+ header{padding:8px 12px;gap:8px}.brand{font-size:15px}header input{padding:6px 12px}
+ #world .hub{padding:10px}#world .hub h1{font-size:22px;margin:4px}#world .hub svg{display:none}
+ nav{padding:8px;min-height:48px}#zoom{margin:5px auto 10px}
+}
+main.narrow #world .card{padding:9px 12px}
+main.narrow #world .card b{font-size:16px;margin:2px 0}
+main.narrow #world .card span{display:none}
+main.narrow #world .hub svg{display:none}
+@media(prefers-reduced-motion:no-preference){dialog[open]{animation:appear .18s ease-out}@keyframes appear{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}}
+header,.dark header{background:#433075;color:#fff9e8}.brand,#world b{font-family:Georgia,serif}
+html.dark{--text:#e2ebde;--accent:#afd9b9;--muted:#bad0c0;--paper:#1d2923;--base:#101613;--raise:#293e31}
+html:not(.dark) body{background:#f3ecda radial-gradient(#8a704136 1px,transparent 1px) 0 0/19px 19px}
+body:before{display:none}#sidebar{background:var(--surface)}.dark #world .hub,#world .hub{background:#433075;color:#fff7de;outline:1px solid #efdeb0;outline-offset:-7px}
+#world .hub :is(small,h1){color:#fff7de}#world .card.ready{background:var(--surface);border-left-color:#bd784a}
+#world .card{border-radius:5px 20px 5px 5px}#world .card i,nav,small,.card span{color:var(--link)}
+#world .card:hover,.dark nav button:hover{background:var(--tint)}#world .card b{font-size:19px}
+dialog{width:min(810px,96vw);padding:clamp(16px,3vw,32px)}article small{display:block;padding-right:36px}
+article h2,article summary,article strong{color:var(--link)}article p{margin:12px 0}
+summary{cursor:pointer;font-weight:650;padding:9px 0}details{border-top:1px solid var(--line);margin:14px 0}
+.playbox{background:var(--tint);padding:15px;border-radius:14px;margin:17px 0}
+.diagram{width:100%;display:block;fill:currentColor;text-anchor:middle;font:16px "Segoe UI",sans-serif}
+.diagram .node-label{font-size:14px;font-weight:700}
+.playbox .diagram{max-height:230px;font:bold 16px Georgia}
+article button{padding:7px 12px;border-radius:10px;border:1px solid var(--line);background:var(--surface);font-size:14px}
+article button.primary,article button.primary:hover{background:#433075;color:#fff}article button:disabled{opacity:.42;cursor:default}
+.tools{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:10px 0}.tools output{margin-left:auto;font:13px Consolas,monospace}
+.notes{display:flex;justify-content:space-between;margin-top:22px}
+.cells{display:flex;gap:4px;flex-wrap:wrap;margin:10px 0}.cells span{background:var(--surface);min-width:28px;padding:5px;text-align:center;border-radius:6px;font:600 14px/1.5 Consolas,monospace}
+.cells .hot,mark{color:#302416;background:#f4c783;border-radius:4px}
+table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:5px;text-align:center;border-bottom:1px solid var(--line)}th{background:var(--tint)}.scroll{overflow:auto}
+pre,.dark pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#182a22;color:#e5efdf}
+#frame{min-height:110px}.rule{margin:9px 0;border-left:3px solid #c7804a;padding:6px 12px;background:var(--surface)}
+@media(max-width:600px){article button{padding:6px 8px}article h2{font-size:25px}.playbox{padding:9px}td,th{padding:3px;font-size:12px}}
+article strong,.dark article strong{background:none;color:var(--link)}
+article .ideas{padding-left:21px;margin:9px 0 15px}
+article .ideas li{margin:6px 0}article .ideas{list-style-type:disc}article .ideas li::marker{color:var(--link)}
+#world .card span:empty{display:none}
+.boards{display:flex;justify-content:center;gap:6%;text-align:center;font-weight:600}
+.boards>div{width:min(44%,160px)}
+.puzzle{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin:10px auto}
+.puzzle div{display:grid;place-items:center;aspect-ratio:1;border-radius:6px;color:white;background:#433075;font-size:18px}
+.puzzle .blank{background:transparent;color:var(--link);border:2px dashed #7f9e84}
+.puzzle .moved,.qgrid .changed{color:#272928;background:#f4c783}
+.qgrid{display:grid;grid-template-columns:2fr 2fr 1fr;gap:4px;margin:12px auto;max-width:530px}
+.state{position:relative;background:var(--surface);height:104px;border:2px solid transparent;border-radius:7px;display:grid;place-items:center;font:600 clamp(11px,2.4vw,14px) Consolas,monospace}
+.state b{position:absolute;left:4px;top:3px;color:var(--link);font-size:11px}
+.state i{font:700 21px Arial;color:var(--link)}
+.state em{font-size:18px}.dest{border-color:#6eaa7a}
+.dir{position:absolute;padding:2px;border-radius:4px}.d0{top:12px}.d1{right:1px}.d2{bottom:6px}.d3{left:1px}
+.playbox .tools .primary svg{display:inline;width:12px;height:12px;vertical-align:-1px}
+.playbox .rule{overflow-wrap:anywhere}
+@media(max-width:480px){.state{height:110px;font-size:10px}.state i{font-size:15px}.d0{top:18px}.d2{bottom:12px}.state b{font-size:10px}.qgrid{grid-template-columns:1fr 1fr 36px}}
+html:root{--surface:white;--line:#d7cdef;--tint:#eee9ff;--link:#433075;--panel-width:255px}
+html.dark{--base:#0d0d0d;--surface:#19171f;--paper:#19171f;--raise:#282333;--text:#fafafa;--muted:#c8bfdc;--link:#c3afff;--accent:#a58cf4;--line:#49405e;--rim:#514668;--tint:#2a233e}
+html:not(.dark) body{color:#0d0d0d;background:#fafafa radial-gradient(#43307525 1px,transparent 1px) 0 0/19px 19px}
+html.dark body{background:#0d0d0d radial-gradient(#a58cf420 1px,transparent 1px) 0 0/19px 19px}
+header,.dark header{background:#433075;color:white}.dark header{background:#191424}
+.brand,#world .card b,h1,h2{font-family:"Segoe UI",sans-serif;font-weight:700}
+#world .hub,.dark #world .hub{background:#433075;outline-color:#a58cf4;border-radius:22px;box-shadow:6px 6px #a58cf4}
+#world .hub :is(h1,small){color:#fafafa}
+#world .card,#world .card.ready,.dark #world .card{border-radius:11px;border-color:var(--line);border-left-color:#a58cf4;box-shadow:2px 3px 0 #43307516}
+#world .card b{font-size:17px}#world .card.active{outline-color:#a58cf4}
+#lines path,.dark #lines path{stroke:#a58cf4}
+#practice{font-size:14px;border:1px solid #a58cf4;border-radius:9px;padding:7px 12px;color:#fafafa}
+article button.primary,article button.primary:hover{background:#433075;color:white}
+article .choice{display:block;width:100%;margin:7px 0;padding:11px 14px;font-size:15px}
+article button.choice:disabled{opacity:1}article .choice.correct{background:#d9f4e3;color:#14442d}article .choice.miss{background:#ffe5df;color:#782b25}
+article .choice:enabled:hover,.route b{background:var(--tint);color:var(--link)}
+.quiz{border-top:1px solid var(--line);margin-top:20px}
+.route,.fields{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:15px 0}
+.route b{border-radius:6px;padding:8px}.fields label{flex:1;min-width:110px;font-size:13px}
+.fields :is(input,select){display:block;font:16px Consolas,monospace;width:100%;margin:4px 0;padding:8px;color:inherit;background:var(--surface);border:1px solid var(--line);border-radius:7px}
+.lab{background:var(--tint);padding:14px;border-radius:12px}.lab button{margin:8px 4px 0 0}
+.lab output{display:block;font:600 16px/1.6 Consolas,monospace;color:var(--link)}
+.lab th{background:var(--surface)}article mark{background:#a58cf4;color:#0d0d0d;padding:2px}
+#example svg{display:block;width:100%;max-height:200px}
+@media(max-width:680px){header{gap:6px;padding:9px}.brand{font-size:13px}#practice{margin-left:auto;padding:6px;font-size:12px}.lab{padding:9px}}
+</style>
+<header><button type="button" id="menu" aria-label="Toggle syllabus" aria-controls="sidebar" title="Syllabus"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M2 4H18M2 10H18M2 16H18"/></svg></button><span class="brand">Computer Architecture</span><button id="practice">Practice</button><input id="query" type="search" placeholder="Search concepts…" aria-label="Search"><button id="appearance" type="button">
+<svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>
+<svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 13A9 9 0 0 1 11 3a8 8 0 0 0 10 10Z"/></svg>
+<span></span></button></header>
+<div id="layout">
+<aside id="sidebar" aria-label="Syllabus"></aside><div id="shade" hidden></div>
+<div id="workspace">
+<nav aria-label="Breadcrumbs"></nav>
+<div id="results" aria-label="Results"></div>
+<main aria-label="Map of Computer Architecture">
+ <div id="world"><svg id="lines" aria-hidden="true"></svg>
+ <div class="hub"><svg viewBox="0 0 160 80" aria-hidden="true"><g fill="none" stroke="#a58cf4" stroke-width="2.5"><path d="M20 17L80 2 140 17 80 34Z" fill="#fafafa"/><path d="M20 17V28L80 45 140 28V17M20 39L80 56 140 39M20 50L80 67 140 50M80 34V45"/></g></svg><small>Architecture · 03</small><h1>Computer Architecture</h1><small>8 units</small></div>
+ </div>
+</main>
+<div id="zoom" role="group" aria-label="Zoom"><button id="minus" aria-label="Zoom out">−</button><output id="scale"></output><button id="plus" aria-label="Zoom in">+</button><button id="fit" title="Fit branch">Fit</button></div>
+</div></div>
+<dialog><button id="close" aria-label="Close">×</button><article></article></dialog>
+
+<script>
+const syllabus=`#Introduction
+@Computer architecture|ISA and organization
+4–9|Architecture vs organization|What does the programmer see?|*Instruction Set Architecture (ISA)* specifies the instructions available to the programmer.~*Organization* describes how the hardware implements them.~Design must meet performance requirements within cost, power and reliability constraints.|A multiply instruction already exists. What kind of decision is using a special unit instead of repeated additions?|Organization|Instruction set|Benchmark selection|Both implementations provide the same instruction. The hardware changes.
+10–16|Execution time vs throughput|One task or many tasks?|*Execution time* measures how long one task takes.~*Throughput* measures the amount of work done per unit time.|A second processor lets two independent jobs finish together. Each still takes 4 s. What improves?|Throughput|Execution time per job|Clock frequency|Two jobs finish every 4 s instead of one. Each job still takes 4 s.
+@Performance|CPU time, CPI and speedup
+17–22|CPU execution time|Instruction count × CPI × clock cycle time|*CPU clock cycles* = instruction count × average CPI.~*Clock cycle time* = 1 / clock frequency.~Keep the instruction count and CPI in the comparison when frequency changes.|A program executes 2 billion instructions at 2 GHz with CPI = 1.5. How long does it take?|1.5 s|0.75 s|3 s|3 billion cycles divided by 2 billion cycles per second gives 1.5 seconds.|cpu
+18–22|Average CPI|Weight each instruction class|Multiply the *fraction of instructions* in each class by its CPI. Add the contributions.~A rare instruction with a high CPI can contribute fewer cycles than a frequent one.|75% of instructions take one cycle and 25% take five. What is the average CPI?|2|3|1.25|0.75 × 1 + 0.25 × 5 = 2. A simple average would assume equal frequencies.
+23–25|Speedup and Amdahl’s Law|Which fraction benefits?|*Speedup* = execution time before / execution time after.~For an enhanced fraction F and speedup S on that fraction, total speedup = 1 / ((1 − F) + F / S).~F refers to the original execution time.|Half the execution time is enhanced by a factor of 5. What is the overall speedup?|About 1.67|2.5|5|The new time is 0.5 + 0.5 / 5 = 0.6 of the original time. Divide 1 by 0.6.|amdahl
+26–34|MIPS, MFLOPS and benchmarks|Compare the same workload|*MIPS* counts millions of instructions per second. Instruction counts can differ across ISAs.~*MFLOPS* counts millions of floating-point operations per second.~A *benchmark* is a test workload. Compare execution times for the same task.|A executes 300 million instructions at 150 MIPS. B executes 100 million at 100 MIPS. Which finishes first?|B|A|Both finish together|A needs 2 seconds. B needs 1 second despite the lower MIPS.
+@Classes of computers|Instruction and data streams
+35–46|Flynn’s taxonomy|Count streams separately|Classify a machine by its number of *instruction streams* and *data streams*.~Multiple operations from one instruction stream can overlap inside a processor.|One instruction applies the same addition to eight data items. Which class fits?|SIMD|MISD|MIMD|There is one instruction stream and multiple data items.|flynn
+39–45|Scalar vs superscalar|Issue width and ILP|A *scalar* processor issues at most one instruction per cycle.~A *superscalar* processor can issue several independent instructions from a single instruction stream.|Does issuing two independent instructions from one thread require two instruction streams?|No|Yes, always|Only for integer instructions|Instruction-level parallelism can be found within a single stream.
+#Instruction-Level Parallelism
+@RISC-V basics|Read the operands
+4–8|Registers, loads and stores|Find the destination first|Arithmetic instructions write the first register and read their source registers.~A *load* reads memory and writes a register. A *store* reads the register holding the data and the base register, then writes memory.|Which instruction reads f2 without writing it?|fsd f2, 0(x1)|fld f2, 0(x1)|fadd.d f2, f0, f4|The store sends the value of f2 to memory. Its first operand is a source.|store
+@Pipelining basics|Overlap, hazards and forwarding
+9–12|Five-stage pipeline|IF → ID → EX → MEM → WB|*IF* fetches the instruction. *ID* decodes it and fetches registers.~*EX* executes or calculates the effective address. *MEM* accesses memory. *WB* writes the result.~Overlapping instructions improves throughput. A single instruction still crosses all five stages.|What is the ideal steady-state CPI of a single-issue pipeline?|1|0.2|5|Once full, it can complete one instruction each cycle. Five stages do not mean five instructions issued per cycle.|pipe
+12–21|Structural, data and control hazards|Resource, operand or next PC?|A *structural hazard* occurs when instructions compete for a resource.~A *data hazard* occurs when timing conflicts with the required order of data accesses.~A *control hazard* arises when a branch affects which instruction to fetch.|IF and a load both need a single memory port. What is the conflict?|Structural hazard|Data hazard|Control hazard|The port is the shared resource. The two instructions need not use the same address.
+15–20|Forwarding|When is the value ready?|*Forwarding* sends a result directly to a unit that needs it before register write-back.~An ALU result can feed the next EX stage. A load produces its data at the end of MEM.~A dependent use immediately after the load can require a *stall*.|A load is immediately followed by an add using its destination in EX. How many stalls in the basic five-stage pipeline with forwarding?|One|Zero|Three|The add needs the data one cycle before it is available. Delay EX by one cycle.|load
+22–26|Latency vs initiation interval|Dependent use vs new operation|*Latency* counts intervening cycles before a dependent instruction can use a result in the unit model.~*Initiation interval* gives the spacing between successive operations of the same type.|An FP add has latency 3 and initiation interval 1. When can an independent FP add start?|Next cycle|After three intervening cycles|Only after WB|The result of the first add is irrelevant to an independent operation. Use the initiation interval.|lat
+27–32|Reducing stalls|Cycles lost per instruction|*CPI* = ideal CPI + average stall cycles per instruction.~For each cause multiply its frequency by the number of cycles lost, assuming penalties do not overlap.|20% of instructions are loads. Half of those incur one stall. Ideal CPI is 1. What is CPI?|1.10|1.20|1.50|The load penalty is 0.20 × 0.50 × 1 = 0.10 cycles per instruction.
+@Study of dependences|RAW, WAR and WAW
+34–38|Dependence vs hazard|Program property vs pipeline timing|A *dependence* belongs to the program and constrains valid execution orders.~The pipeline organization determines whether a hazard occurs and whether a stall is required.|An antidependence exists. Must the processor stall?|No, timing matters|Yes, for every WAR|Yes, for every RAW|If the earlier instruction reads before the later write, the required order is already preserved.
+35–39|Data and name dependences|Compare two accesses in program order|*Data dependence* carries a value from a writer to a reader.~*Antidependence* and *output dependence* arise from reuse of a name.~Two reads alone impose no ordering through that register.|I1 reads f6. I2 writes f6. Which dependence exists through f6?|Antidependence|Output dependence|Data dependence|The earlier read must see the old value. A write before that read would create a WAR hazard.|deps
+36–41|Register renaming|Separate different uses of a name|Assign a new destination register and change the later uses of that result.~Renaming removes *name dependences*. The consumer still needs the actual result of the producer.|Which potential hazards can renaming remove?|WAR and WAW|RAW only|All three|RAW represents data flow. Different names cannot produce a missing operand.|rename
+34–41|Dependences across iterations|Follow values through a loop|Check which iteration produces the value and which one consumes it.~An update to the base register can feed the next iteration even if each iteration accesses a different element.|A loop loads from 0(x4), then updates x4. Which value supplies the next address?|The preceding iteration’s updated x4|The loaded floating-point value|The original x4 every time|The next load reads the base written by the preceding update. This is a data dependence across iterations.
+34–39|Count dependences in a sequence|Mark reads and writes before counting|For each instruction, list the registers it reads and writes. Compare every earlier instruction with each later one.~A pair can have a data dependence through one register and an antidependence through another. Count them separately.|I1 adds f4 and f6 into f2. I2 subtracts f8 from f2 into f4. I3 adds f4 and f0 into f4. How many antidependences are there through f4?|Two|One|Three|I1 reads f4 before I2 and I3 write it. I2 writes f4 and I3 reads and writes it, giving RAW and WAW for that pair.|count
+34–41|Find a dependence across iterations|Compare iteration i with iteration i+1|Write the effective address of each memory access. Compare addresses across iterations before changing the schedule.~A store can produce the value read in the following iteration even if its offset is different.|Iteration i writes A[i+1]. Iteration i+1 reads A[i+1]. Which relation links the store to the load?|Data dependence across iterations|Antidependence within one iteration|Output dependence across iterations|The store writes the exact memory location read in the next iteration. Renaming registers cannot remove that memory dependence.
+#Code Scheduling
+@Static scheduling|Compiler transformations
+4–19|Loop unrolling|Expose independent instructions|The compiler makes several copies of the loop body, adjusts offsets and updates the counter less often.~Use different registers to remove name dependences. Preserve data dependences across iterations.~More copies increase code size.|Four iterations each advance a pointer by 8 bytes. What is the combined update?|32 bytes|8 bytes|4 bytes|Four elements × 8 bytes. Their addresses use offsets 0, 8, 16 and 24 before the update.|unroll
+20–34|Software pipelining|Overlap different iterations|A new loop body contains instructions from *different iterations*.~Fill the pipeline before the repeated body and finish pending operations after it.~This consumes less code space than extensive loop unrolling.|A loop body stores result i, adds values for i+1 and loads for i+2. Which technique is illustrated?|Software pipelining|Trace scheduling|Register renaming alone|The key is the overlap of different iterations in one repeated body.|soft
+35–39|Trace scheduling|Schedule a likely path|Choose a frequently executed sequence of basic blocks as a *trace*.~Schedule across block boundaries. Compensation code preserves the result when control leaves or enters the trace.|Why can a less frequent path need extra instructions?|To preserve the original behavior|To increase the clock frequency|To rename the PC|Moving an instruction across a branch may change what executes on another path.
+40–44|Delayed branch|Fill the delay slot safely|Instructions in the *delay slots* execute before the branch takes effect in the basic scheme.~A useful instruction must be safe on the paths where it will execute. Otherwise a NOP may be needed.|Which instruction is safest to move from before the branch into the delay slot?|An independent instruction required on both paths|The instruction producing the branch condition|An unsafe load required only on one path|The branch must still read the right operands, and both paths must preserve their effects.
+@Dynamic scheduling|Scoreboard and Tomasulo
+46–50|Issue vs read operands|Program order vs data flow|Dynamic scheduling splits ID into *issue* and *read operands*.~In the basic schemes issue is in program order. Execution can be out of order as operands and functional units become available.|An issued instruction waits for a source. Can a later independent issued instruction execute first?|Yes, if its resources and operands are ready|No, issue order fixes execution order|Only with branch prediction|Execution follows the data flow subject to resource constraints.
+48–80|Scoreboard|Central control and stalls|The *Scoreboard* checks resources and destination conflicts at issue.~Read operands waits for producers. Write result waits for earlier instructions that still have to read the old value.|An older instruction still needs the old f4. A younger instruction has finished computing a new f4. Which step must wait?|Write result|Read operands of the older instruction|Instruction fetch only|Writing now would cause WAR. The older read must happen first.|score
+81–92|Reservation stations|Operand value or producer tag|A *reservation station* holds an operation and its operands or the tags of the units producing them.~Vj and Vk hold values. Qj and Qk identify pending producers.~A free station allows issue while an operand is pending.|A source is still being computed. What identifies the expected result?|A producer tag|The branch target|The destination value itself|The tag lets the station recognize the correct result on the Common Data Bus.|tags
+84–135|Tomasulo’s algorithm|Issue, execute, write result|Register renaming uses reservation station tags. *WAR and WAW* are avoided.~The *Common Data Bus (CDB)* broadcasts a result and its tag to waiting stations.~A lack of free stations or a busy CDB can still delay progress.|Two instructions write f2. The older one finishes last. Why does it not overwrite the newer mapping?|The register tag now names the younger producer|The CDB always broadcasts in order|All writes wait for a ROB in basic Tomasulo|Only a matching tag updates the register. Older consumers can still receive the older value.|compare
+#Branch Handling
+@Branch prediction|Direction, latency and recovery
+4–15|Branch latency|When is the branch fully resolved?|*Branch latency* counts additional cycles between IF and complete resolution.~The processor needs both the outcome and the next instruction address. The resolution stage depends on the processor.|IF occurs in cycle 2. Resolution occurs in cycle 5. What is the latency?|3 cycles|4 cycles|Always 1 cycle|Count the additional cycles after IF. Here 5 − 2 = 3.
+15–24|Static vs dynamic prediction|Fixed rule or execution history?|*Static prediction* uses a fixed choice or compiler information.~*Dynamic prediction* uses information from previous executions.~A misprediction requires recovery and fetching from the correct address.|A backward branch is always predicted taken regardless of previous outcomes. Which approach is this?|Static prediction|Dynamic prediction|A correlating predictor|The rule depends on branch direction in the code and never learns from outcomes.
+25–32|One-level predictors|Predict before updating|A *1-bit predictor* remembers the last outcome.~A *2-bit saturating counter* predicts taken in states 10 and 11. Increment on taken and decrement on not taken, stopping at the limits.~A weak state can change prediction after one miss.|Starting in 01, what happens after a taken branch?|Miss, then state 10|Hit, then state 10|Miss, then state 00|01 predicts not taken. A taken outcome increments the counter to 10.|predict
+@Two-level predictors|History and counters
+33–40|Correlating predictor (m,n)|History selects a table|Use the last *m outcomes* to select one of 2ᵐ BHTs. Each selected entry has an *n-bit counter*.~Read the prediction first. Update the selected counter, then shift the actual outcome into the history.|For (2,3), how many tables and how many bits per counter?|4 tables, 3 bits|8 tables, 2 bits|2 tables, 3 bits|Two history bits give four patterns. The second parameter controls counter width.|correlate
+39–43|BHR, BHT and indexing|Outcomes vs prediction bits|The *Branch History Register (BHR)* records outcomes. The *Branch History Table (BHT)* holds prediction information.~With newest outcome on the right, shift left and append 1 for taken or 0 for not taken.~*gselect* combines PC and history bits by concatenation. *gshare* uses XOR.|A 4-bit history contains 1011. The next outcome is not taken. What is the new history?|0110|1101|1010|Drop the oldest bit and append 0. A history register and a saturating counter update differently.
+41–48|Adaptive and hybrid predictors|Which information is shared?|In XAx, the first letter selects the BHR organization and the last selects the BHT organization.~G/g means global, P/p per address and S/s per set.~A *hybrid predictor* chooses between component predictors.|What does a global history with a global table correspond to?|Gag|Pag|Gap|Both structures are global. The middle a stands for adaptive.
+@Implementation|Tags and target addresses
+50–61|BTAC vs BTB|Identify the branch and its target|The *Branch Target Address Cache* stores target addresses for recently taken branches.~A *Branch Target Buffer* uses a tag to identify the branch and supplies the target. An explicit design also stores prediction bits.~With implicit prediction, a hit predicts taken.|Which field distinguishes two branches that map to the same entry?|Tag|Target address|Direction counter|The tag is compared with the current branch address. The target tells fetch where to go.|btb
+54–61|Prediction storage|Entries × bits per entry|Check whether the question includes the complete branch address, a reduced tag or prediction bits.~For an implicit BTB with two full A-bit addresses and no extra fields, storage = entries × 2A.|A 256-entry implicit BTB stores two complete 20-bit addresses per entry. How many bits?|10,240|5,120|10,752|256 × (20 + 20) = 10,240. Adding two explicit prediction bits would answer a different question.
+62–65|Predicated instructions|Replace a control dependence|A predicate determines whether an instruction updates its destination.~This can remove a hard-to-predict branch. Instructions on the unused path can still consume resources.|What controls the update in a predicated instruction?|The predicate value|The BTB tag|The issue width|The condition is represented by a predicate rather than a change in the instruction stream.
+#Speculation
+@Software speculation|Moving instructions and handling exceptions
+4–12|Prediction vs speculation|Choose a path or execute it?|*Prediction* selects a likely outcome. *Speculation* executes instructions before the assumption is confirmed.~The compiler can move instructions above a branch. Hardware can execute predicted instructions dynamically.~Earlier work can hide cache miss latency.|What makes an instruction speculative?|It runs before its execution is known to be required|It must be a branch|It always raises an exception|A load moved before a conditional branch may execute even when its value is not needed.
+6–12|Control vs data speculation|Which assumption is made?|*Control speculation* assumes the outcome of a branch.~*Data speculation* makes an assumption about data, such as a value or a memory dependence.~The assumption must be checked before its effects become permanent.|A load starts before an older store address is known. What is assumed?|The accesses do not conflict|The branch is taken|Both instructions use different functional units|The processor is speculating about a memory dependence.
+13–15|Poison bits|Follow the destination register|A speculative terminating exception sets the *destination* poison bit. A speculative use of poisoned data propagates it.~A normal instruction reading a poisoned operand causes the deferred exception to be handled.~A clean speculative result clears its destination bit. An unused poisoned result may disappear without a trap.|A speculative division by zero writes f8. Which bit is set?|f8|The divisor register|All source registers|The invalid result belongs to f8. Handling is postponed until a normal instruction uses it.|poison
+13–15|Speculative instructions with renaming|Keep results in buffers|Speculative results stay in *buffers* where other speculative instructions can read them.~Correct speculation allows the register update. Incorrect speculation flushes the buffers.~Ignoring terminating exceptions instead returns an undefined value and can change exception behavior.|What happens to buffered results on an incorrect prediction?|They are discarded|They all update registers|They become branch targets|The wrong path must not change the architectural state.
+@Hardware speculation|Reorder Buffer and memory disambiguation
+17–30|Reorder Buffer (ROB)|Write result vs commit|The ROB holds instructions in program order and stores results until *commit*.~A result can be forwarded before it is committed. Only a ready entry at the head can commit.~A mispredicted branch discards younger wrong-path instructions.|A younger add has finished while the head is still executing. Can the add commit?|No, it waits at its ROB entry|Yes, as soon as it writes the result|Only if it is an integer add|Completion can be out of order. Commit preserves program order.|rob
+26–32|Tomasulo with speculation|What changes with the ROB?|Issue requires a free reservation station and a free ROB entry. A ROB identifier acts as a tag.~The ROB can hold a store address and its data, replacing separate store buffers in this design.~Register and memory updates wait for commit.|Where is a pending store held in the lecture design?|ROB|BTB|Branch history register|The store entry retains its address and value until the store can safely update memory.
+30–35|Memory disambiguation|Can the load pass the store?|Compare effective addresses of a load and earlier stores.~If the addresses match, the load needs the corresponding store value. Distinct addresses allow independent accesses.~An incorrect speculative load must be recovered.|sd x5,0(x2) precedes ld x6,0(x3). Does using x2 and x3 prove independence?|No, they can contain the same address|Yes, different registers imply different addresses|Yes, because the destinations differ|The dependence is through memory. Compare addresses rather than register names.
+#Multiple-issue Processors
+@Issue width and VLIW|Slots and compiler scheduling
+4–10|Issue width, IPC and CPI|Ideal vs achieved performance|A *w-way* processor can issue at most w instructions per cycle.~Ideal IPC = w and ideal CPI = 1/w. Dependences and unused slots reduce achieved IPC.|A 4-way processor completes 600 instructions in 200 cycles. What is its actual CPI?|1/3|1/4|3|IPC is 600 / 200 = 3. CPI is 200 / 600. The width gives an upper bound on IPC.
+9–19|Very Long Instruction Word|Count useful operations and NOPs|The compiler packs independent operations into a *long instruction*. Slots are assigned to operation types.~Unavailable parallelism leaves unused slots. Count useful operations per long instruction before computing the number of words.|A 4-slot VLIW averages 3 useful operations per word. How many words for 60 operations?|20|15|12|60 / 3 = 20 words. They contain 80 slots, including 20 unused ones.|slots
+12–21|VLIW vs superscalar|Who finds parallel operations?|*VLIW* relies on the compiler for static scheduling and issues long instructions in order.~A *superscalar* processor uses hardware to issue multiple instructions and may support out-of-order execution.~EPIC uses explicit parallelism and predicated execution.|Which design exposes operation slots to the compiler?|VLIW|A conventional scalar pipeline|A dynamic branch predictor|The VLIW compiler forms the long word and must obey its slot restrictions.
+15–19|Speedup after loop unrolling|Compare equal amounts of work|Multiply the original cycles per iteration by the unrolling factor.~Divide by the cycles for one complete unrolled body. Use the same clock rate for a cycle-only comparison.|The original needs 9 cycles per iteration. Six iterations now need 18 cycles. Speedup?|3|2|6|The original needs 54 cycles for the same six iterations. 54 / 18 = 3.|speed
+@Superscalar processors|Fetch to commit
+24–40|Fetch bandwidth|Keep the pipeline supplied|Fetch must supply enough instructions per cycle for multiple issue.~Branches and misaligned fetch blocks can reduce the useful instructions fetched.~Prediction provides the next fetch address.|A 4-way processor receives only two instructions per cycle for a long interval. Can it sustain four issues per cycle indefinitely?|No|Yes, renaming doubles bandwidth|Yes, the ROB generates instructions|Buffered instructions eventually run out if the average supply is too low.
+41–50|Issue window vs ROB|Waiting to issue or to commit?|The *Issue/Instructions Window* holds decoded and renamed instructions pending issue.~Reservation stations are a distributed alternative. The *ROB* tracks active instructions pending commit.~The L/S Queue tracks memory operations.|An add has already issued but has yet to commit. Which structure still tracks its program order?|ROB|Fetch buffer|Issue window only|The issue window serves instructions waiting to issue. The ROB retains the add until commit.|window
+51–59|Write-back and exceptions|Precise state at commit|Write-back makes results available to consumers.~Record exceptions so older instructions can finish first. Handle an exception when the affected instruction reaches the head of the ROB.~Younger instructions must not update architectural state first.|A wrong-path instruction detects an exception during EX. Must it immediately invoke the handler?|No|Yes, before all older instructions|Only if the ROB is full|The instruction can be discarded after a misprediction. Its exception must not become visible in that case.
+61–71|Processor examples|Cortex-A8 and Pentium 4|The *Cortex-A8* integer pipeline has 13 stages. Fetch takes 2 cycles, decode 5 and execute 6. The Pentium 4 uses a deeper pipeline.~Pipeline depth counts stages. Issue width counts instructions that can start together.|Does a deeper pipeline imply a higher issue width?|No|Yes, one issue per stage|Only for VLIW|Depth and width describe different properties. Count simultaneous issues separately.
+#Modern Processors
+@Intel microarchitectures|P6, P7 and efficiency
+6–18|Technology trends|Frequency, area and transistor count|*Transistor count* measures how many transistors fit on a chip. *Integration density* relates that count to area.~In the slide comparison the Intel 4004 has 4-bit data and the later processor has 64-bit data.|What is the factor of increase in data width?|16|60|64|Divide the new width by the old width. 64 / 4 = 16.
+22–30|P6 microarchitecture|CISC instructions and RISC-like micro-ops|Fetch x86 instructions in program order. Decode each into one or more *RISC-like micro-ops*.~A central reservation station allows out-of-order issue to functional units. Retirement preserves program order.|Does an x86 ISA prevent the use of RISC-like operations inside the processor?|No|Yes|Only when branches are taken|ISA and internal organization are different design levels. The P6 decoder translates CISC instructions.|p6
+31–35|P6 vs P7|Pentium III and Pentium 4|Pentium 4 uses a *deeper pipeline* and a trace cache of micro-ops.~Compare the L1 data cache separately from the trace cache. A higher frequency alone does not determine performance.|Which combination matches the Pentium 4 example?|One decoder and 8 KB L1 data|Three decoders and 16 KB L1 data|One decoder and 16 KB L1 data|The P6 example has three decoders and a 16 KB L1 data cache.|intel
+35–37|Efficiency with respect to frequency|Divide the benchmark result by GHz|Compare *performance per GHz* on the same application.~A processor can deliver more frames per second but fewer frames per second per GHz.|A delivers 48 fps at 1.5 GHz. B delivers 60 fps at 2 GHz. Which is more efficient with respect to frequency?|A|B|Both|A gives 32 fps/GHz and B gives 30 fps/GHz. B has higher total performance.|freq
+@Processor families|AMD, PowerPC, Alpha, ARM and RISC-V
+38–49|AMD Athlon and multimedia|K7, 3DNow! and SSE|The *Athlon Classic K7* has three floating-point units and a 128 KB L1 cache.~3DNow! and Streaming SIMD Extensions accelerate operations on multiple data items.|Which kind of processing benefits directly from SIMD extensions?|Vector processing|Branch recovery|Register renaming|A single operation can process several elements of multimedia data.
+50–66|PowerPC vs Alpha|Applications and design goals|*PowerPC* examples include embedded systems and game consoles.~DEC introduced *Alpha* as a 64-bit RISC architecture targeting floating-point computation. It uses a register-register architecture.|Which family did DEC introduce to replace VAX?|Alpha|PowerPC|Athlon|Alpha was introduced as AXP. PowerPC is a separate processor family.
+67–85|ARM processors|Cortex-A, Cortex-R and Cortex-M|ARM design goals include simplicity and low power. The architecture uses load/store operations.~Distinguish *application*, *real-time* and *microcontroller* requirements when selecting a Cortex family.|Which profile fits a low-power microcontroller in an IoT device?|Cortex-M|Cortex-R|Cortex-A|M targets microcontrollers. R targets real-time requirements. A targets application processing.|arm
+87–95|RISC-V processors|Open-standard ISA|*RISC-V* originated at UC Berkeley. It is an open-standard instruction set architecture.~Different processor designs can implement the same ISA. RISC-V is also used in IoT devices.|Does selecting RISC-V determine a unique pipeline depth?|No|Yes, five stages|Yes, thirteen stages|A five-stage implementation is an example of organization. The ISA does not specify a unique pipeline.
+@Multicore processors|Benefits, drawbacks and design
+96–105|Multicore vs SMP|What changes on one chip?|On-chip cache coherence logic can run at a higher clock rate. Less PCB area than an SMP can save energy.~The operating system needs enough threads. Shared bus and memory bandwidth can limit performance.~A single core can use chip area more efficiently for a single thread.|Does doubling the number of cores guarantee twice the performance?|No|Yes, for any program|Yes, if the cores share a bus|A sequential part and contention for memory bandwidth can both limit speedup.
+106–120|Chiplet vs monolithic designs|Modularity and integration|A *chiplet-based design* combines separate dies in one package. Modularity makes it easier to scale and customise.~A *monolithic design* integrates components on one die. Communication between separate dies adds design constraints.|Which approach can combine separate dies in the same package?|Chiplet-based design|A single monolithic die|Software pipelining|Chiplets are separate components integrated in one package.
+121–138|Accelerators|GPU and TPU|A *GPU* runs many threads on parallel data. A *TPU* targets tensor operations for neural networks.~Choose the accelerator according to the computation. Unit 8 compares their execution models.|Which unit is designed specifically for tensor operations?|TPU|BTB|ROB|The Tensor Processing Unit accelerates neural network computations. The other structures support instruction processing.
+#Introduction to Parallel Computers
+@Classification and performance|Flynn’s taxonomy and FLOPS
+6–16|SISD, SIMD, MISD and MIMD|Identify the two streams|A conventional single-stream uniprocessor is *SISD*. Vector operations illustrate *SIMD*.~Independent processors executing different instructions on different data are *MIMD*. Both shared memory and message passing are possible.|Which is an example of MIMD?|An SMP running different instruction streams|One vector addition|A conventional SISD processor|Each processor can execute its own instruction stream on its own data.|flynn
+18–35|Performance units and TOP500|Peta, exa, zetta and yotta|*FLOPS* counts floating-point operations per second. Each step from mega to giga, tera, peta, exa, zetta or yotta multiplies the rate by 1,000.~TOP500 compares systems using a benchmark. Peak performance and measured performance can differ.|Which rate is 1,000 times one Zettaflop/s?|One Yottaflop/s|One Exaflop/s|One Petaflop/s|10²¹ × 10³ = 10²⁴.|flops
+@Thread-level parallelism|Thread scheduling and slowdown
+37–44|TLP vs ILP vs DLP|What is parallel?|*TLP* uses multiple instruction streams that are inherently parallel. Multithreading improves processor utilisation.~*ILP* exploits independent instructions in a stream. *DLP* applies an operation to multiple data items.|Why use another thread during a long memory stall?|To use idle processor resources|To reduce the memory access latency itself|To increase the number of pipeline stages|Useful work can overlap the wait. The memory request can still take the same time.
+43–46|Fine-grained, coarse-grained and SMT|When do threads share the processor?|*Fine-grained* multithreading switches every cycle, skipping blocked threads.~*Coarse-grained* multithreading switches on an event such as a long stall.~*Simultaneous multithreading (SMT)* issues instructions from different threads in the same cycle.|Two issue slots in the same cycle contain instructions from different threads. Which technique allows this?|SMT|Coarse-grained multithreading alone|Fine-grained switching alone|The distinguishing feature is simultaneous issue from different threads.|smt
+47–49|Multithreading slowdown|Resource sharing and WCET|Contention can produce different slowdowns across applications. Execution time becomes less predictable.~Priority inversion and difficulty estimating *Worst-Case Execution Time (WCET)* matter for real-time systems.|Can overall throughput improve while one thread slows down?|Yes|No|Only if no resources are shared|More total work can finish while one thread waits longer for shared resources.
+@Data-level and dataflow parallelism|Vectors, GPU and TPU
+51–59|Vector computers|One operation on many elements|A *vector* contains scalar values of the same type. Vector processing repeats an operation over those values.~Element-wise addition is suitable when each output depends only on the corresponding input elements.|Which loop has independent element-wise additions?|C[i] = A[i] + B[i]|A[i] = A[i−1] + 1 in increasing order|One running sum with a single accumulator|Each output of the first loop can be computed without waiting for the preceding output.|vector
+60–81|GPU, CUDA and SIMT|One thread program, many threads|In *CUDA* the programmer writes code for one thread. Many threads run instances of that code.~*SIMT* stands for Single Instruction, Multiple Threads. Threads within a warp execute a common instruction on different data.~Different branch paths within a warp can reduce utilisation.|What does the programmer normally describe in a CUDA kernel?|Work performed by one thread|The ROB commit order|A message-passing library|The same kernel code is instantiated across many threads.
+82–98|Dataflow and TPU|Move data through arithmetic units|A *Tensor Processing Unit* uses many low-precision arithmetic units. Data flows through an array for matrix operations.~A multiply-accumulate operation updates a partial sum as operands arrive. Reusing data reduces transfers.|What operation is repeated in a matrix product?|Multiply and accumulate|Branch prediction|Instruction retirement|Each output element is the sum of products of a row and a column.|matrix
+@CPU-level parallelism|Shared memory and message passing
+100–105|SMP, UMA and NUMA|Shared address space, different access times|A *symmetric multiprocessor* in the slides uses shared memory with uniform memory access (UMA).~With *NUMA*, access time depends on memory location. A shared address space is still possible.~Private caches introduce cache coherence issues.|A shared-memory system accesses local memory faster than remote memory. Which term applies?|NUMA|UMA|SISD|Non-uniform access describes latency. It does not imply separate address spaces.|memory
+106–115|MPP vs clusters|Private memory and connected nodes|In *Massively Parallel Processing* each processor can directly access its local memory. Nodes communicate through messages.~A *cluster* connects complete computers through a network. Middleware can provide a Single System Image.|What does a Single System Image provide?|A unified view of the cluster|One physical memory chip|One instruction stream|The unified view is presented by middleware. The nodes remain separate computers.
+116–119|MPI vs OpenMP vs CUDA|Choose the programming model|*MPI* is a message-passing library specification. Processes send and receive data.~*OpenMP* uses compiler directives for shared-memory parallel programming.~*CUDA* targets GPU threads.|Processes on separate nodes must explicitly exchange parts of a matrix. Which standard fits?|MPI|OpenMP directives alone|A branch predictor|MPI provides communication between processes and supports distributed-memory systems.|mpi
+@Data- and request-level parallelism|Grid and cloud computing
+120–127|Grid vs cloud|Ownership and resource sharing|A *grid* links computers in different locations under different owners to share computing power.~A *cloud* is usually owned by one provider and supplies resources as services.|Several institutions pool machines they own at separate sites. Which description best fits?|Grid|A single-provider cloud|A single SMP|The distributed ownership and pooling of computing power are the clues.
+126–131|IaaS, PaaS and SaaS|What does the user receive?|*Infrastructure as a Service* supplies computing resources. *Platform as a Service* supplies an environment for deploying applications.~*Software as a Service* supplies a ready-to-use application.|A user opens a hosted application and uses it directly. Which service is being consumed?|SaaS|PaaS|IaaS|The provider delivers the application itself. PaaS would let the user deploy an application.|cloud`
+const titles=[],topics=[]
+let group
+for(const row of syllabus.split('\n')){
+ if(row.startsWith('#')){titles.push(row.slice(1));topics.push([]);continue}
+ if(row.startsWith('@')){
+ const [t,sub]=row.slice(1).split('|')
+ group={t,sub,kids:[]};topics.at(-1).push(group);continue
+ }
+ const [pg,t,sub,text,ask,right,b,c,why,fig]=row.split('|')
+ group.kids.push({pg,t,sub,text,ask,right,choices:[right,b,c],why,fig})
+}
+const index=topics.map(list=>list.map(x=>x.t))
+function table(s){
+ return '<div class="scroll"><table>'+s.split(';').map((row,i)=>'<tr>'+row.split('|').map(v=>i?'<td>'+v+'</td>':'<th>'+v+'</th>').join('')+'</tr>').join('')+'</table></div>'
+}
+function flow(...xs){return '<div class="route">'+xs.map(x=>'<b>'+x+'</b>').join('<span>→</span>')+'</div>'}
+const figures={
+ count:'Instruction|Reads|Writes;I1 · fadd.d f2,f4,f6|f4, f6|f2;I2 · fsub.d f4,f2,f8|f2, f8|f4;I3 · fadd.d f4,f4,f0|f4, f0|f4',
+ flynn:'Data ↓ / Instructions →|Single|Multiple;Single|SISD|MISD;Multiple|SIMD|MIMD',
+ store:'Instruction|Reads|Writes;fld f2, 0(x1)|x1, memory|f2;fadd.d f4, f2, f0|f2, f0|f4;fsd f4, 0(x1)|x1, f4|memory',
+ lat:'Functional unit|Latency|Initiation interval;Integer ALU|0|1;Data memory|1|1;FP add|3|1;FP multiply|6|1;FP divide|24|25',
+ deps:'Earlier access|Later access|Dependence|Potential hazard;Write|Read|Data|RAW;Read|Write|Anti|WAR;Write|Write|Output|WAW;Read|Read|None|—',
+ rename:'Order|Before renaming|After renaming;I1|add x4,x1,x2|add x4,x1,x2;I2|sub x1,x5,x6|sub x7,x5,x6;I3|add x3,x1,x4|add x3,x7,x4',
+ unroll:'Iteration|0|1|2|3;Offset|0|8|16|24;Register|f0|f2|f4|f6',
+ soft:'Stage|Start|Fill|Body|Drain|End;Load|A|B|C|–|–;Add|–|A|B|C|–;Store|–|–|A|B|C',
+ score:'Step|Check;Issue|Free unit and no WAW;Read operands|No RAW;Execution|Functional unit computes;Write result|No WAR',
+ tags:'Station|Vj|Qj|Vk|Qk;Add1 before|—|Mul2|6|—;Add1 after broadcast|12|—|6|—',
+ compare:'Property|Scoreboard|Tomasulo;Control|Central|Reservation stations;WAR / WAW|Stalls|Renaming;RAW|Wait for register|Wait for value on CDB;Issue|In order|In order;Execution|Out of order|Out of order',
+ btb:'Field|Question;Tag|Is this the same branch?;Branch target address|Where should fetch go?;Prediction bits (explicit)|Taken or not taken?',
+ rob:'Program order|Instruction|State;Head|I1 · divide|Executing;Next|I2 · add|Ready, waiting for I1;Tail|I3 · store|Memory update pending',
+ slots:'Word|Integer|Integer|Memory|FP;1|add|sub|ld|NOP;2|addi|NOP|sd|fadd.d',
+ window:'Structure|Entry remains until;Issue window|Issue;ROB|Commit or flush;L/S queue|Memory operation handled',
+ intel:'Feature|P6 · Pentium III|P7 · Pentium 4;Stages|10|At least 20;L1 data|16 KB|8 KB;Decoders|3|1;Rename entries|40|128;BTB entries|512|4,096',
+ arm:'Profile|Application;Cortex-A|Application processing;Cortex-R|Real-time applications;Cortex-M|Microcontrollers and IoT',
+ flops:'Mega|Giga|Tera|Peta|Exa|Zetta|Yotta;10⁶|10⁹|10¹²|10¹⁵|10¹⁸|10²¹|10²⁴',
+ smt:'Issue slots|Cycle 1|Cycle 2|Cycle 3;Fine-grained|A A|B B|A A;Coarse-grained|A A|A A|B B;SMT|A B|A B|B A',
+ vector:'Element|0|1|2|3;A|2|4|1|5;B|6|1|2|0;A + B|8|5|3|5',
+ cloud:'Service|Example;IaaS|Virtual machine;PaaS|Application platform;SaaS|Hosted email'
+}
+const flows={poison:['Speculative divide by zero','Destination bit = 1','Normal use','Handle exception'],p6:['x86 instructions','Decode','Micro-ops','Out-of-order execution','In-order retirement'],matrix:['Row [2, 3]','Column [4, 5]ᵀ','2 × 4 + 3 × 5','23'],mpi:['Process 0','Send (data)','Network','Receive (data)','Process 1']}
+const calculators={
+ cpu:[['Instructions (billions)','CPI','GHz'],[2,1.5,2],(a,b,c)=>a+' × '+b+' / '+c+' = '+num(a*b/c)+' s'],
+ amdahl:[['Enhanced fraction (%)','Speedup of that part'],[50,5],(a,b)=>a>100?'Fraction must be at most 100%.':'1 / ('+num(1-a/100)+' + '+a/100+' / '+b+') = '+num(1/(1-a/100+a/100/b))+' ×'],
+ speed:[['Cycles per iteration','Unrolling factor','Cycles per new body'],[9,6,18],(a,b,c)=>a+' × '+b+' / '+c+' = '+num(a*b/c)+' ×'],
+ freq:[['A · fps','A · GHz','B · fps','B · GHz'],[48,1.5,60,2],(a,b,c,d)=>'A = '+num(a/b)+' fps/GHz　 B = '+num(c/d)+' fps/GHz']
+}
+const num=x=>+x.toFixed(4)
+function lab(host,id){
+ if(!id)return
+ if(figures[id]){host.innerHTML=table(figures[id]);return}
+ if(flows[id]){host.innerHTML=flow(...flows[id]);return}
+ if(id==='memory'){
+ host.innerHTML='<svg viewBox="0 0 480 156" role="img" aria-label="Two processors sharing one memory compared to two private memories"><path d="M56 54V85H184V54M120 85V103M298 54V103M426 54V103M342 34H382" stroke="currentColor" fill="none" stroke-width="2"/>'+[[56,34,'P₁'],[184,34,'P₂'],[120,122,'Shared'],[298,34,'P₁'],[426,34,'P₂'],[298,122,'M₁'],[426,122,'M₂']].map(([x,y,t])=>'<rect x="'+(x-44)+'" y="'+(y-20)+'" width="88" height="40" rx="8" fill="#433075"/><text x="'+x+'" y="'+(y+6)+'" fill="white" text-anchor="middle">'+t+'</text>').join('')+'</svg><center>Shared memory　 /　 Private memories</center>';return
+ }
+ host.className='lab'
+ if(calculators[id]){
+ const [names,values,calc]=calculators[id]
+ host.innerHTML='<small>Change the values</small><div class="fields">'+names.map((n,i)=>'<label>'+n+'<input min="0" step="any" type="number" value="'+values[i]+'"></label>').join('')+'</div><output></output>'
+ host.oninput=()=>{const v=[...host.querySelectorAll('input')].map(e=>e.valueAsNumber);host.querySelector('output').textContent=v.every((n,i)=>n>0||id==='amdahl'&&!i&&n===0)?calc(...v):'Check the input values.'}
+ host.oninput();return
+ }
+ if(['pipe','load'].includes(id)){
+ const load=id==='load'
+ let k=1
+ const rows=load?['IF ID EX MEM WB - -','- IF ID stall EX MEM WB']:['IF ID EX MEM WB - -','- IF ID EX MEM WB -','- - IF ID EX MEM WB']
+ host.innerHTML='<small>Clock cycle</small><div></div><p></p>'
+ const show=()=>{
+ host.querySelector('div').innerHTML=table('Cycle|1|2|3|4|5|6|7;'+rows.map((r,i)=>(load?['ld','add'][i]:'I'+(i+1))+'|'+r.split(' ').map((x,j)=>j>=k?'':j===k-1?'<mark>'+x+'</mark>':x).join('|')).join(';'))
+ host.querySelector('p').textContent=load&&k===4?'The load is in MEM. The add cannot use the value yet.':load&&k===5?'Forward the loaded value to EX.':'Cycle '+k+' of 7'
+ }
+ btn(host,'←',()=>{k=Math.max(1,k-1);show()});btn(host,'Next cycle →',()=>{k=Math.min(7,k+1);show()});btn(host,'Show all',()=>{k=7;show()});show();return
+ }
+ const corr=id==='correlate'
+ host.innerHTML='<div class="fields"><label>Predictor<select><option>1 bit</option><option>2 bits</option><option>(1,1)</option></select></label><label>Initial counter<select></select></label><label>Outcomes (T / N)<input maxlength="16" value="TTTTN"></label></div><div class="trace"></div>'
+ const [mode,initial]=host.querySelectorAll('select')
+ mode.selectedIndex=corr?2:1
+ let shown=1
+ const reset=()=>{initial.innerHTML=(mode.selectedIndex===1?['00','01','10','11']:['0','1']).map((v,i)=>'<option value="'+i+'">'+v+'</option>').join('');shown=1;drawTrace()}
+ function drawTrace(){
+ let seq=host.querySelector('input').value.toUpperCase().replace(/\s/g,''),out=host.querySelector('.trace')
+ if(!/^[TN]+$/.test(seq)){out.textContent='Enter T or N for each outcome.';return}
+ const two=mode.selectedIndex===1,hist=mode.selectedIndex===2
+ let h=0,cs=[+initial.value,+initial.value],hits='',data='Step|BHR|Before|Predict|Actual|H / M|After'
+ const bits=n=>n.toString(2).padStart(two?2:1,'0')
+ for(let [i,v] of [...seq.slice(0,shown)].entries()){
+ let old=cs[h],guess=old>=(two?2:1)?'T':'N',r=guess===v?'H':'M'
+ cs[h]=Math.max(0,Math.min(two?3:1,old+(v==='T'?1:-1)))
+ data+=';'+[i+1,hist?h:'—',bits(old),guess,v,r,bits(cs[h])].join('|')
+ hits+=r;if(hist)h=+(v==='T')
+ }
+ out.innerHTML=(hist?'Initial BHR = 0. Both counters start alike. Update only the selected entry.':'T = taken · N = not taken')+table(data)+'<output>'+hits+' · '+[...hits].filter(x=>x==='M').length+' misses</output>'
+ }
+ mode.onchange=reset;initial.onchange=host.querySelector('input').oninput=()=>{shown=1;drawTrace()}
+ btn(host,'Reset',()=>{shown=1;drawTrace()});btn(host,'Next →',()=>{shown++;drawTrace()});btn(host,'Show all',()=>{shown=16;drawTrace()});reset()
+}
+
+const root={t:'Computer Architecture',kids:titles.map((t,i)=>({t,kids:topics[i]}))}
+const $=s=>document.querySelector(s),main=$('main'),dlg=$('dialog'),q=$('input'),res=$('#results')
+let path=[]
+const at=p=>p.reduce((a,i)=>a.kids[i],root)
+function btn(parent,label,fn,cls=''){let b=document.createElement('button');b.innerHTML=label;b.onclick=fn;b.className=cls;parent.append(b);return b}
+const world=$('#world'),links=$('#lines'),sidebar=$('#sidebar'),menu=$('#menu')
+const compact=matchMedia('(max-width:900px)'),reduced=matchMedia('(prefers-reduced-motion: reduce)')
+const key=p=>p.join('/')
+const records=new Map()
+let camera={x:0,y:0,z:1},target=[],frame=0,narrow=false,initialized=false
+const hub={p:[],el:$('.hub'),x:0,y:0,alpha:1}
+records.set('',hub)
+function sidebarOpen(value){
+ sidebar.hidden=!value
+ sidebar.inert=!value
+ $('#shade').hidden=!value
+ menu.setAttribute('aria-expanded',String(value))
+}
+sidebarOpen(!compact.matches)
+menu.onclick=()=>{clearSearch();sidebarOpen(sidebar.hidden)}
+$('#shade').onclick=()=>sidebarOpen(false)
+compact.onchange=()=>sidebarOpen(!compact.matches)
+function navigation(){
+ const nav=$('nav')
+ nav.replaceChildren()
+ btn(nav,'⌂ Overview',()=>go([]))
+ if(path.length)btn(nav,'← Back',()=>go(path.slice(0,-1)))
+ for(let i=1;i<=path.length;i++){
+  const part=path.slice(0,i)
+  btn(nav,at(part).t,()=>go(part))
+ }
+ nav.lastElementChild.setAttribute('aria-current','location')
+ nav.scrollLeft=0
+ sidebar.innerHTML='<small>Syllabus · 8 units</small>'
+ function add(c,p){
+  const current=p.every((v,i)=>v===path[i])
+  const b=btn(sidebar,'<span>'+p.map(x=>x+1).join('.')+'</span>'+c.t,()=>go(p),p.length>1?'sub':'')
+  b.classList.toggle('chosen',current)
+  if(current&&p.length===path.length)b.setAttribute('aria-current','location')
+  if(current)c.kids.forEach((v,i)=>{if(v.kids)add(v,[...p,i])})
+ }
+ root.kids.forEach((c,i)=>add(c,[i]))
+ const help=document.createElement('div')
+ help.className='sidehelp'
+ help.textContent='Open a branch, drag to move, scroll or pinch to zoom. Use Esc to return.'
+ sidebar.append(help)
+ const active=sidebar.querySelector('[aria-current]')
+ if(active&&active.offsetTop+active.offsetHeight>sidebar.scrollTop+sidebar.clientHeight)sidebar.scrollTop=active.offsetTop-52
+}
+function clearSearch(){q.value='';res.replaceChildren()}
+function go(p){
+ clearSearch()
+ if(compact.matches)sidebarOpen(false)
+ if(location.hash.slice(1)!==key(p))location.hash=key(p)
+ draw(p)
+}
+function pageLabel(pg){return (pg.includes('–')?'pp. ':'p. ')+pg}
+function openNode(p){
+ const c=at(p)
+ if(c.kids){go(p);return}
+ const parent=p.slice(0,-1)
+ if(key(parent)!==key(path)||q.value)go(parent)
+ detail(p)
+}
+function record(c,p,parent){
+ const id=key(p)
+ let item=records.get(id)
+ if(!item){
+  const label=p.length===1?'Unit '+(p[0]+1):c.kids?'Section '+p.map(n=>n+1).join('.'):pageLabel(c.pg)
+  const sub=p.length===1?index[p[0]].slice(0,2).join(' · '):c.sub||''
+  const el=btn(world,'<i aria-hidden="true"></i><small>'+label+'</small><b>'+c.t+'</b><span>'+sub+'</span>',()=>{
+   if(c.kids&&key(path)===id)go(p.slice(0,-1))
+   else openNode(p)
+  },'card'+(p.length===1?' ready':''))
+
+  const edge=document.createElementNS('http://www.w3.org/2000/svg','path')
+  edge.setAttribute('fill','none');edge.setAttribute('stroke','#a58cf4');edge.setAttribute('stroke-width','2.8')
+  links.append(edge)
+  item={p,el,parent,edge,x:parent.x,y:parent.y,alpha:0}
+  records.set(id,item)
+ }
+ const active=p.every((v,i)=>path[i]===v)
+ item.el.classList.toggle('active',id===key(path))
+ if(c.kids)item.el.setAttribute('aria-expanded',String(active))
+ item.el.querySelector('i').textContent=c.kids?(active?'−':'+'):'↗'
+ return item
+}
+function position(){
+ narrow=main.clientWidth<670
+ main.classList.toggle('narrow',narrow)
+ records.forEach(n=>n.keep=false)
+ function measure(n){
+  n.keep=true;n.el.hidden=false;n.el.inert=false
+  n.w=n.el.offsetWidth;n.h=n.el.offsetHeight
+ }
+ measure(hub);hub.tx=hub.ty=0
+ let parent=hub,below=hub.h/2
+ for(let depth=0;depth<=path.length;depth++){
+  const children=at(parent.p).kids.map((c,i)=>record(c,[...parent.p,i],parent))
+  children.forEach(measure)
+  if(narrow){
+   // Insert descendants immediately below their parent on tall displays.
+   const delta=children.reduce((sum,n)=>sum+n.h+16,0)
+   for(const n of records.values()){
+    if(n.keep&&n.p.length<=depth&&n.ty>parent.ty)n.ty+=delta
+   }
+   below=parent.ty+parent.h/2
+   for(const n of children){
+    n.tx=parent.tx+30;n.ty=below+16+n.h/2
+    below=n.ty+n.h/2
+   }
+  }else{
+   const side=path[0]<4?-1:1
+   const column=(list,direction)=>{
+    const gap=20
+    let y=parent.ty-(list.reduce((s,n)=>s+n.h,0)+(list.length-1)*gap)/2
+    for(const n of list){
+     n.tx=parent.tx+direction*(parent.w/2+n.w/2+84)
+     n.ty=y+n.h/2;y+=n.h+gap
+    }
+   }
+   if(depth)column(children,side)
+   else{column(children.slice(0,4),-1);column(children.slice(4),1)}
+  }
+  if(depth===path.length)target=[parent,...children]
+  else parent=children[path[depth]]
+ }
+ records.forEach(n=>{n.el.classList.toggle('context',!target.includes(n));if(!n.keep){n.el.inert=true;n.el.hidden=true;n.edge.style.display='none';n.alpha=0}})
+}
+function fit(){
+ let left=Math.min(...target.map(n=>n.tx-n.w/2)),right=Math.max(...target.map(n=>n.tx+n.w/2))
+ let top=Math.min(...target.map(n=>n.ty-n.h/2)),bottom=Math.max(...target.map(n=>n.ty+n.h/2))
+ const w=main.clientWidth,h=main.clientHeight,pad=narrow?16:36
+ const z=Math.max(0.22,Math.min((w-2*pad)/(right-left),(h-2*pad)/(bottom-top),path.length?1.32:1.04))
+ return {x:w/2-z*(left+right)/2,y:h/2-z*(top+bottom)/2,z}
+}
+function transform(){
+ world.style.transform='translate3d('+camera.x+'px,'+camera.y+'px,0) scale('+camera.z+')'
+ $('#scale').textContent=Math.round(camera.z*100)+'%'
+}
+function paint(n){
+ n.el.style.transform='translate3d('+(n.x-n.w/2)+'px,'+(n.y-n.h/2)+'px,0)'
+ n.el.style.opacity=n.alpha
+ if(!n.parent)return
+ const a=n.parent,m=(a.x+n.x)/2
+ n.edge.style.display=''
+ n.edge.style.opacity=n.alpha
+ const d=narrow?'M'+a.x+' '+a.y+'H'+(n.x-n.w/2-20)+'V'+n.y+'H'+n.x:
+ 'M'+a.x+' '+a.y+'C'+m+' '+a.y+' '+m+' '+n.y+' '+n.x+' '+n.y
+ n.edge.setAttribute('d',d)
+}
+function travel(end,smooth=true){
+ cancelAnimationFrame(frame)
+ const start=performance.now(),from={...camera}
+ const visible=Array.from(records.values()).filter(n=>n.keep)
+ for(const n of visible){
+  if(!n.alpha&&n.parent){n.x=n.parent.tx;n.y=n.parent.ty}
+  n.origin=[n.x,n.y,n.alpha]
+ }
+ function tick(now){
+  const t=smooth&&!reduced.matches?Math.min(1,Math.max(0,(now-start)/430)):1
+  const ease=t*t*(3-2*t)
+  const mix=(a,b)=>a+(b-a)*ease
+  for(const n of visible){
+   n.x=mix(n.origin[0],n.tx);n.y=mix(n.origin[1],n.ty);n.alpha=mix(n.origin[2],1);paint(n)
+  }
+  camera={x:mix(from.x,end.x),y:mix(from.y,end.y),z:mix(from.z,end.z)}
+  transform()
+  frame=t<1?requestAnimationFrame(tick):0
+ }
+ tick(start)
+}
+function settle(){
+ if(!frame)return
+ cancelAnimationFrame(frame);frame=0
+ records.forEach(n=>{if(n.keep){n.x=n.tx;n.y=n.ty;n.alpha=1;paint(n)}})
+}
+function draw(p){
+ path=p;navigation();position();travel(fit(),initialized);initialized=true
+}
+let lastSize=''
+new ResizeObserver(()=>{
+ const size=main.clientWidth+'x'+main.clientHeight
+ if(initialized&&size!==lastSize){position();travel(fit(),false)}
+ lastSize=size
+}).observe(main)
+function zoom(factor,x=main.clientWidth/2,y=main.clientHeight/2,smooth=false){
+ settle()
+ const z=Math.min(2.6,Math.max(0.18,camera.z*factor)),r=z/camera.z
+ const end={x:x+(camera.x-x)*r,y:y+(camera.y-y)*r,z}
+ if(smooth)travel(end)
+ else{camera=end;transform()}
+}
+$('#plus').onclick=()=>zoom(1.25,undefined,undefined,true)
+$('#minus').onclick=()=>zoom(0.8,undefined,undefined,true)
+$('#fit').onclick=()=>travel(fit())
+main.addEventListener('wheel',e=>{
+ e.preventDefault()
+ const rect=main.getBoundingClientRect()
+ zoom(Math.exp(-Math.max(-120,Math.min(120,e.deltaY*(e.deltaMode?16:1)))*0.002),e.clientX-rect.left,e.clientY-rect.top)
+},{passive:false})
+const fingers=new Map()
+let dragged=false
+function gesture(){
+ const [a,b]=fingers.values()
+ if(!b)return a
+ return {x:(a.x+b.x)/2,y:(a.y+b.y)/2,d:Math.max(1,Math.hypot(a.x-b.x,a.y-b.y))}
+}
+main.onpointerdown=e=>{
+ if(e.button!==0)return
+ if(!fingers.size)dragged=false
+ fingers.set(e.pointerId,{x:e.clientX,y:e.clientY})
+ if(fingers.size>1)dragged=true
+}
+main.onpointermove=e=>{
+ const last=fingers.get(e.pointerId)
+ if(!last||(!dragged&&Math.hypot(last.x-e.clientX,last.y-e.clientY)<5))return
+ dragged=true;settle();main.classList.add('moving')
+ main.setPointerCapture(e.pointerId)
+ const before=gesture()
+ fingers.set(e.pointerId,{x:e.clientX,y:e.clientY})
+ const after=gesture(),rect=main.getBoundingClientRect()
+ camera.x+=after.x-before.x;camera.y+=after.y-before.y
+ if(before.d)zoom(after.d/before.d,after.x-rect.left,after.y-rect.top)
+ else transform()
+}
+function release(e){
+ fingers.delete(e.pointerId)
+ if(!fingers.size)main.classList.remove('moving')
+}
+window.addEventListener('pointerup',release)
+window.addEventListener('pointercancel',release)
+main.addEventListener('click',e=>{if(dragged&&e.detail)e.stopPropagation()},true)
+document.addEventListener('keydown',e=>{
+ if(dlg.open)return
+ if(e.key==='Escape'){
+  if(q.value){clearSearch();q.blur()}
+  else if(compact.matches&&!sidebar.hidden)sidebarOpen(false)
+  else if(path.length)go(path.slice(0,-1))
+ }
+ if(e.target===q||e.ctrlKey||e.metaKey)return
+ if(e.key==='+'||e.key==='=')zoom(1.25)
+ if(e.key==='-')zoom(0.8)
+ if(e.key==='0')travel(fit())
+})
+const cards=[]
+function collect(node,p=[]){
+ if(node.kids)node.kids.forEach((v,i)=>collect(v,p.concat(i)))
+ else cards.push(p)
+}
+collect(root)
+const article=$('article')
+const mix=a=>{let b=a.slice();for(let i=b.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]]}return b}
+function question(box,n,done){
+ box.innerHTML='<h3>'+n.ask+'</h3>'
+ const feedback=document.createElement('p');feedback.setAttribute('role','status')
+ mix(n.choices).forEach((v,i)=>btn(box,String.fromCharCode(65+i)+'　'+v,()=>{
+ const ok=v===n.right
+ for(let [j,b] of [...box.querySelectorAll('button')].entries()){
+ b.disabled=true
+ if(b.textContent.slice(2)===n.right)b.classList.add('correct')
+ else if(j===i)b.classList.add('miss')
+ }
+ feedback.innerHTML='<strong>'+(ok?'Correct. ':'Answer · '+n.right+'. ')+'</strong>'+n.why
+ done?.(ok)
+ },'choice'))
+ box.append(feedback)
+}
+function detail(p){
+ const n=at(p),i=cards.findIndex(c=>key(c)===key(p))
+ article.innerHTML='<small>Unit '+(p[0]+1)+' · '+at(p.slice(0,-1)).t+' · PDF '+pageLabel(n.pg)+'</small><h2>'+n.t+'</h2><section><ul class="ideas">'+n.text.split('~').map(v=>'<li>'+v.replace(/\*([^*]+)\*/g,'<strong>$1</strong>')+'</li>').join('')+'</ul><div id="example"></div><div class="quiz"></div></section><div class="notes"></div>'
+ lab($('#example'),n.fig);question($('.quiz'),n)
+ const tools=$('.notes'),body=article.querySelector('section')
+ btn(tools,'← Previous',()=>openNode(cards[i-1])).disabled=i===0
+ const hide=btn(tools,'Hide',()=>{body.hidden=!body.hidden;hide.textContent=body.hidden?'Show':'Hide'},'primary')
+ btn(tools,'Next →',()=>openNode(cards[i+1])).disabled=i===cards.length-1
+ if(!dlg.open)dlg.showModal()
+ dlg.scrollTop=0
+}
+function practice(list){
+ let stack=mix(list),i=0,miss=[]
+ function step(){
+ const p=stack[i]
+ if(!p){
+ article.innerHTML='<small>Practice complete</small><h2>'+ (stack.length-miss.length)+' / '+stack.length+' correct</h2>'
+ if(miss.length)btn(article,'Retry missed questions',()=>practice(miss),'primary')
+ btn(article,'Practice again',()=>practice(list))
+ for(const m of miss)btn(article,'Review · '+at(m).t,()=>openNode(m),'choice')
+ }else{
+ const n=at(p)
+ article.innerHTML='<small>Unit '+(p[0]+1)+' · Question '+(i+1)+' / '+stack.length+'</small><div class="quiz"></div>'
+ question($('.quiz'),n,ok=>{
+ if(!ok)miss.push(p)
+ const d=document.createElement('details')
+ d.innerHTML='<summary>'+n.t+' · PDF '+pageLabel(n.pg)+'</summary>'+n.text.replaceAll('*','').split('~').join('<br>')
+ article.append(d)
+ btn(article,i===stack.length-1?'Results':'Next question →',()=>{i++;step()},'primary')
+ })
+ }
+ dlg.scrollTop=0
+ }
+ step();if(!dlg.open)dlg.showModal()
+}
+$('#practice').onclick=()=>{
+ clearSearch();if(compact.matches)sidebarOpen(false)
+ article.innerHTML='<small>Exam practice</small><h2>Choose a unit</h2><p>One answer per question. Review the explanation after each choice and retry missed questions at the end.</p>'
+ btn(article,'Mixed test · 10 questions',()=>practice(mix(cards).slice(0,10)),'primary')
+ titles.forEach((v,i)=>btn(article,(i+1)+' · '+v,()=>practice(cards.filter(p=>p[0]===i)),'choice'))
+ dlg.showModal();dlg.scrollTop=0
+}
+const norm=x=>x.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')
+q.oninput=()=>{res.replaceChildren();let v=norm(q.value.trim());if(!v)return;if(compact.matches)sidebarOpen(false)
+function find(a,p){a.kids?.forEach((c,i)=>{let z=[...p,i];if(norm([c.t,c.sub,c.text,c.ask].join(' ')).includes(v))btn(res,'<small>Unit '+(z[0]+1)+' · '+a.t+'</small><br>'+c.t,()=>openNode(z),'result');find(c,z)})}find(root,[]);if(!res.childElementCount)res.textContent='No matches'}
+document.addEventListener('pointerdown',e=>{if(q.value&&e.target!==q&&!res.contains(e.target))clearSearch()})
+$('#close').onclick=()=>dlg.close();dlg.onclick=e=>{if(e.target===dlg)dlg.close()}
+function route(){let p=location.hash.slice(1).split('/').filter(Boolean).map(Number);try{if(!at(p).kids)throw Error()}catch{p=[]}draw(p)}
+onhashchange=()=>{if(location.hash.slice(1)!==path.join('/'))route()};route()
+</script></html>
