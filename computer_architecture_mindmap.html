@@ -254,10 +254,11 @@ dialog.walking{width:min(960px,97vw);padding:clamp(12px,2vw,24px)}
 .work .tomasulo.stations{min-width:660px}
 .work .tomasulo.buffers{min-width:290px}
 .work .tomasulo.registers{min-width:680px}
-.work .score-status{table-layout:fixed;min-width:820px;width:100%}
-.work .score-status th:first-child{width:28%;text-align:left}
-.work .score-status th:nth-child(2){width:24%}
-.work .score-status td,.work .score-status th{box-sizing:border-box}
+.work .scoreboard{table-layout:fixed;width:100%}
+.work .scoreboard.instructions{min-width:820px}
+.work .scoreboard.instructions th:first-child{text-align:left}
+.work .scoreboard.units{min-width:690px}
+.work .scoreboard.registers{min-width:350px}
 .work .key{display:inline-block;width:1em;height:0.8em;border-radius:3px;vertical-align:middle;margin-right:6px}
 .work th{font-weight:bold}.work td:first-child{text-align:left}
 .listing,.draft{margin:12px 0;border:1px solid var(--line);border-radius:8px;overflow:auto}
@@ -554,10 +555,14 @@ const tomasuloLayout=[
  ['buffers',25,25,50],
  ['registers',7,12,14,10,16,15,15,11]
 ]
+const scoreboardLayout=[
+ ['instructions',28,26,15,16,15],
+ ['units',16,9,9,7,7,7,6,6,7,7,19],
+ ['registers',12.5,12.5,12.5,12.5,12.5,12.5,12.5,12.5]
+]
 function tableStart(t,j){
- if(!t)return j===0?'<table class="score-status">':'<table>'
- const [name,...widths]=tomasuloLayout[j]
- return '<table class="tomasulo '+name+'"><colgroup>'+widths.map(w=>'<col style="width:'+w+'%">').join('')+'</colgroup>'
+ const [name,...widths]=(t?tomasuloLayout:scoreboardLayout)[j]
+ return '<table class="'+(t?'tomasulo':'scoreboard')+' '+name+'"><colgroup>'+widths.map(w=>'<col style="width:'+w+'%">').join('')+'</colgroup>'
 }
 function snapshot(t,c){
  const plan=schedule[+t],names=t?['Load1','Load2','Mult1','Add1','Mult2','Add2']:['1','1','2','4','5','4']
