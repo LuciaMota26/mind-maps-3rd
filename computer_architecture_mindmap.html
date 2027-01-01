@@ -248,6 +248,9 @@ dialog.walking{width:min(960px,97vw);padding:clamp(12px,2vw,24px)}
 .dark .work .changed{background:#544179;color:white}
 .work h4{margin:9px 0 3px;color:var(--link);font-size:14px}
 .work td,.work th{font:13px/1.35 Consolas,monospace;padding:3px 6px;white-space:nowrap}
+.work .tomasulo-status{table-layout:fixed;min-width:590px;width:100%}
+.work .tomasulo-status th:first-child{width:36%;text-align:left}
+.work .tomasulo-status th:nth-child(3){width:30%}
 .work .score-status{table-layout:fixed;min-width:820px;width:100%}
 .work .score-status th:first-child{width:28%;text-align:left}
 .work .score-status th:nth-child(2){width:24%}
@@ -550,7 +553,15 @@ function snapshot(t,c){
  if(c>=start&&c<=end)events.push(title+' · '+program[i][0]+' EX '+(c-start+1)+'/'+(end-start+1)+(end===c?' complete.':'.'))
  if(c===write)events.push(title+(t?' sends '+names[i]+' = '+values[i]+' on the CDB.':' writes '+program[i][1]+' and releases FU '+names[i]+'.'))
  const ex=c<start?'':start===end?start:start+'–'+Math.min(c,end)
- if(t)return [title+'  '+asm[i],done(issue),ex,done(write)]
+ if(t){
+  // Loads calculate their address before memory access. Only waiting for a producer is RAW.
+  const waits=program[i].slice(2,4).some(r=>{
+   const j=producer(r,i)
+   return j>=0 && plan[j][4]>issue
+  })
+  const execution=waits && c>issue ? (c<start?'Stall':ex)+' (RAW)' : ex
+  return [title+'  '+asm[i],done(issue),execution,done(write)]
+ }
  // Show only stalls that have already started. Keep the reason after the stage succeeds.
  function stage(first,actual,reason){
   if(actual===first||c<first)return done(actual)
@@ -663,7 +674,7 @@ function walkthrough(p,lecture=false){
  const {events,tables}=snapshot(t,step),old=step?snapshot(t,step-1).tables:null
  msg.innerHTML=walkPoints(...events)
  const offsets=[...work.querySelectorAll('.scroll')].map(e=>e.scrollLeft)
- work.innerHTML=tables.map(([title,heads,rows],j)=>'<h4>'+title+'</h4><div class="scroll"><table class="'+(!t&&j===0?'score-status':'')+'"><thead><tr>'+heads.map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody>'+rows.map((r,y)=>'<tr>'+r.map((v,x)=>'<td class="'+(old&&v!==old[j][2][y][x]?'changed':'')+'">'+(v===''?'&nbsp;':v)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>').join('')+'<p><span class="changed key" aria-hidden="true"></span>Changed this cycle</p><details><summary>How to read the tables</summary>'+walkPoints('*Cycles left* counts the remaining execution cycles.',t?'Vj / Vk hold available values. Qj / Qk identify the reservation stations that will provide the operand values. When the result arrives on the CDB, the station stores the value in Vj or Vk and clears Qj or Qk. Qi names the latest writer until its result arrives.':'Fi is the destination. Fj / Fk are sources. Qj / Qk identify the functional units that will produce the source operands. Rj and Rk indicate whether the operands in Fj and Fk are ready to be read, respectively. *Yes* means ready but not yet read. *No* with a producer in Qj or Qk means waiting for its result. *No* with the corresponding Q field empty means already read. In Instruction status, the number is the cycle when the stage succeeds and the parentheses explain the earlier stall. A blank register entry has no pending writer.')+'</details>'
+ work.innerHTML=tables.map(([title,heads,rows],j)=>'<h4>'+title+'</h4><div class="scroll"><table class="'+(j===0?(t?'tomasulo-status':'score-status'):'')+'"><thead><tr>'+heads.map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody>'+rows.map((r,y)=>'<tr>'+r.map((v,x)=>'<td class="'+(old&&v!==old[j][2][y][x]?'changed':'')+'">'+(v===''?'&nbsp;':v)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>').join('')+'<p><span class="changed key" aria-hidden="true"></span>Changed this cycle</p><details><summary>How to read the tables</summary>'+walkPoints('*Cycles left* counts the remaining execution cycles.',t?'Vj / Vk hold available values. Qj / Qk identify the reservation stations that will provide the operand values. When the result arrives on the CDB, the station stores the value in Vj or Vk and clears Qj or Qk. Qi names the latest writer until its result arrives. *Stall (RAW)* means an operand is still needed from the CDB. In Execute, *RAW* after a cycle range explains the wait before execution began. The range counts only execution cycles.':'Fi is the destination. Fj / Fk are sources. Qj / Qk identify the functional units that will produce the source operands. Rj and Rk indicate whether the operands in Fj and Fk are ready to be read, respectively. *Yes* means ready but not yet read. *No* with a producer in Qj or Qk means waiting for its result. *No* with the corresponding Q field empty means already read. In Instruction status, the number is the cycle when the stage succeeds and the parentheses explain the earlier stall. A blank register entry has no pending writer.')+'</details>'
  work.querySelectorAll('.scroll').forEach((el,j)=>el.scrollLeft=offsets[j]||0)
  }
  if(step===0){problem.open=!dynamic;dlg.scrollTop=0}
