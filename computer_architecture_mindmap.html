@@ -546,7 +546,7 @@ const program=[
 const asm=program.map(([op,d,j,k,off])=>op+' '+d+', '+(off?off+'('+j+')':j+', '+k))
 function snapshot(t,c){
  const plan=schedule[+t],names=t?['Load1','Load2','Mult1','Add1','Mult2','Add2']:['1','1','2','4','5','4']
- const values=['A','B','B×F','A−B','B×F/A','(A−B)+B']
+ const values=['M(34+x2)','M(45+x3)','M*f4','M()-M()','M*f4/M','(M-M)+M()']
  const active=i=>plan[i][0]<=c&&c<plan[i][4]
  const producer=(r,i)=>program.findLastIndex((p,j)=>j<i&&p[1]===r)
  const events=[],tables=[]
@@ -575,14 +575,14 @@ function snapshot(t,c){
  return [title+'  '+asm[i],stage(firstIssue,issue,'no FU available'),
   stage(issue+1,read,'RAW'),ex,stage(end+1,write,'WAR')]
  })
- tables.push(['Instruction status',['Instruction','Issue',...(t?[]:['Read']),'Execute','Write'],status])
+ tables.push(['Instruction status',['Instruction','Issue',...(t?[]:['Read']),'Execute',t?'Write result':'Write'],status])
  function operands(i){
  const ready=[],tags=[],vals=[]
  for(const r of program[i].slice(2,4)){
  const j=producer(r,i),wait=j>=0&&plan[j][4]>c
  tags.push(wait?names[j]:'')
  ready.push(!r?'':!wait&&c<plan[i][1]?'Yes':'No')
- vals.push(wait?'':j<0?'F':values[j])
+ vals.push(wait?'':j<0?'R('+r+')':values[j])
  }
  return t?[...vals,...tags]:[...tags,...ready]
  }
@@ -594,9 +594,9 @@ function snapshot(t,c){
  return [u,'Yes',['Load','Load','Mult','Sub','Div','Add'][i],...(t?[]:[d,a,b]),...operands(i),left]
  })
  tables.push(t?['Reservation stations',['Name','Busy','Op','Vj','Vk','Qj','Qk','Cycles left'],rows]:['Functional unit status',['FU','Busy','Op','Fi','Fj','Fk','Qj','Qk','Rj','Rk','Cycles left'],rows])
- if(t)tables.push(['Load buffers',['Name','Busy','Address'],[0,1,2].map(i=>['Load'+(i+1),i<2&&active(i)?'Yes':'No',i<2&&active(i)?program[i][4]+' + '+program[i][2]:''])])
+ if(t)tables.push(['Load buffers',['Name','Busy','A'],[0,1,2].map(i=>['Load'+(i+1),i<2&&active(i)?'Yes':'No',i<2&&active(i)?program[i][4]+'+'+program[i][2]:''])])
  const regs=['f0','f2','f4','f6','f8','f10','f12']
- tables.push([t?'Register status':'Register result status',['',...regs],[[t?'Qi / value':'FU',...regs.map(r=>{
+ tables.push([t?'Register status':'Register result status',['',...regs],[[t?'Qi':'FU',...regs.map(r=>{
  const i=program.findLastIndex((p,j)=>p[1]===r&&plan[j][0]<=c)
  return i<0?'':active(i)?names[i]:t?values[i]:''
  })]]])
@@ -610,13 +610,14 @@ function snapshot(t,c){
  if(c===20)events.push('I5 now has both operands ready. Read them next cycle.')
  }else{
  if(c===2)events.push('A second load buffer lets I2 issue while I1 calculates its address.')
- if(c===3)events.push('Mult1 needs f2. Qj holds Load2, while Vk already holds F.')
- if(c===4)events.push('Add1 receives A from Load1 but still needs B from Load2.')
- if(c===5)events.push('B reaches Mult1 and Add1. Both can start next cycle. Mult2 saves A for the divide.')
- if(c===6)events.push('Add2 renames f6. Mult2 already has the old value A, so the new writer need not wait for the divide.')
- if(c===8)events.push('Add2 replaces the name Add1 with A−B and can execute next cycle.')
- if(c===11)events.push('f6 changes, but Mult2 keeps A in Vk. There is no WAR stall.')
- if(c===16)events.push('Mult2 receives B×F. Both operands are ready for cycle 17.')
+ if(c===3)events.push('Mult1 needs f2. Qj holds Load2, while Vk already holds R(f4).')
+ if(c===4)events.push('Add1 receives M(34+x2) from Load1 but still needs M(45+x3) from Load2.')
+ if(c===5)events.push('M(45+x3) reaches Mult1 and Add1. Both can start next cycle. Mult2 saves M(34+x2) for the divide.')
+ if(c===6)events.push('Add2 renames f6. Mult2 already has the old value M(34+x2), so the new writer need not wait for the divide.')
+ if(c===8)events.push('Add2 clears Qj and stores M()-M() in Vj. The subtraction is M(34+x2) - M(45+x3). Add2 can execute next cycle.')
+ if(c===11)events.push('f6 changes, but Mult2 keeps M(34+x2) in Vk. The sum (M-M)+M() uses the result of I4 and M(45+x3). There is no WAR stall.')
+ if(c===57)events.push('M*f4/M divides the product from I3 by the original M(34+x2) in Vk.')
+ if(c===16)events.push('Mult2 receives M*f4, the product of M(45+x3) and R(f4). Both operands are ready for cycle 17.')
  }
  if(c===plan[4][4])events.push(t?'All writes are complete. Renaming allowed I6 to write in cycle 11.':'All writes are complete. I6 finished EX in cycle 16 but could not write until cycle 22.')
  return {tables,events}
@@ -650,7 +651,7 @@ function walkthrough(p,lecture=false){
   '*Add / subtract* · 2 cycles.',
   '*Multiply* · 10 cycles.',
   '*Divide* · 40 cycles.',
-  ...(t?['*Values* · A = M[34+x2], B = M[45+x3], F = original f4.','*Load* · address calculation and memory access.','*Common Data Bus* · one CDB.']:['*Integer* · one unit handles both loads.','*Add* · one unit handles addition and subtraction.','*Read operands* · wait until both are ready.'])):data.rules
+  ...(t?['*Register* · R(f4) is the original value of f4. *Memory* · M(34+x2) and M(45+x3) are the values read by Load1 and Load2.','*Load* · address calculation and memory access.','*Common Data Bus* · one CDB.']:['*Integer* · one unit handles both loads.','*Add* · one unit handles addition and subtraction.','*Read operands* · wait until both are ready.'])):data.rules
  const bar=$('.walkbar'),out=document.createElement('output'),range=document.createElement('input')
  range.type='range';range.min=0;range.max=last;range.setAttribute('aria-label',dynamic?'Cycle':'Step')
  const reset=shortcut(btn(bar,'Reset',()=>change(0)),'r'),prev=shortcut(btn(bar,'← Previous',()=>change(step-1)),'ArrowLeft')
@@ -678,7 +679,7 @@ function walkthrough(p,lecture=false){
  const {events,tables}=snapshot(t,step),old=step?snapshot(t,step-1).tables:null
  msg.innerHTML=walkPoints(...events)
  const offsets=[...work.querySelectorAll('.scroll')].map(e=>e.scrollLeft)
- work.innerHTML=tables.map(([title,heads,rows],j)=>'<h4>'+title+'</h4><div class="scroll"><table class="'+(j===0?(t?'tomasulo-status':'score-status'):'')+'"><thead><tr>'+heads.map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody>'+rows.map((r,y)=>'<tr>'+r.map((v,x)=>'<td class="'+(old&&v!==old[j][2][y][x]?'changed':'')+'">'+(v===''?'&nbsp;':v)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>').join('')+'<p><span class="changed key" aria-hidden="true"></span>Changed this cycle</p><details><summary>How to read the tables</summary>'+walkPoints('*Cycles left* counts the remaining execution cycles.',t?'Vj / Vk hold available values. Qj / Qk identify the reservation stations that will provide the operand values. When the result arrives on the CDB, the station stores the value in Vj or Vk and clears Qj or Qk. Qi names the latest writer until its result arrives. *Stall (RAW)* means an operand is still needed from the CDB. In Execute, *RAW* after a cycle range explains the wait before execution began. The range counts only execution cycles.':'Fi is the destination. Fj / Fk are sources. Qj / Qk identify the functional units that will produce the source operands. Rj and Rk indicate whether the operands in Fj and Fk are ready to be read, respectively. *Yes* means ready but not yet read. *No* with a producer in Qj or Qk means waiting for its result. *No* with the corresponding Q field empty means already read. In Instruction status, the number is the cycle when the stage succeeds and the parentheses explain the earlier stall. A blank register entry has no pending writer.')+'</details>'
+ work.innerHTML=tables.map(([title,heads,rows],j)=>'<h4>'+title+'</h4><div class="scroll"><table class="'+(j===0?(t?'tomasulo-status':'score-status'):'')+'"><thead><tr>'+heads.map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody>'+rows.map((r,y)=>'<tr>'+r.map((v,x)=>'<td class="'+(old&&v!==old[j][2][y][x]?'changed':'')+'">'+(v===''?'&nbsp;':v)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>').join('')+'<p><span class="changed key" aria-hidden="true"></span>Changed this cycle</p><details><summary>How to read the tables</summary>'+walkPoints('*Cycles left* counts the remaining execution cycles.',t?'Vj / Vk hold available values. Qj / Qk identify the reservation stations that will provide the operand values. When the result arrives on the CDB, the station stores the value in Vj or Vk and clears Qj or Qk. A holds the load address. Qi shows the latest writer until its result arrives, then the table shows the value. *Stall (RAW)* means an operand is still needed from the CDB. In Execute, *RAW* after a cycle range explains the wait before execution began. The range counts only execution cycles.':'Fi is the destination. Fj / Fk are sources. Qj / Qk identify the functional units that will produce the source operands. Rj and Rk indicate whether the operands in Fj and Fk are ready to be read, respectively. *Yes* means ready but not yet read. *No* with a producer in Qj or Qk means waiting for its result. *No* with the corresponding Q field empty means already read. In Instruction status, the number is the cycle when the stage succeeds and the parentheses explain the earlier stall. A blank register entry has no pending writer.')+'</details>'
  work.querySelectorAll('.scroll').forEach((el,j)=>el.scrollLeft=offsets[j]||0)
  }
  if(step===0){problem.open=!dynamic;dlg.scrollTop=0}
