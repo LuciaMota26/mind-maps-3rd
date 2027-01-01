@@ -653,9 +653,9 @@ function walkthrough(p,lecture=false){
   ...(t?['*Values* · A = M[34+x2], B = M[45+x3], F = original f4.','*Load* · address calculation and memory access.','*Common Data Bus* · one CDB.']:['*Integer* · one unit handles both loads.','*Add* · one unit handles addition and subtraction.','*Read operands* · wait until both are ready.'])):data.rules
  const bar=$('.walkbar'),out=document.createElement('output'),range=document.createElement('input')
  range.type='range';range.min=0;range.max=last;range.setAttribute('aria-label',dynamic?'Cycle':'Step')
- const reset=btn(bar,'Reset',()=>change(0)),prev=btn(bar,'← Previous',()=>change(step-1))
+ const reset=shortcut(btn(bar,'Reset',()=>change(0)),'r'),prev=shortcut(btn(bar,'← Previous',()=>change(step-1)),'ArrowLeft')
  bar.append(out)
- const next=btn(bar,'Next →',()=>change(step+1),'primary')
+ const next=shortcut(btn(bar,'Next →',()=>change(step+1),'primary'),'ArrowRight')
  bar.append(range);range.oninput=()=>change(+range.value)
  function change(k){
  if(!dynamic&&step===0&&k>0)problem.open=false
@@ -769,13 +769,18 @@ function lab(host,id){
  out.innerHTML=(hist?'T = taken · NT = not taken (enter N). Initial BHR = 0. Both counters start alike. Update only the selected entry.':'T = taken · NT = not taken (enter N)')+table(data)+'<output>'+hits+' · '+[...hits].filter(x=>x==='M').length+' misses</output>'
  }
  mode.onchange=reset;initial.onchange=host.querySelector('input').oninput=()=>{shown=1;drawTrace()}
- btn(host,'Reset',()=>{shown=1;drawTrace()});btn(host,'Next →',()=>{shown++;drawTrace()});btn(host,'Show all',()=>{shown=16;drawTrace()});reset()
+ shortcut(btn(host,'Reset',()=>{shown=1;drawTrace()}),'r');btn(host,'Next →',()=>{shown++;drawTrace()});btn(host,'Show all',()=>{shown=16;drawTrace()});reset()
 }
 
 const root={t:'Computer Architecture',kids:titles.map((t,i)=>({t,kids:topics[i]}))}
 const $=s=>document.querySelector(s),main=$('main'),dlg=$('dialog'),q=$('input'),res=$('#results')
 let path=[]
 const at=p=>p.reduce((a,i)=>a.kids[i],root)
+function shortcut(button,key){
+ button.setAttribute('aria-keyshortcuts',key)
+ button.title=key==='ArrowRight'?'→':key==='ArrowLeft'?'←':key.toUpperCase()
+ return button
+}
 function btn(parent,label,fn,cls=''){let b=document.createElement('button');b.innerHTML=label;b.onclick=fn;b.className=cls;parent.append(b);return b}
 const world=$('#world'),links=$('#lines'),sidebar=$('#sidebar'),menu=$('#menu')
 const compact=matchMedia('(max-width:900px)'),reduced=matchMedia('(prefers-reduced-motion: reduce)')
@@ -797,7 +802,7 @@ compact.onchange=()=>sidebarOpen(!compact.matches)
 function navigation(){
  const nav=$('nav')
  nav.replaceChildren()
- btn(nav,'⌂ Overview',()=>go([]))
+ shortcut(btn(nav,'⌂ Overview',()=>go([])),'o')
  if(path.length)btn(nav,'← Back',()=>go(path.slice(0,-1)))
  for(let i=1;i<=path.length;i++){
   const part=path.slice(0,i)
@@ -1006,6 +1011,23 @@ window.addEventListener('pointerup',release)
 window.addEventListener('pointercancel',release)
 main.addEventListener('click',e=>{if(dragged&&e.detail)e.stopPropagation()},true)
 document.addEventListener('keydown',e=>{
+ if(e.defaultPrevented||e.isComposing||e.altKey||e.ctrlKey||e.metaKey)return
+ const k=e.key.length===1?e.key.toLowerCase():e.key
+ if(['ArrowRight','ArrowLeft','r','h','o'].includes(k)){
+  if(e.target.isContentEditable||e.target.closest('input:not([type=range]), textarea, select'))return
+  if(k==='o'){
+   e.preventDefault()
+   if(e.repeat)return
+   if(dlg.open)dlg.close()
+   go([])
+  }else if(dlg.open){
+   const b=article.querySelector('button[aria-keyshortcuts="'+k+'"]')
+   if(!b||b.closest('[hidden]'))return
+   e.preventDefault()
+   if(!b.disabled&&(!e.repeat||k.startsWith('Arrow')))b.click()
+  }
+  return
+ }
  if(dlg.open)return
  if(e.key==='Escape'){
   if(q.value){clearSearch();q.blur()}
@@ -1057,9 +1079,10 @@ function detail(p){
  }
  lab($('#example'),n.fig);question($('.quiz'),n)
  const tools=$('.notes'),body=article.querySelector('section')
- btn(tools,'← Previous',()=>openNode(cards[i-1])).disabled=i===0
+ shortcut(btn(tools,'← Previous',()=>openNode(cards[i-1])),'ArrowLeft').disabled=i===0
  const hide=btn(tools,'Hide',()=>{body.hidden=!body.hidden;hide.textContent=body.hidden?'Show':'Hide'},'primary')
- btn(tools,'Next →',()=>openNode(cards[i+1])).disabled=i===cards.length-1
+ shortcut(hide,'h')
+ shortcut(btn(tools,'Next →',()=>openNode(cards[i+1])),'ArrowRight').disabled=i===cards.length-1
  if(!dlg.open)dlg.showModal()
  dlg.scrollTop=0
 }
@@ -1080,7 +1103,7 @@ function practice(list){
  const d=document.createElement('details')
  d.innerHTML='<summary>'+n.t+' · PDF '+pageLabel(n.pg)+'</summary>'+n.text.replaceAll('*','').split('~').join('<br>')
  article.append(d)
- btn(article,i===stack.length-1?'Results':'Next question →',()=>{i++;step()},'primary')
+ shortcut(btn(article,i===stack.length-1?'Results':'Next question →',()=>{i++;step()},'primary'),'ArrowRight')
  })
  }
  dlg.scrollTop=0
