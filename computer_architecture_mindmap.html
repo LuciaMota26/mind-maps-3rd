@@ -249,6 +249,11 @@ dialog.walking{width:min(960px,97vw);padding:clamp(12px,2vw,24px)}
 .listing i{display:inline-block;width:38px;opacity:0.65;font-style:normal}
 .draft{text-align:center;padding:35px;color:var(--link);border-style:dashed}
 @media(max-width:560px){.walkbar button{font-size:12px;padding:5px}.walkbar output{font-size:12px}.work td,.work th{font-size:11px;padding:3px}.work td:first-child{position:sticky;left:0;background:var(--surface)}.walking .message{font-size:13px}}
+.walking .points{margin:5px 0;padding-left:1.35em;line-height:1.5}
+.walking .points li+li{margin-top:4px}
+.walking .points li::marker{color:var(--link)}
+.walking .points code{font:600 0.98em Consolas,monospace;color:var(--link)}
+.walking .points strong{color:var(--link);text-decoration:none}
 </style>
 <header><button type="button" id="menu" aria-label="Toggle syllabus" aria-controls="sidebar" title="Syllabus"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M2 4H18M2 10H18M2 16H18"/></svg></button><span class="brand">Computer Architecture</span><button id="practice">Practice</button><input id="query" type="search" placeholder="Search concepts…" aria-label="Search"><button id="appearance" type="button">
 <svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>
@@ -405,12 +410,18 @@ function staticWalk(id){
  const pairs=[[0,4],[6,8],[10,12],[14,16]]
  const abc=(i,d)=>[load(pairs[i][0],d),add(pairs[i][1],pairs[i][0]),save(pairs[i][1],d)]
  const gap=id===2?5:2
- const rules='One issue per cycle · forwarding · one branch delay slot. Leave one intervening cycle from fld to fadd.d and '+gap+' from fadd.d to fsd. '+(id===2?'Exercise 5 uses five intervening cycles here as a conservative interpretation of the stated latency. ':'')+(id?'x1 starts at 8N and the last valid address is 8. ':'Assume N is a multiple of four. x2 is one element below the last address. ')
+ const rules=walkPoints(
+  '*Issue* · one instruction per cycle, with forwarding.',
+  '*Branch* · one delay slot.',
+  'fld → fadd.d · 1 intervening cycle.',
+  'fadd.d → fsd · '+gap+' intervening cycles.',
+  ...(id===2?['*Exercise 5* · we interpret the stated latency as five intervening cycles.']:[]),
+  ...(id?['*Initial address* · x1 = 8N.','*Last valid address* · 8.']:['*Loop size* · N must be a multiple of four.','*End condition* · x2 points one element below the last address.']))
  put('Start with the original loop',id===0?'Unroll four times. Keep all four results and use only one pointer update and one branch.':id===1?'Overlap successive iterations, then drain the last two elements without loading beyond the array. Assume N ≥ 3.':'Use two independent elements per group. Build a repeating body with no stalls. Assume even N ≥ 6. The trace uses N = 8.')
  if(id===0){
- put('Identify one data chain','Each copy needs its own load → add → store. f2 is common to all copies.',src.slice(0,3))
+ put('Identify the data dependences','fld writes f0. fadd.d reads f0 and writes f4. fsd reads f4. All copies share f2.',src.slice(0,3))
  replace('Make four copies','Keep the four original updates for now. Only the last branch survives. This is a draft, not the final schedule.',pairs.flatMap(()=>src.slice(0,4)).concat(branch),[4,8,12,16])
- replace('Rename the temporary registers','Keep f0 → f4 for A. Use f6 → f8 for B, f10 → f12 for C and f14 → f16 for D. Each store reads its own result.',pairs.flatMap((_,i)=>abc(i,0).concat(ptr(8))).concat(branch),[4,5,6,8,9,10,12,13,14])
+ replace('Rename the temporary registers','*A* · Keep f0 → f4. *B* · Use f6 → f8. *C* · Use f10 → f12. *D* · Use f14 → f16. Each store reads the result of its own addition.',pairs.flatMap((_,i)=>abc(i,0).concat(ptr(8))).concat(branch),[4,5,6,8,9,10,12,13,14])
  const chains=pairs.map((_,i)=>abc(i,-8*i))
  replace('Fold the four pointer updates','Use the original base for all addresses. Fold four decrements into −32. The original targets are X, X−8, X−16 and X−24.',chains.flat().concat(ptr(32),branch),[3,5,6,8,9,11,12])
  const scheduled=[0,1,2].flatMap(j=>chains.map(c=>c[j]))
@@ -520,15 +531,29 @@ function snapshot(t,c){
  if(c===plan[4][4])events.push(t?'All writes are complete. Renaming allowed I6 to write in cycle 11.':'All writes are complete. I6 finished EX in cycle 16 but could not write until cycle 22.')
  return {tables,events}
 }
+function walkPoints(...items){
+ const points=items.flatMap(item=>item.trim().split(/(?<=\.)\s+/))
+ return '<ul class="points">'+points.map(text=>{
+  const rich=text.replace(/\*([^*]+)\*/g,'<strong>$1</strong>')
+   .replace(/\b(?:fadd\.d|fld|fsd|addi|bne|[fx]\d+|I\d+|Q[ijk]|V[jk]|F[ijk]|R[jk]|Add\d+|Mult\d+|Load\d+)\b/g,'<code>$&</code>')
+   .replace(/\b(?:RAW|WAR|WAW|CDB|Structural stall|delay slot|no stalls|[0-9]+ (?:intervening )?cycles?)\b/gi,'<strong>$&</strong>')
+  return '<li>'+rich+'</li>'
+ }).join('')+'</ul>'
+}
 function walkthrough(p){
  const node=at(p),id=node.walk,dynamic=id>=3,t=id===4
  const data=dynamic?null:staticWalk(id),last=dynamic?(t?57:62):data.frames.length-1
  let step=0
  dlg.classList.add('walking')
- article.innerHTML='<small>Unit 3 · '+(id===2?'Unit3_Exer · Exercise 5 · p. 2':'Unit3.pdf · pp. '+node.pg)+'</small><h2>'+node.t+'</h2><details '+(dynamic?'':'open')+'><summary>Problem and assumptions</summary><pre></pre><p></p></details><div class="walkbar"></div><div class="message" aria-live="polite"></div><div class="work"></div>'
+ article.innerHTML='<small>Unit 3 · '+(id===2?'Unit3_Exer · Exercise 5 · p. 2':'Unit3.pdf · pp. '+node.pg)+'</small><h2>'+node.t+'</h2><details '+(dynamic?'':'open')+'><summary>Problem and assumptions</summary><pre></pre><div class="rules"></div></details><div class="walkbar"></div><div class="message" aria-live="polite"></div><div class="work"></div>'
  const problem=article.querySelector('details')
  problem.querySelector('pre').textContent=dynamic?asm.join('\n'):'Loop: '+data.src.join('\n      ')
- problem.querySelector('p').textContent=dynamic?'Issue at most one instruction per cycle. Add/subtract take 2 cycles, multiply 10 and divide 40. '+(t?'A = M[34+x2], B = M[45+x3], F = original f4. A load uses address calculation and memory access. One CDB.':'One Integer unit handles both loads. One Add handles addition and subtraction. Read operands together after all are ready.') :data.rules
+ problem.querySelector('.rules').innerHTML=dynamic?walkPoints(
+  '*Issue* · at most one instruction per cycle.',
+  '*Add / subtract* · 2 cycles.',
+  '*Multiply* · 10 cycles.',
+  '*Divide* · 40 cycles.',
+  ...(t?['*Values* · A = M[34+x2], B = M[45+x3], F = original f4.','*Load* · address calculation and memory access.','*Broadcast* · one CDB.']:['*Integer* · one unit handles both loads.','*Add* · one unit handles addition and subtraction.','*Read operands* · wait until both are ready.'])):data.rules
  const bar=$('.walkbar'),out=document.createElement('output'),range=document.createElement('input')
  range.type='range';range.min=0;range.max=last;range.setAttribute('aria-label',dynamic?'Cycle':'Step')
  const reset=btn(bar,'Reset',()=>change(0)),prev=btn(bar,'← Previous',()=>change(step-1))
@@ -543,15 +568,15 @@ function walkthrough(p){
  const msg=$('.message'),work=$('.work')
  if(!dynamic){
  const f=data.frames[step]
- msg.innerHTML='<strong>'+f.title+'</strong><br>'+f.why
+ msg.innerHTML='<strong>'+f.title+'</strong>'+walkPoints(f.why)
  work.innerHTML=f.extra+(f.lines.length?'<div class="listing">'+f.lines.map((l,i)=>'<div class="'+(f.focus.includes(i)?'changed':'')+'"><i>'+String(i+1).padStart(2,'0')+'</i>'+l+'</div>').join('')+'</div>':'<div class="draft">Solution workspace</div>')
  const listing=work.querySelector('.listing'),lastMark=work.querySelector('.changed:last-child')||work.querySelector('.changed')
  if(listing&&lastMark)listing.scrollTop=lastMark.getBoundingClientRect().top-listing.getBoundingClientRect().top-listing.clientHeight/2
  }else{
  const {events,tables}=snapshot(t,step),old=step?snapshot(t,step-1).tables:null
- msg.innerHTML=events.map(x=>'<div>'+x+'</div>').join('')
+ msg.innerHTML=walkPoints(...events)
  const offsets=[...work.querySelectorAll('.scroll')].map(e=>e.scrollLeft)
- work.innerHTML=tables.map(([title,heads,rows],j)=>'<h4>'+title+'</h4><div class="scroll"><table><thead><tr>'+heads.map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody>'+rows.map((r,y)=>'<tr>'+r.map((v,x)=>'<td class="'+(old&&v!==old[j][2][y][x]?'changed':'')+'">'+(v===''?'&nbsp;':v)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>').join('')+'<p>Lavender cells changed this cycle. Left = remaining EX cycles.</p><details><summary>How to read the tables</summary>'+(t?'Vj / Vk hold available values. Qj / Qk name pending producers. A matching broadcast replaces a tag with its value. Qi names the latest writer until its result arrives.':'Fi is the destination. Fj / Fk are sources. Qj / Qk identify pending producers by FU number. Yes means ready but not yet read. No with an empty tag means already read. A blank register entry has no pending writer.')+'</details>'
+ work.innerHTML=tables.map(([title,heads,rows],j)=>'<h4>'+title+'</h4><div class="scroll"><table><thead><tr>'+heads.map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody>'+rows.map((r,y)=>'<tr>'+r.map((v,x)=>'<td class="'+(old&&v!==old[j][2][y][x]?'changed':'')+'">'+(v===''?'&nbsp;':v)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>').join('')+'<p>Lavender cells changed this cycle. Left = remaining EX cycles.</p><details><summary>How to read the tables</summary>'+walkPoints(t?'Vj / Vk hold available values. Qj / Qk name pending producers. A matching broadcast replaces a tag with its value. Qi names the latest writer until its result arrives.':'Fi is the destination. Fj / Fk are sources. Qj / Qk identify pending producers by FU number. Yes means ready but not yet read. No with an empty tag means already read. A blank register entry has no pending writer.')+'</details>'
  work.querySelectorAll('.scroll').forEach((el,j)=>el.scrollLeft=offsets[j]||0)
  }
  if(step===0){problem.open=!dynamic;dlg.scrollTop=0}
