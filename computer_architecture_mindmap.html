@@ -259,6 +259,12 @@ dialog.walking{width:min(960px,97vw);padding:clamp(12px,2vw,24px)}
 .walking .points li::marker{color:var(--link)}
 .walking .points code{font:600 0.98em Consolas,monospace;color:var(--link)}
 .walking .points strong{color:var(--link);text-decoration:none}
+.diagonal{margin:12px 0;max-width:100%;border:1px solid var(--line);border-radius:8px}
+.work .diagonal :is(td,th){border:1px solid var(--line);padding:8px 3px;font-size:clamp(11px,0.94vw,12px)}
+.work .diagonal th:first-child{position:sticky;left:0;background:var(--surface);z-index:1}
+.work .diagonal .lit{background:#e5ddff;color:#342461;font-weight:700}
+.dark .work .diagonal .lit{background:#503d79;color:white}
+.walking .variant{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0}
 </style>
 <header><button type="button" id="menu" aria-label="Toggle syllabus" aria-controls="sidebar" title="Syllabus"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M2 4H18M2 10H18M2 16H18"/></svg></button><span class="brand">Computer Architecture</span><button id="practice">Practice</button><input id="query" type="search" placeholder="Search concepts…" aria-label="Search"><button id="appearance" type="button">
 <svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>
@@ -398,7 +404,52 @@ for(const row of syllabus.split('\n')){
  group.kids.push({pg,t,sub,text,ask,right,choices:[right,b,c],why,fig})
 }
 const exerciseNames=['Loop unrolling','Software pipelining','Loop unrolling + software pipelining','Scoreboard','Tomasulo’s algorithm']
-topics[2].push({t:'Worked exercises',sub:'Three code transformations · two cycle traces',kids:exerciseNames.map((t,walk)=>({t,walk,pg:['8–17','21–34','2','55–79','94–112'][walk],sub:['Four copies · one branch','Start-up, loop body and finish-up','Exercise 5 · hide five cycles','62 cycles · FU and register status','57 cycles · stations and CDB'][walk]}))})
+topics[2].push({t:'Worked exercises',sub:'Three code transformations · two cycle traces',kids:exerciseNames.map((t,walk)=>({t,walk,pg:['8–17','2','2','55–79','94–112'][walk],sub:['Four copies · one branch','Exercise 4 · diagonal table and scheduling','Exercise 5 · hide five cycles','62 cycles · FU and register status','57 cycles · stations and CDB'][walk]}))})
+// A row is an original iteration. Column = row + operation group.
+function diagonal(rows,phase='basic',visible=rows.length,accent=-1){
+ const n=rows.length
+ const header=(name,k)=>'<th colspan="'+(k===1?n-1:1)+'" class="'+(name===phase?'lit':'')+'">'+name+'</th>'
+ return '<div class="scroll diagonal"><table><thead><tr><th>Iteration</th>'+header('start-up',1)+header('basic block',0)+header('finish-up',1)+'</tr></thead><tbody>'+rows.map((r,i)=>'<tr><th>'+r.name+'</th>'+Array.from({length:2*n-1},(_,j)=>{
+ const group=j-i,area=j<n-1?'start-up':j===n-1?'basic block':'finish-up'
+ const lit=phase===area||i===accent
+ return '<td class="'+(lit?'lit':'')+'">'+(i<visible&&r.ops[group]?r.ops[group].join('<br>'):'')+'</td>'
+ }).join('')+'</tr>').join('')+'</tbody></table></div>'
+}
+function exerciseFour(){
+ const frames=[]
+ const src=['la x5, fin','Loop: fld f2, 0(x1)','fmul.d f4, f2, f0','fld f6, 0(x2)','fadd.d f6, f4, f6','fsd f6, 0(x2)','addi x1, x1, 8','addi x2, x2, 8','slt x3, x1, x5','bne x3, x0, Loop']
+ const rules=walkPoints('*Exercise 4* · N ≥ 4, independent arrays of doubles, x5 just past the last input. Use x6 as a temporary register.',
+ '*Scheduling assumptions* · single issue, forwarding, one branch delay slot. The exercise does not specify latencies.',
+ 'Leave 1 cycle after fld before FP use, 3 after fmul.d before fadd.d, 2 after fadd.d before fsd and 1 between slt and bne.')
+ const X=d=>'fld f2, '+d+'(x1)',Y=d=>'fld f6, '+d+'(x2)',M='fmul.d f4, f2, f0',A='fadd.d f8, f4, f6',S=d=>'fsd f8, '+d+'(x2)'
+ const make=renamed=>[0,8,16,24].map((d,i)=>({name:'i'+(i+1),ops:[[X(d)],[M,Y(d)],[renamed?A:'fadd.d f6, f4, f6'],[renamed?S(d):'fsd f6, '+d+'(x2)']]}))
+ const raw=make(false),grid=make(true)
+ const step=(title,why,extra='',lines=[],focus=[])=>frames.push({title,why,extra,lines,focus})
+ const col=(j)=>grid.flatMap((r,i)=>r.ops[j-i]||[])
+ step('Start with Exercise 4','Compute Y[i] = X[i] × f0 + Y[i]. First find the basic block. Schedule it only after the start-up and finish-up are clear.')
+ step('Find the data dependences','Separate the pointer updates and branch from the five memory and FP instructions. The add needs both the product and Y[i].',flow('Load X','Multiply','Add Y','Store Y'),src.slice(1,6),[1,2])
+ step('Group independent instructions','fmul.d reads f2 and f0. The second fld reads x2 and writes f6. Neither needs the result of the other. Put them in the same column, keeping two issue cycles. Five instructions now need four groups.',diagonal(raw,'',1,0))
+ for(let i=1;i<4;i++)step('Add iteration '+(i+1),'Shift the row one column to the right. Both arrays advance by 8 bytes per iteration. The offset is '+i+' × 8 = '+8*i+' bytes.'+(i===3?' Offset 32 would belong to iteration 5.':''),diagonal(raw,'',i+1,i))
+ step('Read down the central column','Four iterations contribute to one loop body. Store i1, add i2, multiply and load Y for i3, then load X for i4. These are instructions from different iterations.',diagonal(raw,'basic block'))
+ step('Rename the sum','Keep f6 for the value loaded from Y. Write the sum to f8 and store f8. Read the old f8 before replacing it. The same rule applies to f4, f6 and f2.',diagonal(grid,'basic block'),col(3),[0,1])
+ step('Read the start-up','Read the first three columns from left to right, each from top to bottom. At loop entry f8 holds the first sum, f4 and f6 hold the second product and Y, and f2 holds the third X.',diagonal(grid,'start-up'),[...col(0),...col(1),...col(2)])
+ step('Read the finish-up','Use the last three columns only once. The last three stores are still pending. No new X is loaded. These offsets are relative to the base at the start of the final pass.',diagonal(grid,'finish-up'),[...col(4),...col(5),...col(6)])
+ const body=['Loop:',...col(3),'addi x1, x1, 8','addi x2, x2, 8','slt x3, x1, x6','bne x3, x0, Loop']
+ step('Build the modified loop','Keep x1 and x2 at the oldest element when entering the loop. Each pass advances one element, not four. The four rows overlap.',diagonal(grid,'basic block'),body,[6,7])
+ step('Stop before reading past the array','The newest X is 24 bytes ahead. For the next pass require updated x1 + 24 < fin. Set x6 = fin − 24 once, then compare updated x1 with x6. The body runs N − 3 times.',table('N|Body passes|Remaining stores;4|1|3;5|2|3;8|5|3'),['addi x6, x5, -24',...body],[0,9])
+ const loop=['Loop:',S(0),A,M,'addi x1, x1, 8',Y(16),'slt x3, x1, x6',X(16),'bne x3, x0, Loop','addi x2, x2, 8']
+ step('Schedule the pointer update','Move the x1 update above the load of X. The offset changes from 24 to 16 because x1 has already increased by 8. The address stays the same.',flow('Old x1 + 24','New x1 + 16'),loop,[4,7])
+ step('Fill the delay slot','The load separates slt from bne. Update x2 in the delay slot on both paths. The load of Y still uses the old x2.', '',loop,[5,6,7,8,9])
+ step('Check the steady loop','Count the cycles between a result and its use in the next pass. All four latencies are covered. The modified loop issues nine instructions in nine cycles.',table('Result → use|Issue cycles|Available|Required;Load X → multiply|7 → 12|4|1;Multiply → add|3 → 11|7|3;Load Y → add|5 → 11|5|1;Add → store|2 → 10|7|2'),loop)
+ const start=[src[0],X(0),'addi x6, x5, -24',M,Y(0),X(8),'nop',A,M,Y(8),X(16)]
+ step('Schedule the start-up','Use the calculation of x6 between the first load and multiply. One nop gives the first multiply three cycles before its add. The last three instructions separate that add from the first store.',diagonal(grid,'start-up'),start,[2,6])
+ const finish=['Finish:',S(0),A,M,Y(16),'addi x1, x1, 24',S(8),A,'addi x2, x2, 24','nop',S(-8)]
+ step('Recalculate the finish-up offsets','After the final delay slot, x2 has advanced by 8. The table offsets 8, 16 and 24 become 0, 8 and 16. The last load of Y also moves to 16.',diagonal(grid,'finish-up'),[S(0),A,M,Y(16),S(8),A,S(16)],[0,3,4,6])
+ step('Schedule the finish-up','Advance both pointers by the remaining 24 bytes. After the x2 update, the last store uses 16 − 24 = −8. The update and one nop cover the last add latency.', '',finish,[5,8,9,10])
+ step('Check two consecutive passes','With N = 5, the first pass stores Y1 and the second stores Y2. Finish-up stores Y3, Y4 and Y5. Each result is written once.',table('Phase|Store|Add|Multiply + load Y|Load X;Start-up|—|1|1, 2|1, 2, 3;Pass 1|1|2|3|4;Pass 2|2|3|4|5;Finish-up|3, 4, 5|4, 5|5|—'))
+ step('Complete scheduled code','Start-up and finish-up run once. Only the basic block and loop control repeat. The two explicit nops are outside the repeating body.',diagonal(grid,'basic block'),[...start,...loop,...finish],[start.length,start.length+loop.length])
+ return {rules,frames,src}
+}
 function staticWalk(id){
  const frames=[],rows=[]
  const put=(title,why,lines=[],focus=[],extra='')=>{
@@ -447,6 +498,11 @@ function staticWalk(id){
  put('Unroll twice','A and B are adjacent doubles. Rename B so the second load cannot destroy A. The pair spans 16 bytes.',abc(0,0).concat(abc(1,-8),ptr(16),branch),[3,4,5,6])
  replace('Schedule the pair alone','Even after grouping, only one instruction separates each add from its store. Unrolling twice alone does not solve the five-cycle constraint.',loads(0).concat(adds,stores(0),ptr(16),branch),[2,4])
  }
+ const mat=[0,1,2].map(i=>({name:twice?'i'+(2*i+1)+' + i'+(2*i+2):'i'+(i+1),ops:[loads(-i*stride),adds,stores(-i*stride)]}))
+ replace('Build the diagonal table','Each row represents '+(twice?'two independent iterations. Group both loads, both adds and both stores.':'one original iteration. Follow its load, add and store.')+' Each new row starts one column later. Offsets use the original x1.',[],[],diagonal(mat,'',3,0))
+ put('Start-up · read the left columns','Load '+example[0]+', then compute '+example[0]+' and load '+example[1]+'. The first store now has a result to write.',[],[],diagonal(mat,'start-up'))
+ put('Basic block · read down the middle','Store '+example[0]+', add '+example[1]+' and load '+example[2]+'. Reuse each register only after reading its previous value.',[],[],diagonal(mat,'basic block'))
+ put('Finish-up · read the right columns','Complete the last two groups after the final branch. The table still uses the original base. The modified loop will use x1 at the newest group instead.',[],[],diagonal(mat,'finish-up'))
  replace('Assign work to three groups','Store the oldest result before overwriting its register. Add the middle input before loading a new input into that same register. This ordering makes the body reusable.',[],[],lanes(0,1,2))
  put('Start-up · load the oldest group','Begin at X = 8N. Load '+example[0]+'. Keep f2 unchanged throughout.',loads(0))
  put('Move the base to the next load','Skip two groups now. The oldest group is at x1 + '+2*stride+' and the middle group at x1 + '+stride+'. This also separates the load from its add.',[ptr(2*stride)])
@@ -545,14 +601,21 @@ function walkPoints(...items){
   return '<li>'+rich+'</li>'
  }).join('')+'</ul>'
 }
-function walkthrough(p){
+function walkthrough(p,lecture=false){
  const node=at(p),id=node.walk,dynamic=id>=3,t=id===4
- const data=dynamic?null:staticWalk(id),last=dynamic?(t?57:62):data.frames.length-1
+ const four=id===1&&!lecture
+ const data=dynamic?null:four?exerciseFour():staticWalk(id),last=dynamic?(t?57:62):data.frames.length-1
  let step=0
  dlg.classList.add('walking')
- article.innerHTML='<small>Unit 3 · '+(id===2?'Unit3_Exer · Exercise 5 · p. 2':'Unit3.pdf · pp. '+node.pg)+'</small><h2>'+node.t+'</h2><details '+(dynamic?'':'open')+'><summary>Problem and assumptions</summary><pre></pre><div class="rules"></div></details><div class="walkbar"></div><div class="message" aria-live="polite"></div><div class="work"></div>'
+ article.innerHTML='<small>Unit 3 · '+(four?'Unit3_Exer · Exercise 4 · p. 2':id===2?'Unit3_Exer · Exercise 5 · p. 2':'Unit3.pdf · pp. '+node.pg)+'</small><h2>'+node.t+'</h2><details '+(dynamic?'':'open')+'><summary>Problem and assumptions</summary><pre></pre><div class="rules"></div></details><div class="walkbar"></div><div class="message" aria-live="polite"></div><div class="work"></div>'
  const problem=article.querySelector('details')
- problem.querySelector('pre').textContent=dynamic?asm.join('\n'):'Loop: '+data.src.join('\n      ')
+ if(id===1){
+  const menu=document.createElement('div')
+  menu.className='variant';problem.before(menu)
+  btn(menu,'Exercise 4 · 4 groups',()=>walkthrough(p,false),four?'primary':'').disabled=four
+  btn(menu,'Slide example · 3 groups',()=>walkthrough(p,true),lecture?'primary':'').disabled=lecture
+ }
+ problem.querySelector('pre').textContent=dynamic?asm.join('\n'):four?data.src.join('\n'):'Loop: '+data.src.join('\n      ')
  problem.querySelector('.rules').innerHTML=dynamic?walkPoints(
   '*Issue* · at most one instruction per cycle.',
   '*Add / subtract* · 2 cycles.',
@@ -575,6 +638,11 @@ function walkthrough(p){
  const f=data.frames[step]
  msg.innerHTML='<strong>'+f.title+'</strong>'+walkPoints(f.why)
  work.innerHTML=f.extra+(f.lines.length?'<div class="listing">'+f.lines.map((l,i)=>'<div class="'+(f.focus.includes(i)?'changed':'')+'"><i>'+String(i+1).padStart(2,'0')+'</i>'+l+'</div>').join('')+'</div>':'<div class="draft">Solution workspace</div>')
+ const grid=work.querySelector('.diagonal')
+ if(grid){
+  const cell=grid.querySelector('thead .lit')||grid.querySelector('tbody .lit')
+  if(cell)grid.scrollLeft=cell.getBoundingClientRect().left-grid.getBoundingClientRect().left-(grid.clientWidth-cell.offsetWidth)/2
+ }
  const listing=work.querySelector('.listing'),lastMark=work.querySelector('.changed:last-child')||work.querySelector('.changed')
  if(listing&&lastMark)listing.scrollTop=lastMark.getBoundingClientRect().top-listing.getBoundingClientRect().top-listing.clientHeight/2
  }else{
