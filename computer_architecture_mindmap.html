@@ -417,9 +417,9 @@ function staticWalk(id){
  const rules=walkPoints(
   '*Issue* · one instruction per cycle, with forwarding.',
   '*Branch* · one delay slot.',
-  'fld → fadd.d · 1 intervening cycle.',
-  'fadd.d → fsd · '+gap+' intervening cycles.',
-  ...(id===2?['*Exercise 5* · we interpret the stated latency as five intervening cycles.']:[]),
+  'fld → fadd.d · Latency = 1 cycle.',
+  'fadd.d → fsd · Latency = '+gap+' cycles.',
+  ...(id===2?['*Exercise 5* · we apply the given latency to fadd.d → fsd.']:[]),
   ...(id?['*Initial address* · x1 = 8N.','*Last valid address* · 8.']:['*Loop size* · N must be a multiple of four.','*End condition* · x2 points one element below the last address.']))
  put('Start with the original loop',id===0?'Unroll four times. Keep all four results and use only one pointer update and one branch.':id===1?'Overlap successive iterations, then drain the last two elements without loading beyond the array. Assume N ≥ 3.':'Use two independent elements per group. Build a repeating body with no stalls. Assume even N ≥ 6. The trace uses N = 8.')
  if(id===0){
@@ -429,7 +429,7 @@ function staticWalk(id){
  const chains=pairs.map((_,i)=>abc(i,-8*i))
  replace('Fold the four pointer updates','Use the original base for all addresses. Fold four decrements into −32. The original targets are X, X−8, X−16 and X−24.',chains.flat().concat(ptr(32),branch),[3,5,6,8,9,11,12])
  const scheduled=[0,1,2].flatMap(j=>chains.map(c=>c[j]))
- replace('Group the independent operations','Load all four inputs before the adds. Each load and its add now have three intervening instructions. The same holds for each add and store.',scheduled.concat(ptr(32),branch),[0,1,2,3])
+ replace('Group the independent operations','Load all four inputs before the adds. Three independent instructions separate each dependent pair. This covers both latencies.',scheduled.concat(ptr(32),branch),[0,1,2,3])
  replace('Separate addi from the branch','Move addi above the last two stores. Their base becomes X−32, so use −16 + 32 = 16 and −24 + 32 = 8.',scheduled.slice(0,10).concat(ptr(32),save(12,16),save(16,8),branch),[10,11,12])
  replace('Fill the delay slot','The last store belongs to this group whether the branch is taken or not. Put it immediately after bne.',rowsCopy(scheduled),[12,13])
  put('Check all four addresses','The new base plus 16 gives X−16. The new base plus 8 gives X−24. All four stores agree with their loads. 14 cycles / 4 elements = 3.5 cycles per element.',[],[8,9,11,13],table('Element|Load|Store;A|X|X;B|X−8|X−8;C|X−16|(X−32)+16;D|X−24|(X−32)+8'))
@@ -442,7 +442,7 @@ function staticWalk(id){
  const example=twice?['A B','C D','E F','G H']:['A','B','C','D']
  const lanes=(a,b,c)=>table('Store · oldest|Add · middle|Load · newest;'+[a,b,c].map(i=>example[i]||'—').join('|'))
  if(twice){
- put('Try one element first','A single pipeline body has five instructions. From an add in slot 2 to its store in slot 1 of the next pass only three instructions intervene. Five are required.',[],[],flow('Add','3 intervening','Store too early'))
+ put('Try one element first','A single pipeline body has five instructions. From an add in slot 2 to its store in slot 1 of the next pass only 3 cycles are available. The required latency is 5 cycles.',[],[],flow('Add','3 cycles available','Store too early'))
  put('Unroll twice','A and B are adjacent doubles. Rename B so the second load cannot destroy A. The pair spans 16 bytes.',abc(0,0).concat(abc(1,-8),ptr(16),branch),[3,4,5,6])
  replace('Schedule the pair alone','Even after grouping, only one instruction separates each add from its store. Unrolling twice alone does not solve the five-cycle constraint.',loads(0).concat(adds,stores(0),ptr(16),branch),[2,4])
  }
@@ -452,18 +452,18 @@ function staticWalk(id){
  put('Start-up · compute the oldest result','The oldest loaded value is still in '+(twice?'f0 and f6':'f0')+'. Compute '+example[0]+' before reusing the input registers.',adds)
  put('Start-up · prepare the middle group','Load '+example[1]+' from the adjusted base. It must be ready for the first loop pass.',loads(stride))
  const fill=twice?2:1
- put('Check the first store','The first store needs '+gap+' intervening cycles. The middle load'+(twice?'s and the other add':'')+' supply '+(2*w-1)+'. Pad only the start-up with '+fill+' NOP'+(fill>1?'s':'')+'. These do not repeat.',Array(fill).fill('nop'))
+ put('Check the first store','fadd.d → fsd · Latency = '+gap+' cycles. '+(twice?'Two loads and the other add cover 3 cycles':'The load covers 1 cycle')+'. Pad only the start-up with '+fill+' NOP'+(fill>1?'s':'')+'. These do not repeat.',Array(fill).fill('nop'))
  put('Loop · store previous results','At entry, x1 points to '+example[2]+'. Reach back two groups with positive offsets. Store before the adds replace the results.',['Loop:',...stores(2*stride)],[],lanes(0,-1,-1))
  put('Loop · add the middle group','Consume '+example[1]+' from the start-up. The result registers are free because the previous stores have already read them.',adds,[],lanes(0,1,-1))
  put('Loop · advance x1','The next loads were at '+(twice?'0 and −8':'0')+' relative to the old base. After subtracting '+stride+', add '+stride+' to every offset.',[ptr(stride)])
  if(twice)put('Load the first lane','Load E into f0. The next pass reads f0, so a new register such as f10 would break the chain unless the next add also changed.',[load(0,16)])
  put('Branch and fill the delay slot','The last load executes even when the branch falls through. It loads the final valid element on the last pass. x1 = 0 then ends the loop.',[branch,...loads(stride).slice(-1)],[],lanes(0,1,2))
  const first=rows.indexOf('Loop:')+1
- put('Check the repeating body','The body takes '+(3*w+2)+' cycles. Each add has '+(2*w+1)+' intervening instructions before its own store in the next pass. The last load also has '+w+' intervening store'+(twice?'s':'')+' before the first add. No repeating stall is needed.',[],[first+w,first],twice?table('Cycle|3|4|5|6|7|8|9;Lane 1|Add|Add₂|addi|fld|bne|fld|Store'):flow('Add','3 intervening','Store'))
+ put('Check the repeating body','The body takes '+(3*w+2)+' cycles. fadd.d → fsd · '+(2*w+1)+' cycles available for a latency of '+gap+' cycles. fld → fadd.d · '+w+' cycle'+(twice?'s':'')+' available for a latency of 1 cycle. No repeating stall is needed.',[],[first+w,first],twice?table('Cycle|3|4|5|6|7|8|9;Lane 1|Add|Add₂|addi|fld|bne|fld|Store'):flow('Add','3 cycles available','Store'))
  for(let i=0;i<2;i++)put('Trace pass '+(i+1)+' · x1 = '+(2-i)*stride,'Store '+example[i]+', compute '+example[i+1]+' and load '+example[i+2]+'. x1 becomes '+(1-i)*stride+'. '+(i?'The branch falls through. Two groups remain unfinished.':'The branch is taken. Reuse exactly the same registers.'),[],rows.slice(first).map((_,j)=>first+j),lanes(i,i+1,i+2))
  put('Finish-up · store the pending results','x1 is now zero. Store '+example[2]+' at '+(twice?'32 and 24':'16')+'. Do not load another group.',['Finish:',...stores(2*stride)])
  put('Finish-up · add the last inputs','The delay slot completed the last input group. Compute '+example[3]+'.',adds)
- put('Drain the final results','Leave '+(gap-w+1)+' NOPs. '+(twice?'The other lane supplies one intervening instruction. ':'')+'Store '+example[3]+' at '+(twice?'16 and 8':'8')+'. The start-up and finish-up run once.',Array(gap-w+1).fill('nop').concat(stores(stride)),[],table('Phase|Store|Add|Load;Start-up|—|'+example[0]+'|'+example.slice(0,2).join(', ')+';Pass 1|'+example.slice(0,3).join('|')+';Pass 2|'+example.slice(1).join('|')+';Finish|'+example.slice(2).join(', ')+'|'+example[3]+'|—'))
+ put('Drain the final results','Leave '+(gap-w+1)+' NOPs. '+(twice?'The other add covers 1 cycle of the latency. ':'')+'Store '+example[3]+' at '+(twice?'16 and 8':'8')+'. The start-up and finish-up run once.',Array(gap-w+1).fill('nop').concat(stores(stride)),[],table('Phase|Store|Add|Load;Start-up|—|'+example[0]+'|'+example.slice(0,2).join(', ')+';Pass 1|'+example.slice(0,3).join('|')+';Pass 2|'+example.slice(1).join('|')+';Finish|'+example.slice(2).join(', ')+'|'+example[3]+'|—'))
  }
  return {frames,rules,src}
 }
