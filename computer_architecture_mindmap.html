@@ -270,6 +270,9 @@ dialog.walking{width:min(960px,97vw);padding:clamp(12px,2vw,24px)}
 .diagonal{margin:12px 0;max-width:100%;border:1px solid var(--line);border-radius:8px}
 .work .diagonal :is(td,th){border:1px solid var(--line);padding:8px 3px;font-size:clamp(11px,0.94vw,12px)}
 .work .diagonal th:first-child{position:sticky;left:0;background:var(--surface);z-index:1}
+.work .diagonal .pending{visibility:hidden}
+.work .diagonal .lit,.work td.changed{outline:1px solid #9481bf;outline-offset:-1px}
+.dark .work .diagonal .lit,.dark .work td.changed{outline-color:#ab98d7}
 .work .diagonal .lit{background:#e5ddff;color:#342461;font-weight:700}
 .dark .work .diagonal .lit{background:#503d79;color:white}
 .walking .variant{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0}
@@ -420,7 +423,8 @@ function diagonal(rows,phase='basic',visible=rows.length,accent=-1){
  return '<div class="scroll diagonal"><table><thead><tr><th>Iteration</th>'+header('start-up',1)+header('basic block',0)+header('finish-up',1)+'</tr></thead><tbody>'+rows.map((r,i)=>'<tr><th>'+r.name+'</th>'+Array.from({length:2*n-1},(_,j)=>{
  const group=j-i,area=j<n-1?'start-up':j===n-1?'basic block':'finish-up'
  const lit=phase===area||i===accent
- return '<td class="'+(lit?'lit':'')+'">'+(i<visible&&r.ops[group]?r.ops[group].join('<br>'):'')+'</td>'
+ const content=r.ops[group]?.join('<br>')||''
+ return '<td class="'+(lit?'lit':'')+'">'+(i<visible?content:'<span class="pending">'+content+'</span>')+'</td>'
  }).join('')+'</tr>').join('')+'</tbody></table></div>'
 }
 function exerciseFour(){
