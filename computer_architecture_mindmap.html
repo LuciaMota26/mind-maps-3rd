@@ -224,6 +224,10 @@ article button.choice:disabled{opacity:1}article .choice.correct{background:#d9f
 .dark article .choice.miss{background:rgb(184 58 67 / 24%);border-color:rgb(236 105 115 / 45%);color:#ffc1c5}
 article .choice:enabled:hover,.route b{background:var(--tint);color:var(--link)}
 .quiz{border-top:1px solid var(--line);margin-top:20px}
+#example:has(table)+.quiz{border-top:0;margin-top:0}
+.exercise-links{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.exercise-links button.primary{font-size:13px;padding:6px 10px;line-height:1.35}
+@media(max-width:440px){.exercise-links button.primary{flex:1 1 125px;text-align:center;padding:6px 4px;font-size:12px}}
 .route,.fields{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:15px 0}
 .route b{border-radius:6px;padding:8px}.fields label{flex:1;min-width:110px;font-size:13px}
 .fields :is(input,select){display:block;font:16px Consolas,monospace;width:100%;margin:4px 0;padding:8px;color:inherit;background:var(--surface);border:1px solid var(--line);border-radius:7px}
@@ -587,7 +591,7 @@ function walkthrough(p){
 }
 const index=topics.map(list=>list.map(x=>x.t))
 function table(s){
- return '<div class="scroll"><table>'+s.split(';').map((row,i)=>'<tr>'+row.split('|').map(v=>i?'<td>'+v+'</td>':'<th>'+v+'</th>').join('')+'</tr>').join('')+'</table></div>'
+ return '<div class="scroll"><table>'+s.split(';').filter(row=>row.replaceAll('|','').trim()).map((row,i)=>'<tr>'+row.split('|').map(v=>i?'<td>'+v+'</td>':'<th>'+v+'</th>').join('')+'</tr>').join('')+'</table></div>'
 }
 function flow(...xs){return '<div class="route">'+xs.map(x=>'<b>'+x+'</b>').join('<span>→</span>')+'</div>'}
 const figures={
@@ -948,6 +952,7 @@ function detail(p){
   const w={'Loop unrolling':0,'Software pipelining':1,'Scoreboard':3,'Tomasulo’s algorithm':4}[n.t]
   if(w!==undefined){
    const links=document.createElement('div')
+   links.className='exercise-links'
    $('#example').before(links)
    for(const id of w<2?[w,2]:[w])btn(links,'▶ '+(id===2?'Combined exercise':'Worked exercise'),()=>openNode([2,topics[2].length-1,id]),'primary')
   }
