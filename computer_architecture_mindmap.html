@@ -541,7 +541,7 @@ function walkPoints(...items){
  return '<ul class="points">'+points.map(text=>{
   const rich=text.replace(/\*([^*]+)\*/g,'<strong>$1</strong>')
    .replace(/\b(?:fadd\.d|fld|fsd|addi|bne|[fx]\d+|I\d+|Q[ijk]|V[jk]|F[ijk]|R[jk]|Add\d+|Mult\d+|Load\d+)\b/g,'<code>$&</code>')
-   .replace(/\b(?:RAW|WAR|WAW|CDB|Structural stall|delay slot|no stalls|[0-9]+ (?:intervening )?cycles?)\b/gi,'<strong>$&</strong>')
+   .replace(/\b(?:RAW|WAR|WAW|CDB|Structural stall|delay slot|no stalls|[0-9]+(?:\.[0-9]+)? (?:intervening )?cycles?)\b/gi,'<strong>$&</strong>')
   return '<li>'+rich+'</li>'
  }).join('')+'</ul>'
 }
