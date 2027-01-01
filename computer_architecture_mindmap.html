@@ -248,6 +248,11 @@ dialog.walking{width:min(960px,97vw);padding:clamp(12px,2vw,24px)}
 .dark .work .changed{background:#544179;color:white}
 .work h4{margin:9px 0 3px;color:var(--link);font-size:14px}
 .work td,.work th{font:13px/1.35 Consolas,monospace;padding:3px 6px;white-space:nowrap}
+.work .score-status{table-layout:fixed;min-width:820px;width:100%}
+.work .score-status th:first-child{width:28%;text-align:left}
+.work .score-status th:nth-child(2){width:24%}
+.work .score-status td,.work .score-status th{box-sizing:border-box}
+.work .key{display:inline-block;width:1em;height:0.8em;border-radius:3px;vertical-align:middle;margin-right:6px}
 .work th{font-weight:bold}.work td:first-child{text-align:left}
 .listing,.draft{margin:12px 0;border:1px solid var(--line);border-radius:8px;overflow:auto}
 .listing{max-height:42dvh}.listing div{font:15px/1.55 Consolas,monospace;white-space:pre;padding:1px 9px}
@@ -545,7 +550,15 @@ function snapshot(t,c){
  if(c>=start&&c<=end)events.push(title+' · '+program[i][0]+' EX '+(c-start+1)+'/'+(end-start+1)+(end===c?' complete.':'.'))
  if(c===write)events.push(title+(t?' sends '+names[i]+' = '+values[i]+' on the CDB.':' writes '+program[i][1]+' and releases FU '+names[i]+'.'))
  const ex=c<start?'':start===end?start:start+'–'+Math.min(c,end)
- return [title+'  '+asm[i],done(issue),...(t?[]:[done(read)]),ex,done(write)]
+ if(t)return [title+'  '+asm[i],done(issue),ex,done(write)]
+ // Show only stalls that have already started. Keep the reason after the stage succeeds.
+ function stage(first,actual,reason){
+  if(actual===first||c<first)return done(actual)
+  return c<actual?'Stall ('+reason+')':actual+' ('+reason+')'
+ }
+ const firstIssue=i?plan[i-1][0]+1:1
+ return [title+'  '+asm[i],stage(firstIssue,issue,'no FU available'),
+  stage(issue+1,read,'RAW'),ex,stage(end+1,write,'WAR')]
  })
  tables.push(['Instruction status',['Instruction','Issue',...(t?[]:['Read']),'Execute','Write'],status])
  function operands(i){
@@ -575,7 +588,8 @@ function snapshot(t,c){
  if(!c)events.push('No instruction has issued. Start with I1. Each step shows the end of one cycle.')
  if(!t){
  if(c>=2&&c<=4)events.push('Structural stall · I2 needs Integer, still allocated to I1 at issue time. Later instructions cannot issue before I2.')
- if(c>=6&&c<=8)events.push('RAW · '+(c===6?'I3 waits':'I3 and I4 wait')+' for f2. '+(c===8?'Write result clears the corresponding Qj or Qk entries. Read in cycle 9.':'FU 1 will supply it.'))
+ if(c>=9&&c<=19)events.push('RAW · I5 needs f0 from I3 before it can read both operands.')
+ if(c>=7&&c<=8)events.push('RAW · '+(c===7?'I3 waits':'I3 and I4 wait')+' for f2. '+(c===8?'Write result clears the corresponding Qj or Qk entries. Read in cycle 9.':'FU 1 will supply it.'))
  if(c>=9&&c<=12)events.push('I6 cannot issue. I4 occupies Add until the end of cycle 12.')
  if(c>=17&&c<=21)events.push('WAR · I6 cannot write f6 yet. I5 '+(c===21?'reads it this cycle.':'still needs its old value and is waiting for f0.'))
  if(c===20)events.push('I5 now has both operands ready. Read them next cycle.')
@@ -649,7 +663,7 @@ function walkthrough(p,lecture=false){
  const {events,tables}=snapshot(t,step),old=step?snapshot(t,step-1).tables:null
  msg.innerHTML=walkPoints(...events)
  const offsets=[...work.querySelectorAll('.scroll')].map(e=>e.scrollLeft)
- work.innerHTML=tables.map(([title,heads,rows],j)=>'<h4>'+title+'</h4><div class="scroll"><table><thead><tr>'+heads.map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody>'+rows.map((r,y)=>'<tr>'+r.map((v,x)=>'<td class="'+(old&&v!==old[j][2][y][x]?'changed':'')+'">'+(v===''?'&nbsp;':v)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>').join('')+'<p>Lavender cells changed this cycle. Cycles left = remaining execution cycles.</p><details><summary>How to read the tables</summary>'+walkPoints(t?'Vj / Vk hold available values. Qj / Qk identify the reservation stations that will provide the operand values. When the result arrives on the CDB, the station stores the value in Vj or Vk and clears Qj or Qk. Qi names the latest writer until its result arrives.':'Fi is the destination. Fj / Fk are sources. Qj / Qk identify the functional units that will produce the source operands. Yes means ready but not yet read. No with an empty tag means already read. A blank register entry has no pending writer.')+'</details>'
+ work.innerHTML=tables.map(([title,heads,rows],j)=>'<h4>'+title+'</h4><div class="scroll"><table class="'+(!t&&j===0?'score-status':'')+'"><thead><tr>'+heads.map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody>'+rows.map((r,y)=>'<tr>'+r.map((v,x)=>'<td class="'+(old&&v!==old[j][2][y][x]?'changed':'')+'">'+(v===''?'&nbsp;':v)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>').join('')+'<p><span class="changed key" aria-hidden="true"></span>Changed this cycle</p><details><summary>How to read the tables</summary>'+walkPoints('*Cycles left* counts the remaining execution cycles.',t?'Vj / Vk hold available values. Qj / Qk identify the reservation stations that will provide the operand values. When the result arrives on the CDB, the station stores the value in Vj or Vk and clears Qj or Qk. Qi names the latest writer until its result arrives.':'Fi is the destination. Fj / Fk are sources. Qj / Qk identify the functional units that will produce the source operands. Rj and Rk indicate whether the operands in Fj and Fk are ready to be read, respectively. *Yes* means ready but not yet read. *No* with a producer in Qj or Qk means waiting for its result. *No* with the corresponding Q field empty means already read. In Instruction status, the number is the cycle when the stage succeeds and the parentheses explain the earlier stall. A blank register entry has no pending writer.')+'</details>'
  work.querySelectorAll('.scroll').forEach((el,j)=>el.scrollLeft=offsets[j]||0)
  }
  if(step===0){problem.open=!dynamic;dlg.scrollTop=0}
