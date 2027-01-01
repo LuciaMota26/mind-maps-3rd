@@ -232,6 +232,23 @@ article .choice:enabled:hover,.route b{background:var(--tint);color:var(--link)}
 .lab th{background:var(--surface)}article mark{background:#a58cf4;color:#0d0d0d;padding:2px}
 #example svg{display:block;width:100%;max-height:200px}
 @media(max-width:680px){header{gap:6px;padding:9px}.brand{font-size:13px}#practice{margin-left:auto;padding:6px;font-size:12px}.lab{padding:9px}}
+dialog.walking{width:min(960px,97vw);padding:clamp(12px,2vw,24px)}
+.walking h2{margin:6px 0;font-size:24px}
+.walking details,.walking p{margin:6px 0;font-size:14px}
+.walkbar{display:flex;flex-wrap:wrap;align-items:center;gap:6px;position:sticky;top:0;z-index:3;background:var(--surface);padding:6px 0}
+.walkbar output{margin:auto;font:600 14px Consolas,monospace}
+.walkbar input[type=range]{width:100%;margin:0;padding:0;accent-color:var(--link);cursor:pointer;height:14px}
+.walking .message{background:var(--tint);padding:10px 14px;border-radius:10px;font-size:14px}
+.work .changed{background:#dcd0ff;color:#311e62;font-weight:700}
+.dark .work .changed{background:#544179;color:white}
+.work h4{margin:9px 0 3px;color:var(--link);font-size:14px}
+.work td,.work th{font:13px/1.35 Consolas,monospace;padding:3px 6px;white-space:nowrap}
+.work th{font-weight:bold}.work td:first-child{text-align:left}
+.listing,.draft{margin:12px 0;border:1px solid var(--line);border-radius:8px;overflow:auto}
+.listing{max-height:42dvh}.listing div{font:15px/1.55 Consolas,monospace;white-space:pre;padding:1px 9px}
+.listing i{display:inline-block;width:38px;opacity:0.65;font-style:normal}
+.draft{text-align:center;padding:35px;color:var(--link);border-style:dashed}
+@media(max-width:560px){.walkbar button{font-size:12px;padding:5px}.walkbar output{font-size:12px}.work td,.work th{font-size:11px;padding:3px}.work td:first-child{position:sticky;left:0;background:var(--surface)}.walking .message{font-size:13px}}
 </style>
 <header><button type="button" id="menu" aria-label="Toggle syllabus" aria-controls="sidebar" title="Syllabus"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M2 4H18M2 10H18M2 16H18"/></svg></button><span class="brand">Computer Architecture</span><button id="practice">Practice</button><input id="query" type="search" placeholder="Search concepts…" aria-label="Search"><button id="appearance" type="button">
 <svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>
@@ -369,6 +386,179 @@ for(const row of syllabus.split('\n')){
  }
  const [pg,t,sub,text,ask,right,b,c,why,fig]=row.split('|')
  group.kids.push({pg,t,sub,text,ask,right,choices:[right,b,c],why,fig})
+}
+const exerciseNames=['Loop unrolling','Software pipelining','Loop unrolling + software pipelining','Scoreboard','Tomasulo’s algorithm']
+topics[2].push({t:'Worked exercises',sub:'Three code transformations · two cycle traces',kids:exerciseNames.map((t,walk)=>({t,walk,pg:['8–17','21–34','2','55–79','94–112'][walk],sub:['Four copies · one branch','Start-up, loop body and finish-up','Exercise 5 · hide five cycles','62 cycles · FU and register status','57 cycles · stations and CDB'][walk]}))})
+function staticWalk(id){
+ const frames=[],rows=[]
+ const put=(title,why,lines=[],focus=[],extra='')=>{
+  rows.push(...lines)
+  frames.push({title,why,lines:rows.slice(),focus:focus.length?focus:lines.map((_,i)=>rows.length-lines.length+i),extra})
+ }
+ const replace=(title,why,lines,focus,extra)=>{rows.length=0;put(title,why,lines,focus,extra)}
+ const ptr=n=>'addi x1, x1, -'+n
+ const load=(f,d)=>'fld f'+f+', '+d+'(x1)'
+ const add=(r,f)=>'fadd.d f'+r+', f2, f'+f
+ const save=(r,d)=>'fsd f'+r+', '+d+'(x1)'
+ const branch='bne x1, '+(id?'x0':'x2')+', Loop'
+ const src=[load(0,0),add(4,0),save(4,0),ptr(8),branch]
+ const pairs=[[0,4],[6,8],[10,12],[14,16]]
+ const abc=(i,d)=>[load(pairs[i][0],d),add(pairs[i][1],pairs[i][0]),save(pairs[i][1],d)]
+ const gap=id===2?5:2
+ const rules='One issue per cycle · forwarding · one branch delay slot. Leave one intervening cycle from fld to fadd.d and '+gap+' from fadd.d to fsd. '+(id===2?'Exercise 5 uses five intervening cycles here as a conservative interpretation of the stated latency. ':'')+(id?'x1 starts at 8N and the last valid address is 8. ':'Assume N is a multiple of four. x2 is one element below the last address. ')
+ put('Start with the original loop',id===0?'Unroll four times. Keep all four results and use only one pointer update and one branch.':id===1?'Overlap successive iterations, then drain the last two elements without loading beyond the array. Assume N ≥ 3.':'Use two independent elements per group. Build a repeating body with no stalls. Assume even N ≥ 6. The trace uses N = 8.')
+ if(id===0){
+ put('Identify one data chain','Each copy needs its own load → add → store. f2 is common to all copies.',src.slice(0,3))
+ replace('Make four copies','Keep the four original updates for now. Only the last branch survives. This is a draft, not the final schedule.',pairs.flatMap(()=>src.slice(0,4)).concat(branch),[4,8,12,16])
+ replace('Rename the temporary registers','Keep f0 → f4 for A. Use f6 → f8 for B, f10 → f12 for C and f14 → f16 for D. Each store reads its own result.',pairs.flatMap((_,i)=>abc(i,0).concat(ptr(8))).concat(branch),[4,5,6,8,9,10,12,13,14])
+ const chains=pairs.map((_,i)=>abc(i,-8*i))
+ replace('Fold the four pointer updates','Use the original base for all addresses. Fold four decrements into −32. The original targets are X, X−8, X−16 and X−24.',chains.flat().concat(ptr(32),branch),[3,5,6,8,9,11,12])
+ const scheduled=[0,1,2].flatMap(j=>chains.map(c=>c[j]))
+ replace('Group the independent operations','Load all four inputs before the adds. Each load and its add now have three intervening instructions. The same holds for each add and store.',scheduled.concat(ptr(32),branch),[0,1,2,3])
+ replace('Separate addi from the branch','Move addi above the last two stores. Their base becomes X−32, so use −16 + 32 = 16 and −24 + 32 = 8.',scheduled.slice(0,10).concat(ptr(32),save(12,16),save(16,8),branch),[10,11,12])
+ replace('Fill the delay slot','The last store belongs to this group whether the branch is taken or not. Put it immediately after bne.',rowsCopy(scheduled),[12,13])
+ put('Check all four addresses','The new base plus 16 gives X−16. The new base plus 8 gives X−24. All four stores agree with their loads. 14 cycles / 4 elements = 3.5 cycles per element.',[],[8,9,11,13],table('Element|Load|Store;A|X|X;B|X−8|X−8;C|X−16|(X−32)+16;D|X−24|(X−32)+8'))
+ function rowsCopy(s){return s.slice(0,10).concat(ptr(32),save(12,16),branch,save(16,8))}
+ }else{
+ const twice=id===2,w=twice?2:1,stride=8*w
+ const loads=d=>pairs.slice(0,w).map(([f],i)=>load(f,d-8*i))
+ const adds=pairs.slice(0,w).map(([f,r])=>add(r,f))
+ const stores=d=>pairs.slice(0,w).map(([,r],i)=>save(r,d-8*i))
+ const example=twice?['A B','C D','E F','G H']:['A','B','C','D']
+ const lanes=(a,b,c)=>table('Store · oldest|Add · middle|Load · newest;'+[a,b,c].map(i=>example[i]||'—').join('|'))
+ if(twice){
+ put('Try one element first','A single pipeline body has five instructions. From an add in slot 2 to its store in slot 1 of the next pass only three instructions intervene. Five are required.',[],[],flow('Add','3 intervening','Store too early'))
+ put('Unroll twice','A and B are adjacent doubles. Rename B so the second load cannot destroy A. The pair spans 16 bytes.',abc(0,0).concat(abc(1,-8),ptr(16),branch),[3,4,5,6])
+ replace('Schedule the pair alone','Even after grouping, only one instruction separates each add from its store. Unrolling twice alone does not solve the five-cycle constraint.',loads(0).concat(adds,stores(0),ptr(16),branch),[2,4])
+ }
+ replace('Assign work to three groups','Store the oldest result before overwriting its register. Add the middle input before loading a new input into that same register. This ordering makes the body reusable.',[],[],lanes(0,1,2))
+ put('Start-up · load the oldest group','Begin at X = 8N. Load '+example[0]+'. Keep f2 unchanged throughout.',loads(0))
+ put('Move the base to the next load','Skip two groups now. The oldest group is at x1 + '+2*stride+' and the middle group at x1 + '+stride+'. This also separates the load from its add.',[ptr(2*stride)])
+ put('Start-up · compute the oldest result','The oldest loaded value is still in '+(twice?'f0 and f6':'f0')+'. Compute '+example[0]+' before reusing the input registers.',adds)
+ put('Start-up · prepare the middle group','Load '+example[1]+' from the adjusted base. It must be ready for the first loop pass.',loads(stride))
+ const fill=twice?2:1
+ put('Check the first store','The first store needs '+gap+' intervening cycles. The middle load'+(twice?'s and the other add':'')+' supply '+(2*w-1)+'. Pad only the start-up with '+fill+' NOP'+(fill>1?'s':'')+'. These do not repeat.',Array(fill).fill('nop'))
+ put('Loop · store previous results','At entry, x1 points to '+example[2]+'. Reach back two groups with positive offsets. Store before the adds replace the results.',['Loop:',...stores(2*stride)],[],lanes(0,-1,-1))
+ put('Loop · add the middle group','Consume '+example[1]+' from the start-up. The result registers are free because the previous stores have already read them.',adds,[],lanes(0,1,-1))
+ put('Loop · advance x1','The next loads were at '+(twice?'0 and −8':'0')+' relative to the old base. After subtracting '+stride+', add '+stride+' to every offset.',[ptr(stride)])
+ if(twice)put('Load the first lane','Load E into f0. The next pass reads f0, so a new register such as f10 would break the chain unless the next add also changed.',[load(0,16)])
+ put('Branch and fill the delay slot','The last load executes even when the branch falls through. It loads the final valid element on the last pass. x1 = 0 then ends the loop.',[branch,...loads(stride).slice(-1)],[],lanes(0,1,2))
+ const first=rows.indexOf('Loop:')+1
+ put('Check the repeating body','The body takes '+(3*w+2)+' cycles. Each add has '+(2*w+1)+' intervening instructions before its own store in the next pass. The last load also has '+w+' intervening store'+(twice?'s':'')+' before the first add. No repeating stall is needed.',[],[first+w,first],twice?table('Cycle|3|4|5|6|7|8|9;Lane 1|Add|Add₂|addi|fld|bne|fld|Store'):flow('Add','3 intervening','Store'))
+ for(let i=0;i<2;i++)put('Trace pass '+(i+1)+' · x1 = '+(2-i)*stride,'Store '+example[i]+', compute '+example[i+1]+' and load '+example[i+2]+'. x1 becomes '+(1-i)*stride+'. '+(i?'The branch falls through. Two groups remain unfinished.':'The branch is taken. Reuse exactly the same registers.'),[],rows.slice(first).map((_,j)=>first+j),lanes(i,i+1,i+2))
+ put('Finish-up · store the pending results','x1 is now zero. Store '+example[2]+' at '+(twice?'32 and 24':'16')+'. Do not load another group.',['Finish:',...stores(2*stride)])
+ put('Finish-up · add the last inputs','The delay slot completed the last input group. Compute '+example[3]+'.',adds)
+ put('Drain the final results','Leave '+(gap-w+1)+' NOPs. '+(twice?'The other lane supplies one intervening instruction. ':'')+'Store '+example[3]+' at '+(twice?'16 and 8':'8')+'. The start-up and finish-up run once.',Array(gap-w+1).fill('nop').concat(stores(stride)),[],table('Phase|Store|Add|Load;Start-up|—|'+example[0]+'|'+example.slice(0,2).join(', ')+';Pass 1|'+example.slice(0,3).join('|')+';Pass 2|'+example.slice(1).join('|')+';Finish|'+example.slice(2).join(', ')+'|'+example[3]+'|—'))
+ }
+ return {frames,rules,src}
+}
+// Lecture example. End-of-cycle milestones: issue, read (Scoreboard), first EX, last EX, write.
+const schedule=[
+ [[1,2,3,3,4],[5,6,7,7,8],[6,9,10,19,20],[7,9,10,11,12],[8,21,22,61,62],[13,14,15,16,22]],
+ [[1,0,3,3,4],[2,0,4,4,5],[3,0,6,15,16],[4,0,6,7,8],[5,0,17,56,57],[6,0,9,10,11]]
+]
+const program=[
+ ['fld','f6','x2','',34],['fld','f2','x3','',45],['fmul.d','f0','f2','f4'],['fsub.d','f8','f6','f2'],['fdiv.d','f10','f0','f6'],['fadd.d','f6','f8','f2']]
+const asm=program.map(([op,d,j,k,off])=>op+' '+d+', '+(off?off+'('+j+')':j+', '+k))
+function snapshot(t,c){
+ const plan=schedule[+t],names=t?['Load1','Load2','Mult1','Add1','Mult2','Add2']:['1','1','2','4','5','4']
+ const values=['A','B','B×F','A−B','B×F/A','(A−B)+B']
+ const active=i=>plan[i][0]<=c&&c<plan[i][4]
+ const producer=(r,i)=>program.findLastIndex((p,j)=>j<i&&p[1]===r)
+ const events=[],tables=[]
+ const status=plan.map(([issue,read,start,end,write],i)=>{
+ const title='I'+(i+1),done=n=>n<=c?n:''
+ if(issue===c)events.push(title+' issues to '+(t?'':'FU ')+names[i]+'. '+program[i][1]+' now names this producer.')
+ if(read===c)events.push(title+' reads its operands. '+(i===4?'The old f6 is now safe to overwrite next cycle.':'The ready flags clear.'))
+ if(c>=start&&c<=end)events.push(title+' · '+program[i][0]+' EX '+(c-start+1)+'/'+(end-start+1)+(end===c?' complete.':'.'))
+ if(c===write)events.push(title+(t?' broadcasts '+names[i]+' = '+values[i]+' on the CDB.':' writes '+program[i][1]+' and releases FU '+names[i]+'.'))
+ const ex=c<start?'':start===end?start:start+'–'+Math.min(c,end)
+ return [title+'  '+asm[i],done(issue),...(t?[]:[done(read)]),ex,done(write)]
+ })
+ tables.push(['Instruction status',['Instruction','Issue',...(t?[]:['Read']),'Execute','Write'],status])
+ function operands(i){
+ const ready=[],tags=[],vals=[]
+ for(const r of program[i].slice(2,4)){
+ const j=producer(r,i),wait=j>=0&&plan[j][4]>c
+ tags.push(wait?names[j]:'')
+ ready.push(!r?'':!wait&&c<plan[i][1]?'Yes':'No')
+ vals.push(wait?'':j<0?'F':values[j])
+ }
+ return t?[...vals,...tags]:[...tags,...ready]
+ }
+ const units=t?['Add1','Add2','Add3','Mult1','Mult2']:['1 Integer','2 Mult1','3 Mult2','4 Add','5 Divide']
+ const rows=units.map((u,j)=>{
+ const i=names.findIndex((v,k)=>v===(t?u:String(j+1))&&active(k))
+ if(i<0)return [u,'No',...Array(t?6:9).fill('')]
+ let [op,d,a,b]=program[i],left=c<plan[i][2]?'':Math.max(0,plan[i][3]-c)
+ return [u,'Yes',['Load','Load','Mult','Sub','Div','Add'][i],...(t?[]:[d,a,b]),...operands(i),left]
+ })
+ tables.push(t?['Reservation stations',['Name','Busy','Op','Vj','Vk','Qj','Qk','Left'],rows]:['Functional unit status',['FU','Busy','Op','Fi','Fj','Fk','Qj','Qk','Rj','Rk','Left'],rows])
+ if(t)tables.push(['Load buffers',['Name','Busy','Address'],[0,1,2].map(i=>['Load'+(i+1),i<2&&active(i)?'Yes':'No',i<2&&active(i)?program[i][4]+' + '+program[i][2]:''])])
+ const regs=['f0','f2','f4','f6','f8','f10','f12']
+ tables.push([t?'Register status':'Register result status',['',...regs],[[t?'Qi / value':'FU',...regs.map(r=>{
+ const i=program.findLastIndex((p,j)=>p[1]===r&&plan[j][0]<=c)
+ return i<0?'':active(i)?names[i]:t?values[i]:''
+ })]]])
+ if(!c)events.push('No instruction has issued. Start with I1. Each step shows the end of one cycle.')
+ if(!t){
+ if(c>=2&&c<=4)events.push('Structural stall · I2 needs Integer, still allocated to I1 at issue time. Younger instructions cannot pass I2.')
+ if(c>=6&&c<=8)events.push('RAW · '+(c===6?'I3 waits':'I3 and I4 wait')+' for f2. '+(c===8?'The write clears the tags now. Read in cycle 9.':'FU 1 will supply it.'))
+ if(c>=9&&c<=12)events.push('I6 cannot issue. I4 occupies Add until the end of cycle 12.')
+ if(c>=17&&c<=21)events.push('WAR · I6 cannot write f6 yet. I5 '+(c===21?'reads it this cycle.':'still needs its old value and is waiting for f0.'))
+ if(c===20)events.push('I5 now has both operands ready. Read them next cycle.')
+ }else{
+ if(c===2)events.push('A second load buffer lets I2 issue while I1 calculates its address.')
+ if(c===3)events.push('Mult1 needs f2. Qj holds Load2, while Vk already holds F.')
+ if(c===4)events.push('Add1 receives A from Load1 but still needs B from Load2.')
+ if(c===5)events.push('B reaches Mult1 and Add1. Both can start next cycle. Mult2 saves A for the divide.')
+ if(c===6)events.push('Add2 renames f6. Mult2 already has the old value A, so the new writer need not wait for the divide.')
+ if(c===8)events.push('Add2 replaces its Add1 tag with A−B and can execute next cycle.')
+ if(c===11)events.push('f6 changes, but Mult2 keeps A in Vk. There is no WAR stall.')
+ if(c===16)events.push('Mult2 receives B×F. Its two inputs are ready for cycle 17.')
+ }
+ if(c===plan[4][4])events.push(t?'All writes are complete. Renaming allowed I6 to write in cycle 11.':'All writes are complete. I6 finished EX in cycle 16 but could not write until cycle 22.')
+ return {tables,events}
+}
+function walkthrough(p){
+ const node=at(p),id=node.walk,dynamic=id>=3,t=id===4
+ const data=dynamic?null:staticWalk(id),last=dynamic?(t?57:62):data.frames.length-1
+ let step=0
+ dlg.classList.add('walking')
+ article.innerHTML='<small>Unit 3 · '+(id===2?'Unit3_Exer · Exercise 5 · p. 2':'Unit3.pdf · pp. '+node.pg)+'</small><h2>'+node.t+'</h2><details '+(dynamic?'':'open')+'><summary>Problem and assumptions</summary><pre></pre><p></p></details><div class="walkbar"></div><div class="message" aria-live="polite"></div><div class="work"></div>'
+ const problem=article.querySelector('details')
+ problem.querySelector('pre').textContent=dynamic?asm.join('\n'):'Loop: '+data.src.join('\n      ')
+ problem.querySelector('p').textContent=dynamic?'Issue at most one instruction per cycle. Add/subtract take 2 cycles, multiply 10 and divide 40. '+(t?'A = M[34+x2], B = M[45+x3], F = original f4. A load uses address calculation and memory access. One CDB.':'One Integer unit handles both loads. One Add handles addition and subtraction. Read operands together after all are ready.') :data.rules
+ const bar=$('.walkbar'),out=document.createElement('output'),range=document.createElement('input')
+ range.type='range';range.min=0;range.max=last;range.setAttribute('aria-label',dynamic?'Cycle':'Step')
+ const reset=btn(bar,'Reset',()=>change(0)),prev=btn(bar,'← Previous',()=>change(step-1))
+ bar.append(out)
+ const next=btn(bar,'Next →',()=>change(step+1),'primary')
+ bar.append(range);range.oninput=()=>change(+range.value)
+ function change(k){
+ if(!dynamic&&step===0&&k>0)problem.open=false
+ step=Math.min(last,Math.max(0,k));range.value=step
+ prev.disabled=reset.disabled=!step;next.disabled=step===last
+ out.textContent=(dynamic?'Cycle ':'Step ')+step+' / '+last
+ const msg=$('.message'),work=$('.work')
+ if(!dynamic){
+ const f=data.frames[step]
+ msg.innerHTML='<strong>'+f.title+'</strong><br>'+f.why
+ work.innerHTML=f.extra+(f.lines.length?'<div class="listing">'+f.lines.map((l,i)=>'<div class="'+(f.focus.includes(i)?'changed':'')+'"><i>'+String(i+1).padStart(2,'0')+'</i>'+l+'</div>').join('')+'</div>':'<div class="draft">Solution workspace</div>')
+ const listing=work.querySelector('.listing'),lastMark=work.querySelector('.changed:last-child')||work.querySelector('.changed')
+ if(listing&&lastMark)listing.scrollTop=lastMark.getBoundingClientRect().top-listing.getBoundingClientRect().top-listing.clientHeight/2
+ }else{
+ const {events,tables}=snapshot(t,step),old=step?snapshot(t,step-1).tables:null
+ msg.innerHTML=events.map(x=>'<div>'+x+'</div>').join('')
+ const offsets=[...work.querySelectorAll('.scroll')].map(e=>e.scrollLeft)
+ work.innerHTML=tables.map(([title,heads,rows],j)=>'<h4>'+title+'</h4><div class="scroll"><table><thead><tr>'+heads.map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody>'+rows.map((r,y)=>'<tr>'+r.map((v,x)=>'<td class="'+(old&&v!==old[j][2][y][x]?'changed':'')+'">'+(v===''?'&nbsp;':v)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>').join('')+'<p>Lavender cells changed this cycle. Left = remaining EX cycles.</p><details><summary>How to read the tables</summary>'+(t?'Vj / Vk hold available values. Qj / Qk name pending producers. A matching broadcast replaces a tag with its value. Qi names the latest writer until its result arrives.':'Fi is the destination. Fj / Fk are sources. Qj / Qk identify pending producers by FU number. Yes means ready but not yet read. No with an empty tag means already read. A blank register entry has no pending writer.')+'</details>'
+ work.querySelectorAll('.scroll').forEach((el,j)=>el.scrollLeft=offsets[j]||0)
+ }
+ if(step===0){problem.open=!dynamic;dlg.scrollTop=0}
+ }
+ change(0)
+ if(!dlg.open)dlg.showModal()
+ dlg.scrollTop=0
 }
 const index=topics.map(list=>list.map(x=>x.t))
 function table(s){
@@ -523,7 +713,7 @@ function record(c,p,parent){
  const id=key(p)
  let item=records.get(id)
  if(!item){
-  const label=p.length===1?'Unit '+(p[0]+1):c.kids?'Section '+p.map(n=>n+1).join('.'):pageLabel(c.pg)
+  const label=c.walk!==undefined?'Exercise 0'+(c.walk+1):c.t==='Worked exercises'?'Unit 3 · Practice':p.length===1?'Unit '+(p[0]+1):c.kids?'Section '+p.map(n=>n+1).join('.'):pageLabel(c.pg)
   const sub=p.length===1?index[p[0]].slice(0,2).join(' · '):c.sub||''
   const el=btn(world,'<i aria-hidden="true"></i><small>'+label+'</small><b>'+c.t+'</b><span>'+sub+'</span>',()=>{
    if(c.kids&&key(path)===id)go(p.slice(0,-1))
@@ -702,10 +892,12 @@ document.addEventListener('keydown',e=>{
 })
 const cards=[]
 function collect(node,p=[]){
+ if(node.walk!==undefined)return
  if(node.kids)node.kids.forEach((v,i)=>collect(v,p.concat(i)))
  else cards.push(p)
 }
 collect(root)
+dlg.addEventListener('close',()=>dlg.classList.remove('walking'))
 const article=$('article')
 const mix=a=>{let b=a.slice();for(let i=b.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]]}return b}
 function question(box,n,done){
@@ -724,8 +916,17 @@ function question(box,n,done){
  box.append(feedback)
 }
 function detail(p){
+ if(at(p).walk!==undefined)return walkthrough(p)
  const n=at(p),i=cards.findIndex(c=>key(c)===key(p))
  article.innerHTML='<small>Unit '+(p[0]+1)+' · '+at(p.slice(0,-1)).t+' · PDF '+pageLabel(n.pg)+'</small><h2>'+n.t+'</h2><section><ul class="ideas">'+n.text.split('~').map(v=>'<li>'+v.replace(/\*([^*]+)\*/g,'<strong>$1</strong>')+'</li>').join('')+'</ul><div id="example"></div><div class="quiz"></div></section><div class="notes"></div>'
+ if(p[0]===2){
+  const w={'Loop unrolling':0,'Software pipelining':1,'Scoreboard':3,'Tomasulo’s algorithm':4}[n.t]
+  if(w!==undefined){
+   const links=document.createElement('div')
+   $('#example').before(links)
+   for(const id of w<2?[w,2]:[w])btn(links,'▶ '+(id===2?'Combined exercise':'Worked exercise'),()=>openNode([2,topics[2].length-1,id]),'primary')
+  }
+ }
  lab($('#example'),n.fig);question($('.quiz'),n)
  const tools=$('.notes'),body=article.querySelector('section')
  btn(tools,'← Previous',()=>openNode(cards[i-1])).disabled=i===0
