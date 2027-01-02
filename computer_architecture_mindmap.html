@@ -814,9 +814,10 @@ function predictorDiagram({event:e,history,bank},m,n,available,requested){
     svg+=text(center,y+22,'B'+(b+1)+' '+bits(v),used?'var(--surface)':ink)
    })
   })
-  const bx=focus+(history<bank.length/2?78:-78)
+  const bx=width/2
+  svg+='<g class="bhr4">'
   svg+=box(bx-51,153,102,34,'var(--tint)',accent,7,2)+text(bx,175,'BHR '+bits(history,m))
-  svg+=arrow('M'+(bx+(bx>focus?-51:51))+' 170 H'+focus+' V121',true)
+  svg+='</g>'+arrow('M'+bx+' 153 V137 H'+focus+' V121',true)
   caption=(e?'Shaded entry · BHT'+e.index+' / B'+(e.branch+1)+'　':'')+'BHR '+bits(history,m)+' → BHT'+history
  }else if(n>=3){
   // Fold the counter at its prediction threshold so the two middle states touch.
@@ -963,7 +964,20 @@ L2: addi x2, x2, -1
   function render(column){
    holder.innerHTML=predictorDiagram(frames[k],m,n,holder.clientWidth,column)
    const machine=holder.querySelector('.machine')
-   if(m)machine.scrollLeft=Number(machine.dataset.focus)-machine.clientWidth/2
+   if(m){
+    const svg=machine.querySelector('svg'),bhr=svg.querySelector('.bhr4')
+    const connector=bhr.nextElementSibling,target=Number(machine.dataset.focus)
+    // Keep the register centred in the visible area even for a wide bank.
+    function anchor(){
+     const center=svg.viewBox.baseVal.width/2
+     const visible=machine.scrollWidth>machine.clientWidth?machine.scrollLeft+machine.clientWidth/2:center
+     bhr.setAttribute('transform','translate('+(visible-center)+' 0)')
+     connector.setAttribute('d','M'+visible+' 153 V137 H'+target+' V121')
+    }
+    machine.scrollLeft=target-machine.clientWidth/2
+    machine.onscroll=anchor
+    anchor()
+   }
    for(const button of holder.querySelectorAll('[data-column]')){
     button.onclick=()=>render(button.dataset.column==='auto'?undefined:+button.dataset.column)
    }
