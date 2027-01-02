@@ -306,10 +306,13 @@ dialog.walking:has(.prediction){scrollbar-gutter:stable}
 .bank4>div{border:1px solid var(--line);border-radius:8px;padding:4px;text-align:center;font:13px/1.5 Consolas,monospace}
 .bank4 span{display:block;border-radius:4px}
 .bank4>div:only-child{display:flex;justify-content:space-evenly;flex-wrap:wrap}
-.bank4>div:only-child span{padding:3px 8px;width:18ch}
+.bank4>div:only-child span{padding:3px 8px;width:21ch;white-space:nowrap}
 .predict-view{--signal:#6b32c0;--wire:#665d79;--mark:#54338a;--yes:#d6f3e5;--no:#ffe3e1;text-align:center}
 .dark .predict-view{--signal:#d0b1ff;--wire:#b3aaca;--mark:#d0b1ff;--yes:#193c32;--no:#492633}
 .machine svg{display:block;max-width:none;margin:auto;font:600 13px Consolas,monospace}
+.machine.states4 svg{max-width:100%;height:auto}
+.state-pages{display:flex;justify-content:center;flex-wrap:wrap;gap:6px;margin:6px 0}
+.state-pages button{font-size:12px;padding:5px 8px}
 .machine svg text{font-family:Consolas,monospace}
 .trace4 table{table-layout:fixed}
 .work .trace4 :is(th,td){padding:5px 2px;text-align:center;font-size:12px;height:30px}
@@ -789,7 +792,8 @@ function branchTrace(m,n){
  return frames
 }
 // Both diagrams use the same post-resolution snapshot as the trace.
-function predictorDiagram({event:e,history,bank},m,n){
+function predictorDiagram({event:e,history,bank},m,n,available,requested){
+ let controls=''
  const bits=(v,w=n)=>v.toString(2).padStart(w,'0')
  const ink='var(--link)',accent='var(--signal)',line='var(--wire)'
  const text=(x,y,label,color=ink,size=13)=>'<text x="'+x+'" y="'+y+'" text-anchor="middle" fill="'+color+'" font-size="'+size+'">'+label+'</text>'
@@ -814,6 +818,49 @@ function predictorDiagram({event:e,history,bank},m,n){
   svg+=box(bx-51,153,102,34,'var(--tint)',accent,7,2)+text(bx,175,'BHR '+bits(history,m))
   svg+=arrow('M'+(bx+(bx>focus?-51:51))+' 170 H'+focus+' V121',true)
   caption=(e?'Shaded entry · BHT'+e.index+' / B'+(e.branch+1)+'　':'')+'BHR '+bits(history,m)+' → BHT'+history
+ }else if(n>=3){
+  // Fold the counter at its prediction threshold so the two middle states touch.
+  const half=2**(n-1),b=e?e.branch:1,state=bank[0][b]
+  const col=i=>Math.min(i,2*half-1-i)
+  const columns=Math.min(half,Math.max(2,Math.floor((available-40)/(n>6?124:102))))
+  const first=Math.max(0,Math.min(half-columns,requested??(col(state)-Math.floor(columns/2))))
+  const end=first+columns,pitch=n>6?124:102,rx=(pitch-38)/2
+  width=columns*pitch+60;height=200;focus=0
+  const x=j=>pitch/2+30+(j-first)*pitch
+  for(const taken of [false,true]){
+   const y=taken?151:49,sign=taken?-1:1
+   for(let j=first;j<end;j++){
+    const i=taken?2*half-1-j:j,cx=x(j),selected=i===state
+    svg+='<ellipse cx="'+cx+'" cy="'+y+'" rx="'+rx+'" ry="25" fill="var(--'+(taken?'yes':'no')+')" stroke="'+(selected?accent:line)+'" stroke-width="'+(selected?3:1)+'"/>'
+    svg+=text(cx,y+5,bits(i),ink,15)
+    if(selected)svg+=text(cx,y-sign*33+(taken?10:0),'B'+(b+1)+' now',accent,12)
+    for(const dir of [1,-1]){
+     const hot=e&&e.before===i&&e.taken===(dir===1),label=dir===1?'T':'NT'
+     const dx=dir*sign
+     let path,lx,ly
+     if(dx===-1&&j===0){
+      path='M'+(cx-rx+4)+' '+(y-12)+' c-53 -41 -53 65 0 24'
+      lx=cx-rx-19;ly=y-27
+     }else if(dx===1&&j===half-1){
+      lx=cx+sign*10
+      path='M'+lx+' '+(y+sign*25)+' v'+(sign*52)
+      lx+=sign*16;ly=104
+     }else if(j+dx>=first&&j+dx<end){
+      path='M'+(cx+dx*rx)+' '+(y-dir*8)+' h'+(dx*38)
+      lx=cx+dx*pitch/2;ly=y-dir*21+4
+     }else{
+      svg+=text(cx+dx*(rx+22),y+4,'…',line,18)
+      continue
+     }
+     svg+=arrow(path,hot)+text(lx,ly,label,hot?accent:line,12)
+    }
+   }
+  }
+  caption='B'+(b+1)+(e?' · '+bits(e.before)+' → '+bits(state)+' after '+(e.taken?'T':'NT'):' · initial state')+'　/　Top: predict NT　·　Bottom: predict T'
+  if(columns<half){
+   const jump=(title,pos,disabled)=>'<button data-column="'+pos+'" '+(disabled?'disabled':'')+'>'+title+'</button>'
+   controls='<div class="state-pages">'+jump('← States',first-columns+1,!first)+jump('Current state','auto',false)+jump('States →',end-1,end===half)+'</div>'
+  }
  }else{
   const count=2**n,b=e?e.branch:1,state=bank[0][b],x=i=>108+186*i
   width=x(count-1)+108;height=146;focus=x(state)
@@ -833,7 +880,7 @@ function predictorDiagram({event:e,history,bank},m,n){
   }
   caption='B'+(b+1)+(e?' · '+bits(e.before)+' → '+bits(state)+' after '+(e.taken?'T':'NT'):' · initial state')+'　/　T moves right · NT moves left'
  }
- return '<div class="predict-view"><p>'+caption+'</p><div class="scroll machine" data-focus="'+focus+'"><svg role="img" aria-label="'+caption+'" width="'+width+'" height="'+height+'" viewBox="0 0 '+width+' '+height+'">'+defs+svg+'</svg></div></div>'
+ return '<div class="predict-view"><p>'+caption+'</p><div class="scroll machine'+(m?'':' states4')+'" data-focus="'+focus+'"><svg role="img" aria-label="'+caption+'" width="'+width+'" height="'+height+'" viewBox="0 0 '+width+' '+height+'">'+defs+svg+'</svg></div>'+controls+'</div>'
 }
 function branchWalk(correlated){
  dlg.classList.add('walking')
@@ -909,11 +956,19 @@ L2: addi x2, x2, -1
   const left=work.querySelector('.trace4')?.scrollLeft||0
   work.innerHTML='<h4>'+(k===10?'Final result':'Correct predictions')+'　'+score+(k===10?'　Total · '+(hits[0]+hits[1])+'/10':'')+'</h4>'+
    (m?'':'<div class="bank4"><div>'+bank[0].map((v,b)=>'<span class="'+(e&&e.branch===b?'changed':'')+'">B'+(b+1)+'　'+bits(v)+' → '+arrow(v)+'</span>').join('')+'</div></div>')+
-   predictorDiagram(frames[k],m,n)+
+   '<div class="diagram4"></div>'+
    '<div class="scroll trace4"><table style="min-width:'+(m?880:720)+'px"><thead><tr>'+headings.map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody>'+trace+'</tbody></table></div>'
   work.querySelector('.trace4').scrollLeft=left
-  const machine=work.querySelector('.machine')
-  machine.scrollLeft=Number(machine.dataset.focus)-machine.clientWidth/2
+  const holder=work.querySelector('.diagram4')
+  function render(column){
+   holder.innerHTML=predictorDiagram(frames[k],m,n,holder.clientWidth,column)
+   const machine=holder.querySelector('.machine')
+   if(m)machine.scrollLeft=Number(machine.dataset.focus)-machine.clientWidth/2
+   for(const button of holder.querySelectorAll('[data-column]')){
+    button.onclick=()=>render(button.dataset.column==='auto'?undefined:+button.dataset.column)
+   }
+  }
+  render()
  }
  if(!dlg.open)dlg.showModal()
  start()
