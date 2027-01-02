@@ -305,10 +305,13 @@ dialog.walking:has(.prediction){scrollbar-gutter:stable}
 .predict-options select{color:var(--link);background:var(--surface)}
 .bank4{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:7px;margin:8px 0}
 .bank4>div{border:1px solid var(--line);border-radius:8px;padding:4px;text-align:center;font:13px/1.5 Consolas,monospace}
-.bank4 .selected4{outline:2px solid var(--link);outline-offset:-2px}
 .bank4 span{display:block;border-radius:4px}
 .bank4>div:only-child{display:flex;justify-content:space-evenly;flex-wrap:wrap}
 .bank4>div:only-child span{padding:3px 8px;width:18ch}
+.predict-view{--signal:#6b32c0;--wire:#665d79;--mark:#54338a;--yes:#d6f3e5;--no:#ffe3e1;text-align:center}
+.dark .predict-view{--signal:#d0b1ff;--wire:#b3aaca;--mark:#d0b1ff;--yes:#193c32;--no:#492633}
+.machine svg{display:block;max-width:none;margin:auto;font:600 13px Consolas,monospace}
+.machine svg text{font-family:Consolas,monospace}
 .trace4 table{table-layout:fixed}
 .work .trace4 :is(th,td){padding:5px 2px;text-align:center;font-size:12px;height:30px}
 .work .trace4 th{white-space:normal}
@@ -786,6 +789,53 @@ function branchTrace(m,n){
  }
  return frames
 }
+// Both diagrams use the same post-resolution snapshot as the trace.
+function predictorDiagram({event:e,history,bank},m,n){
+ const bits=(v,w=n)=>v.toString(2).padStart(w,'0')
+ const ink='var(--link)',accent='var(--signal)',line='var(--wire)'
+ const text=(x,y,label,color=ink,size=13)=>'<text x="'+x+'" y="'+y+'" text-anchor="middle" fill="'+color+'" font-size="'+size+'">'+label+'</text>'
+ const box=(x,y,w,h,fill,stroke,r=6,weight=1)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="'+r+'" fill="'+fill+'" stroke="'+stroke+'" stroke-width="'+weight+'"/>'
+ const arrow=(path,hot)=>'<path d="'+path+'" stroke="'+(hot?accent:line)+'" stroke-width="'+(hot?3:1.5)+'" fill="none" marker-end="url(#'+(hot?'activeTip':'plainTip')+')"/>'
+ const defs='<defs>'+['activeTip','plainTip'].map((id,i)=>'<marker id="'+id+'" viewBox="0 0 8 8" refX="8" refY="4" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto"><path d="M0 0L8 4L0 8Z" fill="'+(i?line:accent)+'"/></marker>').join('')+'</defs>'
+ let svg='',width,height,focus,caption
+ if(m){
+  const pitch=126,x=i=>70+pitch*i
+  width=pitch*bank.length+14;height=194;focus=x(history)
+  bank.forEach((row,i)=>{
+   const center=x(i)
+   svg+=box(center-58,6,116,112,'var(--surface)',i===history?accent:line,9,i===history?3:1)
+   svg+=text(center,27,'BHT'+i+' · '+bits(i,m))
+   row.forEach((v,b)=>{
+    const y=36+b*39,used=e&&e.index===i&&e.branch===b
+    svg+=box(center-52,y,104,35,used?'var(--mark)':'var(--tint)','none',4)
+    svg+=text(center,y+22,'B'+(b+1)+' '+bits(v),used?'var(--surface)':ink)
+   })
+  })
+  const bx=focus+(history<bank.length/2?78:-78)
+  svg+=box(bx-51,153,102,34,'var(--tint)',accent,7,2)+text(bx,175,'BHR '+bits(history,m))
+  svg+=arrow('M'+(bx+(bx>focus?-51:51))+' 170 H'+focus+' V121',true)
+  caption=(e?'Shaded entry · BHT'+e.index+' / B'+(e.branch+1)+'　':'')+'BHR '+bits(history,m)+' → BHT'+history
+ }else{
+  const count=2**n,b=e?e.branch:1,state=bank[0][b],x=i=>108+186*i
+  width=x(count-1)+108;height=146;focus=x(state)
+  for(let i=0;i<count;i++){
+   const cx=x(i),taken=i>=count/2,selected=i===state
+   const label=n===1?(taken?'Taken':'Not taken'):n===2?['Strongly NT','Weakly NT','Weakly T','Strongly T'][i]:(taken?'Predict T':'Predict NT')
+   svg+='<ellipse cx="'+cx+'" cy="72" rx="58" ry="33" fill="var(--'+(taken?'yes':'no')+')" stroke="'+(selected?accent:line)+'" stroke-width="'+(selected?3:1)+'"/>'
+   svg+=text(cx,69,bits(i),ink,16)+text(cx,87,label,ink,12)
+   if(selected)svg+=text(cx,128,'B'+(b+1)+' now',accent)
+   for(const direction of [1,-1]){
+    const t=direction===1,hot=e&&e.before===i&&e.taken===t
+    const loop=i+direction<0||i+direction===count
+    const path=loop?'M'+(cx+direction*48)+' 52 c'+(direction*64)+' -44 '+(direction*64)+' 84 0 40':
+      'M'+(cx+direction*58)+' '+(t?60:84)+' h'+direction*70
+    svg+=arrow(path,hot)+text(cx+direction*(loop?82:93),loop?21:t?49:105,t?'T':'NT',hot?accent:line)
+   }
+  }
+  caption='B'+(b+1)+(e?' · '+bits(e.before)+' → '+bits(state)+' after '+(e.taken?'T':'NT'):' · initial state')+'　/　T moves right · NT moves left'
+ }
+ return '<div class="predict-view"><p>'+caption+'</p><div class="scroll machine" data-focus="'+focus+'"><svg role="img" aria-label="'+caption+'" width="'+width+'" height="'+height+'" viewBox="0 0 '+width+' '+height+'">'+defs+svg+'</svg></div></div>'
+}
 function branchWalk(correlated){
  dlg.classList.add('walking')
  article.innerHTML=`<small>Unit 4 · Unit4_Exer · Exercise 4 · p. 2</small>
@@ -859,13 +909,15 @@ L2: addi x2, x2, -1
   }).join('')
   const left=work.querySelector('.trace4')?.scrollLeft||0
   work.innerHTML='<h4>'+(k===10?'Final result':'Correct predictions')+'　'+score+(k===10?'　Total · '+(hits[0]+hits[1])+'/10':'')+'</h4>'+
-   '<div class="bank4">'+bank.map((row,i)=>'<div class="'+(m&&i===history?'selected4':'')+'">'+(m?'<b>BHT'+i+' · '+bits(i,m)+'</b>':'')+row.map((v,b)=>'<span class="'+(e&&e.index===i&&e.branch===b?'changed':'')+'">B'+(b+1)+'　'+bits(v)+' → '+arrow(v)+'</span>').join('')+'</div>').join('')+'</div>'+
-   '<p>Shaded entry · counter just used'+(m?'　/　Outlined table · current BHR':'')+'</p>'+
+   (m?'':'<div class="bank4"><div>'+bank[0].map((v,b)=>'<span class="'+(e&&e.branch===b?'changed':'')+'">B'+(b+1)+'　'+bits(v)+' → '+arrow(v)+'</span>').join('')+'</div></div>')+
+   predictorDiagram(frames[k],m,n)+
    '<div class="scroll trace4"><table style="min-width:'+(m?880:720)+'px"><thead><tr>'+headings.map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody>'+trace+'</tbody></table></div>'
   work.querySelector('.trace4').scrollLeft=left
+  const machine=work.querySelector('.machine')
+  machine.scrollLeft=Number(machine.dataset.focus)-machine.clientWidth/2
  }
- start()
  if(!dlg.open)dlg.showModal()
+ start()
  dlg.scrollTop=0
 }
 function walkthrough(p,alternate=false){
