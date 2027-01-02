@@ -234,6 +234,8 @@ article .choice:enabled:hover,.route b{background:var(--tint);color:var(--link)}
 .lab{background:var(--tint);padding:14px;border-radius:12px}.lab button{margin:8px 4px 0 0}
 .lab output{display:block;font:600 16px/1.6 Consolas,monospace;color:var(--link)}
 .lab th{background:var(--surface)}article mark{background:#a58cf4;color:#0d0d0d;padding:2px}
+#example .penalty{min-width:530px}
+#example .penalty tr:nth-child(3){background:var(--tint);color:var(--link)}
 #example svg{display:block;width:100%;max-height:200px}
 @media(max-width:680px){header{gap:6px;padding:9px}.brand{font-size:13px}#practice{margin-left:auto;padding:6px;font-size:12px}.lab{padding:9px}}
 dialog.walking{width:min(960px,97vw);padding:clamp(12px,2vw,24px)}
@@ -355,7 +357,7 @@ const syllabus=`#Introduction
 #Branch Handling
 @Branch latency|Implementation decisions · condition and target address
 4–15|Branch latency|When is the branch fully resolved?|*Branch latency* counts additional cycles between IF and complete resolution. These cycles are called *delay slots*.~The processor needs the *branch direction* (taken or not taken) and the *branch target address* for a taken branch. The resolution stage depends on the processor.|IF occurs in cycle 2. Resolution occurs in cycle 5. What is the latency?|3 cycles|4 cycles|Always 1 cycle|Count the additional cycles after IF. Here 5 − 2 = 3.
-7–12|Implementation decisions|Which stage determines the penalty?|Check when the *condition* is evaluated and when the *target address* is computed.~If the pipeline stops until both are known, count from IF to the later stage.~The examples in this unit assume *two delay slots* unless stated otherwise.|The condition is checked in EX and the target is ready in ID. How many delay slots are needed?|2|1|3|The condition is ready last. IF → ID → EX takes two additional cycles.|penalty
+7–12|Implementation decisions|Conditional vs unconditional branch latency|Count cycles after IF while the pipeline is stopped. ID is 1 cycle after IF, EX is 2 and MEM is 3.~*Conditional branch* · wait for both the condition and the target address. The later stage determines the latency.~*Unconditional branch* · only the target address is needed.~Unit 4 uses the *2 delay slots scheme*. The address is ready in ID, but a conditional branch must wait for EX.|In the scheme used in Unit 4, what are the conditional and unconditional branch latencies, respectively?|2 cycles and 1 cycle|2 cycles and 2 cycles|1 cycle and 2 cycles|The conditional branch waits for EX. The unconditional branch can use the target address in ID.|penalty
 4–6|Impact on performance|Six instructions in eight cycles|Branches reduce the size of the *basic block* and can cause stalls.~With one taken branch per six instructions and two lost cycles, throughput falls from 1 to 6/8 instructions per cycle.|How much performance is lost in this example?|25%|75%|33%|The processor keeps 75% of its ideal throughput.
 @Branch prediction techniques|Fixed prediction or true prediction?
 13–18|Fixed prediction|Always taken or always not taken|Make the *same prediction* for every branch.~With always taken, fetch needs the branch target address. With always not taken, fetch continues with the next sequential instruction.|A processor predicts taken for every branch, regardless of its address. Which technique is this?|Fixed prediction|Static prediction based on the address|Dynamic prediction|The prediction never changes, even for different branches.
@@ -921,7 +923,7 @@ function table(s){
 }
 function flow(...xs){return '<div class="route">'+xs.map(x=>'<b>'+x+'</b>').join('<span>→</span>')+'</div>'}
 const figures={
- penalty:'Condition|Target address|Penalty;EX|MEM|3 cycles;ID|ID|1 cycle;EX|ID|2 cycles',
+ penalty:'Scheme|Condition|Target address|Conditional|Unconditional;3 delay slots|EX|MEM|3 cycles|3 cycles;<strong>2 delay slots · Unit 4</strong>|EX|ID|<strong>2 cycles</strong>|<strong>1 cycle</strong>;1 delay slot|ID|ID|1 cycle|1 cycle',
  selector:'P1|P2|Selector;Hit|Miss|Increment;Miss|Hit|Decrement;Hit|Hit|No change;Miss|Miss|No change',
  storage4:'Structure|Target address|Prediction bits;BTAC|Yes|No;BHT|No|Yes;Explicit BTB|Yes|Yes',
  restart4:'Prediction|Path followed|Save for recovery;Taken|Target|Successor;Not taken|Successor|Target',
@@ -957,7 +959,7 @@ const calculators={
 const num=x=>+x.toFixed(4)
 function lab(host,id){
  if(!id)return
- if(figures[id]){host.innerHTML=table(figures[id]);return}
+ if(figures[id]){host.innerHTML=table(figures[id]);if(id==='penalty')host.querySelector('table').classList.add('penalty');return}
  if(flows[id]){host.innerHTML=flow(...flows[id]);return}
  if(id==='memory'){
  host.innerHTML='<svg viewBox="0 0 480 156" role="img" aria-label="Two processors sharing one memory compared to two private memories"><path d="M56 54V85H184V54M120 85V103M298 54V103M426 54V103M342 34H382" stroke="currentColor" fill="none" stroke-width="2"/>'+[[56,34,'P₁'],[184,34,'P₂'],[120,122,'Shared'],[298,34,'P₁'],[426,34,'P₂'],[298,122,'M₁'],[426,122,'M₂']].map(([x,y,t])=>'<rect x="'+(x-44)+'" y="'+(y-20)+'" width="88" height="40" rx="8" fill="#433075"/><text x="'+x+'" y="'+(y+6)+'" fill="white" text-anchor="middle">'+t+'</text>').join('')+'</svg><center>Shared memory　 /　 Private memories</center>';return
