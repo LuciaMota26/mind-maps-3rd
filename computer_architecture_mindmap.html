@@ -419,7 +419,7 @@ for(const row of syllabus.split('\n')){
  group.kids.push({pg,t,sub,text,ask,right,choices:[right,b,c],why,fig})
 }
 const exerciseNames=['Loop unrolling','Software pipelining','Loop unrolling + software pipelining','Scoreboard','Tomasulo’s algorithm']
-topics[2].push({t:'Worked exercises',sub:'Three code transformations · two cycle traces',kids:exerciseNames.map((t,walk)=>({t,walk,pg:['8–17','2','2','55–79','94–112'][walk],sub:['Four copies · one branch','Exercise 4 · diagonal table and scheduling','Exercise 5 · hide five cycles','62 cycles · FU and register status','57 cycles · stations and CDB'][walk]}))})
+topics[2].push({t:'Worked exercises',sub:'Three code transformations · three cycle traces',kids:exerciseNames.map((t,walk)=>({t,walk,pg:['8–17','2','2','55–79','94–112'][walk],sub:['Four copies · one branch','Exercise 4 · diagonal table and scheduling','Exercise 5 · hide five cycles','Two examples · 62 and 23 cycles','57 cycles · stations and CDB'][walk]}))})
 // A row is an original iteration. Column = row + operation group.
 function diagonal(rows,phase='basic',visible=rows.length,accent=-1){
  const n=rows.length
@@ -545,9 +545,46 @@ const schedule=[
  [[1,2,3,3,4],[5,6,7,7,8],[6,9,10,19,20],[7,9,10,11,12],[8,21,22,61,62],[13,14,15,16,22]],
  [[1,0,3,3,4],[2,0,4,4,5],[3,0,6,15,16],[4,0,6,7,8],[5,0,17,56,57],[6,0,9,10,11]]
 ]
-const program=[
+const slideProgram=[
  ['fld','f6','x2','',34],['fld','f2','x3','',45],['fmul.d','f0','f2','f4'],['fsub.d','f8','f6','f2'],['fdiv.d','f10','f0','f6'],['fadd.d','f6','f8','f2']]
-const asm=program.map(([op,d,j,k,off])=>op+' '+d+', '+(off?off+'('+j+')':j+', '+k))
+// Exercise 14 adapted to Scoreboard. Each row is [op, Fi, Fj, Fk, offset].
+const scoreTwo=[
+ ['fld','f2','x1','',0],['fld','f12','x1','',64],['fmul.d','f4','f2','f2'],
+ ['fadd.d','f2','f2','f12'],['fsub.d','f8','f4','f2'],['fsd','','x2','f8',0]
+]
+const scoreTwoPlan=[
+ [1,2,3,4,5],[6,7,8,9,10],[7,8,9,12,13],
+ [8,11,12,13,14],[15,16,17,18,19],[16,20,21,22,23]
+]
+function assembly(program){
+ return program.map(([op,d,j,k,off])=>op+' '+(d||k)+', '+(off!=null?off+'('+j+')':j+', '+k))
+}
+const scoreTwoNotes=[
+ '',
+ 'Load takes I1. Its base register x1 is ready.',
+ 'Structural stall · I2 needs the only Load unit. In-order issue also blocks I3.',
+ 'I2 still waits for Load. A free multiplier cannot let I3 issue first.',
+ 'I1 finishes execution but still holds Load until Write result.',
+ 'Load becomes free at the end of this cycle. I2 can issue next cycle.',
+ 'I2 reserves Load. Its destination is f12.',
+ 'I3 can issue because I1 has already written f2. Both sources use that same value.',
+ 'I3 reads the old f2. I4 needs that value too, but must wait for f12 from FU 1.',
+ 'RAW · I4 cannot read both operands yet. I5 also stalls at Issue because I4 holds Add/Sub.',
+ 'I2 writes f12. Both operands of I4 are ready, but Read operands must wait until the next cycle.',
+ 'I4 reads both sources. I5 still needs Add/Sub, so I6 cannot issue yet.',
+ 'I3 finishes the multiply. I4 is still using Add/Sub.',
+ 'I3 writes f4. I5 still cannot issue because I4 has not released Add/Sub.',
+ 'I4 writes f2 without a WAR stall because I3 read it in cycle 8. Add/Sub is reusable next cycle.',
+ 'I5 reserves Add/Sub. The structural stall lasted long enough for both f4 and the new f2 to become available.',
+ 'I6 reserves Store. Fj holds the base register x2 and Fk holds f8. Fi is blank because the destination is memory.',
+ 'RAW · I6 has x2 but still needs f8 from FU 3. Both sources must be ready before Read operands.',
+ 'I5 finishes execution. I6 still waits for Write result.',
+ 'I5 writes f8. Qk clears and Rk becomes Yes. I6 can read next cycle.',
+ 'I6 reads x2 and f8 together. Both ready flags change to No.',
+ 'The store starts its two execution cycles using the base x2 and offset 0.',
+ 'Store finishes execution. This example counts the memory write separately.',
+ 'Memory at 0(x2) receives the value of f8. Store is released and no register is written.'
+]
 // Percentages stay constant even when all operand fields are empty.
 const tomasuloLayout=[
  ['instructions',36,15,28,21],
@@ -564,18 +601,25 @@ function tableStart(t,j){
  const [name,...widths]=(t?tomasuloLayout:scoreboardLayout)[j]
  return '<table class="'+(t?'tomasulo':'scoreboard')+' '+name+'"><colgroup>'+widths.map(w=>'<col style="width:'+w+'%">').join('')+'</colgroup>'
 }
-function snapshot(t,c){
- const plan=schedule[+t],names=t?['Load1','Load2','Mult1','Add1','Mult2','Add2']:['1','1','2','4','5','4']
+function snapshot(t,c,second=false){
+ const program=second?scoreTwo:slideProgram,asm=assembly(program)
+ const plan=second?scoreTwoPlan:schedule[+t],names=second?['1','1','2','3','3','4']:t?['Load1','Load2','Mult1','Add1','Mult2','Add2']:['1','1','2','4','5','4']
  const values=['M(34+x2)','M(45+x3)','M*f4','M()-M()','M*f4/M','(M-M)+M()']
  const active=i=>plan[i][0]<=c&&c<plan[i][4]
  const producer=(r,i)=>program.findLastIndex((p,j)=>j<i&&p[1]===r)
  const events=[],tables=[]
  const status=plan.map(([issue,read,start,end,write],i)=>{
  const title='I'+(i+1),done=n=>n<=c?n:''
+ if(second){
+  if(issue===c)events.push(title+' issues to FU '+names[i]+'.')
+  if(read===c)events.push(title+' reads '+program[i].slice(2,4).filter(Boolean).join(' and ')+'.')
+  if(write===c&&program[i][1])events.push(title+' writes '+program[i][1]+' and releases FU '+names[i]+'.')
+ }else{
  if(issue===c)events.push(title+' issues to '+(t?'':'FU ')+names[i]+'. '+program[i][1]+' now identifies the unit that will write the result.')
  if(read===c)events.push(title+' reads its operands. '+(i===4?'The old f6 is now safe to overwrite next cycle.':'The Rj and Rk are set to No for the operands read.'))
+ }
  if(c>=start&&c<=end)events.push(title+' · '+program[i][0]+' EX '+(c-start+1)+'/'+(end-start+1)+(end===c?' complete.':'.'))
- if(c===write)events.push(title+(t?' sends '+names[i]+' = '+values[i]+' on the CDB.':' writes '+program[i][1]+' and releases FU '+names[i]+'.'))
+ if(!second&&c===write)events.push(title+(t?' sends '+names[i]+' = '+values[i]+' on the CDB.':' writes '+program[i][1]+' and releases FU '+names[i]+'.'))
  const ex=c<start?'':start===end?start:start+'–'+Math.min(c,end)
  if(t){
   // Loads calculate their address before memory access. Only waiting for a producer is RAW.
@@ -595,7 +639,7 @@ function snapshot(t,c){
  return [title+'  '+asm[i],stage(firstIssue,issue,'no FU available'),
   stage(issue+1,read,'RAW'),ex,stage(end+1,write,'WAR')]
  })
- tables.push(['Instruction status',['Instruction','Issue',...(t?[]:['Read']),'Execute',t?'Write result':'Write'],status])
+ tables.push(['Instruction status',['Instruction','Issue',...(t?[]:[second?'Read operands':'Read']),'Execute',t||second?'Write result':'Write'],status])
  function operands(i){
  const ready=[],tags=[],vals=[]
  for(const r of program[i].slice(2,4)){
@@ -606,12 +650,12 @@ function snapshot(t,c){
  }
  return t?[...vals,...tags]:[...tags,...ready]
  }
- const units=t?['Add1','Add2','Add3','Mult1','Mult2']:['1 Integer','2 Mult1','3 Mult2','4 Add','5 Divide']
+ const units=second?['1 Load','2 Mult','3 Add/Sub','4 Store']:t?['Add1','Add2','Add3','Mult1','Mult2']:['1 Integer','2 Mult1','3 Mult2','4 Add','5 Divide']
  const rows=units.map((u,j)=>{
  const i=names.findIndex((v,k)=>v===(t?u:String(j+1))&&active(k))
  if(i<0)return [u,'No',...Array(t?6:9).fill('')]
  let [op,d,a,b]=program[i],left=c<plan[i][2]?'':Math.max(0,plan[i][3]-c)
- return [u,'Yes',['Load','Load','Mult','Sub','Div','Add'][i],...(t?[]:[d,a,b]),...operands(i),left]
+ return [u,'Yes',({fld:'Load',fsd:'Store','fmul.d':'Mult','fadd.d':'Add','fsub.d':'Sub','fdiv.d':'Div'})[op],...(t?[]:[d,a,b]),...operands(i),left]
  })
  tables.push(t?['Reservation stations',['Name','Busy','Op','Vj','Vk','Qj','Qk','Cycles left'],rows]:['Functional unit status',['FU','Busy','Op','Fi','Fj','Fk','Qj','Qk','Rj','Rk','Cycles left'],rows])
  if(t)tables.push(['Load buffers',['Name','Busy','Address'],[0,1,2].map(i=>['Load'+(i+1),i<2&&active(i)?'Yes':'No',i<2&&active(i)?program[i][4]+'+'+program[i][2]:''])])
@@ -621,7 +665,9 @@ function snapshot(t,c){
  return i<0?'':active(i)?names[i]:t?values[i]:''
  })]]])
  if(!c)events.push('No instruction has issued. Start with I1. Each step shows the end of one cycle.')
- if(!t){
+ if(second){
+ if(c)events.push(scoreTwoNotes[c])
+ }else if(!t){
  if(c>=2&&c<=4)events.push('Structural stall · I2 needs Integer, still allocated to I1 at issue time. Later instructions cannot issue before I2.')
  if(c>=9&&c<=19)events.push('RAW · I5 needs f0 from I3 before it can read both operands.')
  if(c>=7&&c<=8)events.push('RAW · '+(c===7?'I3 waits':'I3 and I4 wait')+' for f2. '+(c===8?'Write result clears the corresponding Qj or Qk entries. Read in cycle 9.':'FU 1 will supply it.'))
@@ -639,7 +685,7 @@ function snapshot(t,c){
  if(c===57)events.push('M*f4/M divides the product from I3 by the original M(34+x2) in Vk.')
  if(c===16)events.push('Mult2 receives M*f4, the product of M(45+x3) and R(f4). Both operands are ready for cycle 17.')
  }
- if(c===plan[4][4])events.push(t?'All writes are complete. Renaming allowed I6 to write in cycle 11.':'All writes are complete. I6 finished EX in cycle 16 but could not write until cycle 22.')
+ if(!second&&c===plan[4][4])events.push(t?'All writes are complete. Renaming allowed I6 to write in cycle 11.':'All writes are complete. I6 finished EX in cycle 16 but could not write until cycle 22.')
  return {tables,events}
 }
 function walkPoints(...items){
@@ -651,22 +697,32 @@ function walkPoints(...items){
   return '<li>'+rich+'</li>'
  }).join('')+'</ul>'
 }
-function walkthrough(p,lecture=false){
+function walkthrough(p,alternate=false){
  const node=at(p),id=node.walk,dynamic=id>=3,t=id===4
- const four=id===1&&!lecture
- const data=dynamic?null:four?exerciseFour():staticWalk(id),last=dynamic?(t?57:62):data.frames.length-1
+ const four=id===1&&!alternate,second=id===3&&alternate
+ const data=dynamic?null:four?exerciseFour():staticWalk(id),last=dynamic?(second?23:t?57:62):data.frames.length-1
  let step=0
  dlg.classList.add('walking')
- article.innerHTML='<small>Unit 3 · '+(four?'Unit3_Exer · Exercise 4 · p. 2':id===2?'Unit3_Exer · Exercise 5 · p. 2':'Unit3.pdf · pp. '+node.pg)+'</small><h2>'+node.t+'</h2><details '+(dynamic?'':'open')+'><summary>Problem and assumptions</summary><pre></pre><div class="rules"></div></details><div class="walkbar"></div><div class="message" aria-live="polite"></div><div class="work"></div>'
+ article.innerHTML='<small>Unit 3 · '+(second?'Exercise 14 · November 2014 · Adapted for Scoreboard':four?'Unit3_Exer · Exercise 4 · p. 2':id===2?'Unit3_Exer · Exercise 5 · p. 2':'Unit3.pdf · pp. '+node.pg)+'</small><h2>'+node.t+'</h2><details '+(dynamic?'':'open')+'><summary>Problem and assumptions</summary><pre></pre><div class="rules"></div></details><div class="walkbar"></div><div class="message" aria-live="polite"></div><div class="work"></div>'
  const problem=article.querySelector('details')
- if(id===1){
+ if(id===1||id===3){
   const menu=document.createElement('div')
   menu.className='variant';problem.before(menu)
+  if(id===3){
+   btn(menu,'Example 1',()=>walkthrough(p,false),second?'':'primary').disabled=!second
+   btn(menu,'Example 2',()=>walkthrough(p,true),second?'primary':'').disabled=second
+  }else{
   btn(menu,'Exercise 4 · 4 groups',()=>walkthrough(p,false),four?'primary':'').disabled=four
-  btn(menu,'Slide example · 3 groups',()=>walkthrough(p,true),lecture?'primary':'').disabled=lecture
+  btn(menu,'Slide example · 3 groups',()=>walkthrough(p,true),alternate?'primary':'').disabled=alternate
+  }
  }
- problem.querySelector('pre').textContent=dynamic?asm.join('\n'):four?data.src.join('\n'):'Loop: '+data.src.join('\n      ')
- problem.querySelector('.rules').innerHTML=dynamic?walkPoints(
+ problem.querySelector('pre').textContent=dynamic?assembly(second?scoreTwo:slideProgram).join('\n'):four?data.src.join('\n'):'Loop: '+data.src.join('\n      ')
+ problem.querySelector('.rules').innerHTML=second?walkPoints(
+  '*Issue* · one instruction per cycle, in order. Each FU holds one instruction until Write result.',
+  '*Load and Store* · one separate unit each, 2 cycles each. *Add/Sub* · one shared unit, 2 cycles. *Multiply* · one unit, 4 cycles.',
+  '*Timing* · read operands or reuse a released unit only in the following cycle or later.',
+  '*Store* · assume independent memory addresses. Count the memory write as a separate Write result cycle.'
+ ):dynamic?walkPoints(
   '*Issue* · at most one instruction per cycle.',
   '*Add / subtract* · 2 cycles.',
   '*Multiply* · 10 cycles.',
@@ -696,7 +752,7 @@ function walkthrough(p,lecture=false){
  const listing=work.querySelector('.listing'),lastMark=work.querySelector('.changed:last-child')||work.querySelector('.changed')
  if(listing&&lastMark)listing.scrollTop=lastMark.getBoundingClientRect().top-listing.getBoundingClientRect().top-listing.clientHeight/2
  }else{
- const {events,tables}=snapshot(t,step),old=step?snapshot(t,step-1).tables:null
+ const {events,tables}=snapshot(t,step,second),old=step?snapshot(t,step-1,second).tables:null
  msg.innerHTML=walkPoints(...events)
  const offsets=[...work.querySelectorAll('.scroll')].map(e=>e.scrollLeft)
  work.innerHTML=tables.map(([title,heads,rows],j)=>'<h4>'+title+'</h4><div class="scroll">'+tableStart(t,j)+'<thead><tr>'+heads.map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody>'+rows.map((r,y)=>'<tr>'+r.map((v,x)=>'<td class="'+(old&&v!==old[j][2][y][x]?'changed':'')+'">'+(v===''?'&nbsp;':v)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>').join('')+'<p><span class="changed key" aria-hidden="true"></span>Changed this cycle</p><details><summary>How to read the tables</summary>'+walkPoints('*Cycles left* counts the remaining execution cycles.',t?'Vj / Vk hold available values. Qj / Qk identify the reservation stations that will provide the operand values. When the result arrives on the CDB, the station stores the value in Vj or Vk and clears Qj or Qk. Address shows the effective address of each load. Qi shows the latest writer until its result arrives, then the table shows the value. *Stall (RAW)* means an operand is still needed from the CDB. In Execute, *RAW* after a cycle range explains the wait before execution began. The range counts only execution cycles.':'Fi is the destination. Fj / Fk are sources. Qj / Qk identify the functional units that will produce the source operands. Rj and Rk indicate whether the operands in Fj and Fk are ready to be read, respectively. *Yes* means ready but not yet read. *No* with a producer in Qj or Qk means waiting for its result. *No* with the corresponding Q field empty means already read. In Instruction status, the number is the cycle when the stage succeeds and the parentheses explain the earlier stall. A blank register entry has no pending writer.')+'</details>'
