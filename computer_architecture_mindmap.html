@@ -279,6 +279,19 @@ dialog.walking{width:min(960px,97vw);padding:clamp(12px,2vw,24px)}
 .dark .work .diagonal .lit,.dark .work td.changed{outline-color:#ab98d7}
 .work .diagonal .lit{background:#e5ddff;color:#342461;font-weight:700}
 .dark .work .diagonal .lit{background:#503d79;color:white}
+dialog.walking:has(.prediction){scrollbar-gutter:stable}
+.predict-options{align-items:center}
+.predict-options label{font-size:14px}
+.predict-options select{color:var(--link);background:var(--surface)}
+.bank4{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:7px;margin:8px 0}
+.bank4>div{border:1px solid var(--line);border-radius:8px;padding:4px;text-align:center;font:13px/1.5 Consolas,monospace}
+.bank4 .selected4{outline:2px solid var(--link);outline-offset:-2px}
+.bank4 span{display:block;border-radius:4px}
+.bank4>div:only-child{display:flex;justify-content:space-evenly;flex-wrap:wrap}
+.bank4>div:only-child span{padding:3px 8px;width:18ch}
+.trace4 table{table-layout:fixed}
+.work .trace4 :is(th,td){padding:5px 2px;text-align:center;font-size:12px;height:30px}
+.work .trace4 th{white-space:normal}
 .walking .variant{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0}
 </style>
 <header><button type="button" id="menu" aria-label="Toggle syllabus" aria-controls="sidebar" title="Syllabus"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M2 4H18M2 10H18M2 16H18"/></svg></button><span class="brand">Computer Architecture</span><button id="practice">Practice</button><input id="query" type="search" placeholder="Search concepts…" aria-label="Search"><button id="appearance" type="button">
@@ -445,6 +458,10 @@ for(const row of syllabus.split('\n')){
  const [pg,t,sub,text,ask,right,b,c,why,fig]=row.split('|')
  groups.at(-1).kids.push({pg,t,sub,text,ask,right,choices:[right,b,c],why,fig})
 }
+topics[3].push({t:'Worked exercises',sub:'Predict, resolve and update · Exercise 4',kids:[
+ {branchWalk:0,t:'1-level history',sub:'1-bit, 2-bit and n-bit saturating counters'},
+ {branchWalk:1,t:'Correlating predictor (m,n)',sub:'Global BHR and separate BHT entries for B1 and B2'}
+]})
 const exerciseNames=['Loop unrolling','Software pipelining','Loop unrolling + software pipelining','Scoreboard','Tomasulo’s algorithm']
 topics[2].push({t:'Worked exercises',sub:'Three code transformations · three cycle traces',kids:exerciseNames.map((t,walk)=>({t,walk,pg:['8–17','2','2','55–79','94–112'][walk],sub:['Four copies · one branch','Exercise 4 · diagonal table and scheduling','Exercise 5 · hide five cycles','Two examples · 62 and 23 cycles','57 cycles · stations and CDB'][walk]}))})
 // A row is an original iteration. Column = row + operation group.
@@ -724,6 +741,113 @@ function walkPoints(...items){
   return '<li>'+rich+'</li>'
  }).join('')+'</ul>'
 }
+// Unit4_Exer, Exercise 4. Each BHT has separate entries for B1 and B2.
+function branchTrace(m,n){
+ const limit=2**n-1,threshold=2**(n-1)
+ const bank=Array.from({length:2**m},()=>Array(2).fill(m?0:threshold-1))
+ const hits=[0,0],total=[0,0],frames=[]
+ let history=0
+ function save(event){
+  frames.push({event,history,bank:bank.map(row=>row.slice()),hits:hits.slice(),total:total.slice()})
+ }
+ function resolve(outer,inner,branch,taken){
+  const index=history,before=bank[index][branch],prediction=before>=threshold
+  const after=Math.max(0,Math.min(limit,before+(taken?1:-1)))
+  bank[index][branch]=after
+  history=(history*2+Number(taken))%bank.length
+  total[branch]++
+  if(prediction===taken)hits[branch]++
+  save({outer,inner,branch,index,before,prediction,taken,after})
+ }
+ save(null)
+ for(let x1=2;x1>0;x1--){
+  for(let x2=4;x2>0;x2--)resolve(3-x1,5-x2,1,x2>1)
+  resolve(3-x1,null,0,x1>1)
+ }
+ return frames
+}
+function branchWalk(correlated){
+ dlg.classList.add('walking')
+ article.innerHTML=`<small>Unit 4 · Unit4_Exer · Exercise 4 · p. 2</small>
+ <h2>${correlated?'Correlating predictor (m,n)':'1-level history'}</h2>
+ <details open><summary>Problem and assumptions</summary>
+ <p>How many predictions are correct for each branch? Track the predictor after every branch resolution.</p>
+ <pre>    addi x1, x0, 2
+L1: addi x2, x0, 4
+L2: addi x2, x2, -1
+    bnez x2, L2      # B2 · inner
+    addi x1, x1, -1
+    bnez x1, L1      # B1 · outer</pre>
+ ${walkPoints('B2 tests x2 after each decrement. B1 tests x1 after the inner loop finishes. A nonzero value means taken (T).',correlated?'Part (c) uses (2,1). Start with an all-zero global BHR and all counters at zero. Other settings are extra practice.':'Parts (a) and (b) use 1 bit (NT) and 4 bits (0111). Extra practice uses the largest counter that predicts NT.')}
+ </details><div class="variant predict-options"></div><p class="initial"></p>
+ <div class="walkbar"></div><div class="message" aria-live="polite"></div><div class="work prediction"></div>`
+ const options=article.querySelector('.variant'),bar=article.querySelector('.walkbar'),work=article.querySelector('.work')
+ let m=correlated?2:0,n=1,frames,step
+ const bits=(v,width=n)=>v.toString(2).padStart(width,'0')
+ const direction=t=>t?'T':'NT'
+ const arrow=v=>direction(v>=2**(n-1))
+ function select(label,count,value,update){
+  const wrap=document.createElement('label'),el=document.createElement('select')
+  wrap.append(label+' ',el);options.append(wrap)
+  for(let i=1;i<=count;i++)el.add(new Option(i,i))
+  el.value=value
+  el.onchange=()=>{update(+el.value);start();el.blur()}
+  return el
+ }
+ const presets=[]
+ if(correlated){
+  btn(options,'Exercise 4c · (2,1)',()=>{m=2;n=1;start()})
+ }else for(const width of [1,2,4])presets.push(btn(options,width+'-bit',()=>{n=width;start()}))
+ const historyWidth=correlated?select('m · BHR',4,m,v=>m=v):null
+ const counterWidth=select('n · counter',8,n,v=>n=v)
+ const reset=shortcut(btn(bar,'Reset',()=>show(0)),'r')
+ const prev=shortcut(btn(bar,'← Previous',()=>show(step-1)),'ArrowLeft')
+ const output=document.createElement('output');bar.append(output)
+ const next=shortcut(btn(bar,'Next →',()=>show(step+1),'primary'),'ArrowRight')
+ const range=document.createElement('input')
+ range.type='range';range.min=0;range.max=10;range.setAttribute('aria-label','Branch resolution')
+ range.oninput=()=>show(+range.value);bar.append(range)
+ function start(){
+  frames=branchTrace(m,n)
+  if(historyWidth)historyWidth.value=m
+  counterWidth.value=n
+  presets.forEach((b,i)=>{b.disabled=n===[1,2,4][i];b.classList.toggle('primary',b.disabled)})
+  article.querySelector('.initial').textContent=(m?'('+m+','+n+') · '+2**m+' BHTs · initial BHR '+bits(0,m):n+'-bit · one counter per branch')+' · initial counter '+bits(frames[0].bank[0][0])+' · predict T from '+bits(2**(n-1))+' onwards.'
+  show(0)
+ }
+ function show(k){
+  if(k<0||k>=frames.length)return
+  step=k;range.value=k;prev.disabled=reset.disabled=!k;next.disabled=k===10
+  output.textContent='Step '+k+' / 10'
+  article.querySelector('details').open=!k
+  const {event:e,history,bank,hits,total}=frames[k]
+  const msg=article.querySelector('.message')
+  if(!e)msg.innerHTML=walkPoints('Start with B2. Predict from the most significant bit before updating the counter.',m?'Use the old BHR to select a table and the branch address to select its entry.':'Keep both counters across outer iterations.')
+  else{
+   const b='B'+(e.branch+1),x=e.branch?'x2 = '+(4-e.inner):'x1 = '+(2-e.outer)
+   const change=e.after===e.before?'Already saturated':e.taken?'Increment':'Decrement'
+   msg.innerHTML='<strong>'+b+' · '+x+' · '+(e.prediction===e.taken?'Hit':'Miss')+'</strong>'+walkPoints(
+    (m?'BHR '+bits(e.index,m)+' selects BHT'+e.index+'. ':'')+b+' starts at '+bits(e.before)+' → predict '+direction(e.prediction)+'. Actual outcome is '+direction(e.taken)+'.',
+    change+' · '+bits(e.before)+' → '+bits(e.after)+' (next prediction for this entry: '+arrow(e.after)+').',
+    ...(m?['Shift in the actual outcome '+Number(e.taken)+' on the right. BHR '+bits(e.index,m)+' → '+bits(history,m)+'.']:[]))
+  }
+  const score=[1,0].map(b=>'B'+(b+1)+' · '+hits[b]+'/'+total[b]).join('　')
+  const headings=['Ext.','Int.','Branch',...(m?['BHR','BHT']:[]),'Counter','Predicts','Actual','Miss','New counter',...(m?['New BHR']:['New value'])]
+  const trace=frames.slice(1).map(({event:r,history:h},i)=>{
+   const values=[r.outer,r.inner??'–','B'+(r.branch+1),...(m?[bits(r.index,m),r.index]:[]),bits(r.before),direction(r.prediction),direction(r.taken),r.prediction===r.taken?'No':'Yes',bits(r.after),m?bits(h,m):arrow(r.after)]
+   return '<tr>'+values.map(v=>'<td class="'+(i+1===k?'changed':'')+'">'+(i<k?v:'&nbsp;')+'</td>').join('')+'</tr>'
+  }).join('')
+  const left=work.querySelector('.trace4')?.scrollLeft||0
+  work.innerHTML='<h4>'+(k===10?'Final result':'Correct predictions')+'　'+score+(k===10?'　Total · '+(hits[0]+hits[1])+'/10':'')+'</h4>'+
+   '<div class="bank4">'+bank.map((row,i)=>'<div class="'+(m&&i===history?'selected4':'')+'">'+(m?'<b>BHT'+i+' · '+bits(i,m)+'</b>':'')+row.map((v,b)=>'<span class="'+(e&&e.index===i&&e.branch===b?'changed':'')+'">B'+(b+1)+'　'+bits(v)+' → '+arrow(v)+'</span>').join('')+'</div>').join('')+'</div>'+
+   '<p>Shaded entry · counter just used'+(m?'　/　Outlined table · current BHR':'')+'</p>'+
+   '<div class="scroll trace4"><table style="min-width:'+(m?880:720)+'px"><thead><tr>'+headings.map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody>'+trace+'</tbody></table></div>'
+  work.querySelector('.trace4').scrollLeft=left
+ }
+ start()
+ if(!dlg.open)dlg.showModal()
+ dlg.scrollTop=0
+}
 function walkthrough(p,alternate=false){
  const node=at(p),id=node.walk,dynamic=id>=3,t=id===4
  const four=id===1&&!alternate,second=id===3&&alternate
@@ -953,7 +1077,7 @@ function record(c,p,parent){
  const id=key(p)
  let item=records.get(id)
  if(!item){
-  const label=c.walk!==undefined?'Exercise 0'+(c.walk+1):c.t==='Worked exercises'?'Unit 3 · Practice':p.length===1?'Unit '+(p[0]+1):c.kids?'Section '+p.map(n=>n+1).join('.'):pageLabel(c.pg)
+  const label=c.branchWalk!==undefined?'Exercise 0'+(c.branchWalk+1):c.walk!==undefined?'Exercise 0'+(c.walk+1):c.t==='Worked exercises'?'Unit '+(p[0]+1)+' · Practice':p.length===1?'Unit '+(p[0]+1):c.kids?'Section '+p.map(n=>n+1).join('.'):pageLabel(c.pg)
   const sub=p.length===1?index[p[0]].slice(0,2).join(' · '):c.sub||''
   const el=btn(world,'<i aria-hidden="true"></i><small>'+label+'</small><b>'+c.t+'</b><span>'+sub+'</span>',()=>{
    if(c.kids&&key(path)===id)go(p.slice(0,-1))
@@ -1149,7 +1273,7 @@ document.addEventListener('keydown',e=>{
 })
 const cards=[]
 function collect(node,p=[]){
- if(node.walk!==undefined)return
+ if(node.walk!==undefined||node.branchWalk!==undefined)return
  if(node.kids)node.kids.forEach((v,i)=>collect(v,p.concat(i)))
  else cards.push(p)
 }
@@ -1173,6 +1297,7 @@ function question(box,n,done){
  box.append(feedback)
 }
 function detail(p){
+ if(at(p).branchWalk!==undefined)return branchWalk(at(p).branchWalk===1)
  if(at(p).walk!==undefined)return walkthrough(p)
  const n=at(p),i=cards.findIndex(c=>key(c)===key(p))
  article.innerHTML='<small>Unit '+(p[0]+1)+' · '+at(p.slice(0,-1)).t+' · PDF '+pageLabel(n.pg)+'</small><h2>'+n.t+'</h2><section><ul class="ideas">'+n.text.split('~').map(v=>'<li>'+v.replace(/\*([^*]+)\*/g,'<strong>$1</strong>')+'</li>').join('')+'</ul><div id="example"></div><div class="quiz"></div></section><div class="notes"></div>'
