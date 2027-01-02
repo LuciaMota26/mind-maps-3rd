@@ -235,22 +235,21 @@ article .choice:enabled:hover,.route b{background:var(--tint);color:var(--link)}
 .lab output{display:block;font:600 16px/1.6 Consolas,monospace;color:var(--link)}
 .lab th{background:var(--surface)}article mark{background:#a58cf4;color:#0d0d0d;padding:2px}
 dialog:has(.penalty){width:min(980px,96vw)}
-#example .penalty{--condition:#a34300;--address:#087047}
-.dark #example .penalty{--condition:#ffc175;--address:#75e3b1}
-.pipeline4{display:grid;grid-template-columns:repeat(5,1fr);align-items:center;min-width:260px;padding:24px 0;font:700 15px/28px Consolas,monospace;color:var(--link)}
-.pipeline4 span{position:relative;border-block:3px solid transparent;margin:0 2px}
-.pipeline4 .condition4{border-top-color:var(--condition)}
-.pipeline4 .address4{border-bottom-color:var(--address)}
-.pipeline4 .condition4:before,.pipeline4 .address4:after{position:absolute;left:50%;transform:translateX(-50%);font:600 12px/20px system-ui;white-space:nowrap}
-.pipeline4 .condition4:before{content:"Condition";bottom:calc(100% + 3px);color:var(--condition)}
-.pipeline4 .address4:after{content:"Target address";top:calc(100% + 3px);color:var(--address)}
+#example:has(.penalty){--condition:#9b4000;--address:#006640;--both:#005c9c}
+.dark #example:has(.penalty){--condition:#ffc175;--address:#75e3b1;--both:#81d4ff}
+.pipeline4{display:grid;grid-template-columns:repeat(5,1fr);align-items:center;min-width:260px;padding:6px 0;font:700 15px/28px Consolas,monospace;color:var(--link)}
+.condition4{color:var(--condition)}
+.address4{color:var(--address)}
+.both4{color:var(--both)}
+.legend4{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 18px;margin:12px 0;font-size:13px;font-weight:600}
+.legend4 span:before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;background:currentColor;margin-right:6px}
 @media(max-width:850px){
  #example .penalty tr{display:grid;grid-template-columns:1fr 1fr;padding:8px 0;border-bottom:1px solid var(--line)}
- #example .penalty tr:first-child,#example .penalty td:nth-child(2),#example .penalty td:nth-child(3){display:none}
+ #example .penalty tr:first-child{display:none}
  #example .penalty td{border:0}
  #example .penalty td:first-child,#example .penalty td:last-child{grid-column:1/-1;font-weight:700}
- #example .penalty td:nth-child(4):before,#example .penalty td:nth-child(5):before{display:block;font-size:12px;content:"Conditional"}
- #example .penalty td:nth-child(5):before{content:"Unconditional"}
+ #example .penalty td:nth-child(2):before,#example .penalty td:nth-child(3):before{display:block;font-size:12px;content:"Conditional"}
+ #example .penalty td:nth-child(3):before{content:"Unconditional"}
  .pipeline4{min-width:218px}
 }
 #example .penalty tr:nth-child(3){background:var(--tint);color:var(--link)}
@@ -378,7 +377,7 @@ const syllabus=`#Introduction
 #Branch Handling
 @Branch latency|Implementation decisions · condition and target address
 4–15|Branch latency|When is the branch fully resolved?|*Branch latency* counts additional cycles between IF and complete resolution. These cycles are called *delay slots*.~The processor needs the *branch direction* (taken or not taken) and the *branch target address* for a taken branch. The resolution stage depends on the processor.|IF occurs in cycle 2. Resolution occurs in cycle 5. What is the latency?|3 cycles|4 cycles|Always 1 cycle|Count the additional cycles after IF. Here 5 − 2 = 3.
-7–12|Implementation decisions|Conditional vs unconditional branch latency|Count cycles after IF while the pipeline is stopped. ID is 1 cycle after IF, EX is 2 and MEM is 3.~*Conditional branch* · wait for both the condition and the target address. The later stage determines the latency.~*Unconditional branch* · only the target address is needed.~Unit 4 uses the *2 delay slots scheme*. The address is ready in ID, but a conditional branch must wait for EX.|In the scheme used in Unit 4, what are the conditional and unconditional branch latencies, respectively?|2 cycles and 1 cycle|2 cycles and 2 cycles|1 cycle and 2 cycles|The conditional branch waits for EX. The unconditional branch can use the target address in ID.|penalty
+7–12|Implementation decisions|Conditional vs unconditional branch latency|Count cycles after IF while the pipeline is stopped. ID is 1 cycle after IF, EX is 2 and MEM is 3.~*Conditional branch*: wait for both the condition and the target address. The later stage determines the latency.~*Unconditional branch*: only the target address is needed.~Unit 4 uses the *2 delay slots scheme*. The address is ready in ID, but a conditional branch must wait for EX.|In the scheme used in Unit 4, what are the conditional and unconditional branch latencies, respectively?|2 cycles and 1 cycle|2 cycles and 2 cycles|1 cycle and 2 cycles|The conditional branch waits for EX. The unconditional branch can use the target address in ID.|penalty
 4–6|Impact on performance|Six instructions in eight cycles|Branches reduce the size of the *basic block* and can cause stalls.~With one taken branch per six instructions and two lost cycles, throughput falls from 1 to 6/8 instructions per cycle.|How much performance is lost in this example?|25%|75%|33%|The processor keeps 75% of its ideal throughput.
 @Branch prediction techniques|Fixed prediction or true prediction?
 13–18|Fixed prediction|Always taken or always not taken|Make the *same prediction* for every branch.~With always taken, fetch needs the branch target address. With always not taken, fetch continues with the next sequential instruction.|A processor predicts taken for every branch, regardless of its address. Which technique is this?|Fixed prediction|Static prediction based on the address|Dynamic prediction|The prediction never changes, even for different branches.
@@ -993,7 +992,7 @@ function table(s){
 }
 function flow(...xs){return '<div class="route">'+xs.map(x=>'<b>'+x+'</b>').join('<span>→</span>')+'</div>'}
 const figures={
- penalty:'Scheme|Condition|Target address|Conditional|Unconditional;3 delay slots|EX|MEM|3 cycles|3 cycles;<strong>2 delay slots · Unit 4</strong>|EX|ID|<strong>2 cycles</strong>|<strong>1 cycle</strong>;1 delay slot|ID|ID|1 cycle|1 cycle',
+ penalty:'Scheme|Conditional|Unconditional;3 delay slots|3 cycles|3 cycles;<strong>2 delay slots</strong>|<strong>2 cycles</strong>|<strong>1 cycle</strong>;1 delay slot|1 cycle|1 cycle',
  selector:'P1|P2|Selector;Hit|Miss|Increment;Miss|Hit|Decrement;Hit|Hit|No change;Miss|Miss|No change',
  storage4:'Structure|Target address|Prediction bits;BTAC|Yes|No;BHT|No|Yes;Explicit BTB|Yes|Yes',
  restart4:'Prediction|Path followed|Save for recovery;Taken|Target|Successor;Not taken|Successor|Target',
@@ -1036,8 +1035,9 @@ function lab(host,id){
    grid.classList.add('penalty')
    grid.rows[0].append(document.createElement('th'))
    grid.rows[0].lastChild.textContent='Pipeline stages'
+   const stages=[['EX','MEM'],['EX','ID'],['ID','ID']]
    for(const row of [...grid.rows].slice(1)){
-    const condition=row.cells[1].textContent,target=row.cells[2].textContent
+    const [condition,target]=stages[row.rowIndex-1]
     const diagram=document.createElement('div')
     diagram.className='pipeline4'
     diagram.setAttribute('role','img')
@@ -1045,12 +1045,13 @@ function lab(host,id){
     for(const stage of ['IF','ID','EX','MEM','WB']){
      const cell=document.createElement('span')
      cell.textContent=stage
-     if(stage===condition)cell.classList.add('condition4')
-     if(stage===target)cell.classList.add('address4')
+     if(stage===condition)cell.classList.add(stage===target?'both4':'condition4')
+     else if(stage===target)cell.classList.add('address4')
      diagram.append(cell)
     }
     row.insertCell().append(diagram)
    }
+   host.insertAdjacentHTML('beforeend','<div class="legend4"><span class="condition4">Condition</span><span class="address4">Target address</span><span class="both4">Condition and target address</span></div>')
   }
   return
  }
